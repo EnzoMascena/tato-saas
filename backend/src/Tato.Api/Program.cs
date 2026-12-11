@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
 using Tato.Api.Comun;
 using Tato.Api.Estudios;
@@ -56,6 +57,16 @@ builder.Services.Configure<ForwardedHeadersOptions>(opciones =>
 });
 
 builder.Services.AddHealthChecks().AddCheck<SaludBaseDeDatos>("base");
+
+// Las claves que cifran la cookie de sesión, en una carpeta que sobrevive a los despliegues (D-62). En un contenedor,
+// sin esto se pierden en cada despliegue y se cierran todas las sesiones. En desarrollo alcanza con el perfil del usuario.
+var carpetaClaves = builder.Configuration["DataProtection:CarpetaClaves"];
+
+if (!string.IsNullOrWhiteSpace(carpetaClaves))
+    builder.Services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(carpetaClaves));
+else if (builder.Environment.IsProduction())
+    throw new InvalidOperationException(
+        "Falta 'DataProtection:CarpetaClaves'. En producción va en la variable DataProtection__CarpetaClaves.");
 
 var app = builder.Build();
 
