@@ -75,3 +75,38 @@ describe('editar los datos', () => {
     expect((await screen.findByRole('alert')).textContent).toContain('Tenés cambios sin guardar')
   })
 })
+
+describe('mostrar u ocultar', () => {
+  it('una página oculta se muestra con su versión, y después se oculta con la que devolvió la API', async () => {
+    const pedidos = abrirMiPagina(artista, {
+      'GET /api/paginas': () => json([pagina()]),
+      'POST /api/paginas/pg1/mostrar': () => json({ version: 'v2' }),
+      'POST /api/paginas/pg1/ocultar': () => json({ version: 'v3' }),
+    })
+    await screen.findByText('Oculta: todavía no aparece en el sitio')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Mostrar en el sitio' }))
+    await screen.findByText('Visible en el sitio')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ocultar' }))
+    await screen.findByText('Oculta: todavía no aparece en el sitio')
+
+    expect(pedidos().filter((p) => p.metodo === 'POST').map((p) => [p.ruta, p.cuerpo])).toEqual([
+      ['/api/paginas/pg1/mostrar', { version: 'v1' }],
+      ['/api/paginas/pg1/ocultar', { version: 'v2' }],
+    ])
+  })
+
+  it('si otra persona la cambió (409), lo avisa y no la muestra', async () => {
+    abrirMiPagina(artista, {
+      'GET /api/paginas': () => json([pagina()]),
+      'POST /api/paginas/pg1/mostrar': () => json({ status: 409, detail: 'La página cambió.' }, 409),
+    })
+    await screen.findByText('Oculta: todavía no aparece en el sitio')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Mostrar en el sitio' }))
+
+    expect((await screen.findByRole('alert')).textContent).toContain('Alguien cambió esta página')
+    screen.getByText('Oculta: todavía no aparece en el sitio')
+  })
+})

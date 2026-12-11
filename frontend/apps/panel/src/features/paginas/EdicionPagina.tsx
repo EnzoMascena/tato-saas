@@ -1,7 +1,8 @@
-import { editarPagina, type PaginaDetalle } from '@tato/api-client'
+import { editarPagina, mostrarPagina, ocultarPagina, type PaginaDetalle } from '@tato/api-client'
 import { useState } from 'react'
 import { AvisoDeError } from '@/components/AvisoDeError'
 import { AvisoDeSalida } from '@/components/AvisoDeSalida'
+import { Button } from '@/components/ui/button'
 import { useAvisos } from '@/components/useAvisos'
 import { datosDe, valoresDe } from './datosPagina'
 import { FormularioPagina, type ValoresPagina } from './FormularioPagina'
@@ -50,6 +51,15 @@ export function EdicionPagina({
     return true
   }
 
+  // Mostrarla o sacarla del sitio no borra nada: solo cambia si se ve.
+  function cambiarVisibilidad() {
+    return trabajar(async () => {
+      const { id, version, visible } = cache.actual()
+      const respuesta = visible ? await ocultarPagina(id, { version }) : await mostrarPagina(id, { version })
+      cache.parchear(() => ({ visible: !visible, version: respuesta.version }))
+    })
+  }
+
   async function recargarTodo() {
     const nueva = (await recargar())?.find((otra) => otra.id === pagina.id)
 
@@ -71,6 +81,15 @@ export function EdicionPagina({
           {pagina.visible ? 'Visible en el sitio' : 'Oculta: todavía no aparece en el sitio'}
         </p>
       </div>
+
+      <Button
+        type="button"
+        variant={pagina.visible ? 'outline' : 'default'}
+        disabled={trabajando > 0}
+        onClick={() => void cambiarVisibilidad()}
+      >
+        {pagina.visible ? 'Ocultar' : 'Mostrar en el sitio'}
+      </Button>
 
       <AvisoDeSalida
         hayCambios={sucio || trabajando > 0}
