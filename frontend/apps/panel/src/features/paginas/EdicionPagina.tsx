@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { useAvisos } from '@/components/useAvisos'
 import { datosDe, valoresDe } from './datosPagina'
 import { FormularioPagina, type ValoresPagina } from './FormularioPagina'
+import { FotosPagina } from './FotosPagina'
 import { useCacheDePagina } from './usePaginas'
 
 /**
@@ -95,7 +96,7 @@ export function EdicionPagina({
         hayCambios={sucio || trabajando > 0}
         mensaje={
           trabajando > 0
-            ? 'Todavía se están guardando cambios. Si salís ahora, se cortan.'
+            ? 'Todavía se están guardando cambios o subiendo una foto. Si salís ahora, se cortan.'
             : 'Tenés cambios sin guardar. Si salís, se pierden.'
         }
       />
@@ -110,6 +111,8 @@ export function EdicionPagina({
         alGuardar={guardar}
         alCambiarSucio={setSucio}
       />
+
+      <FotosPagina pagina={pagina} cache={cache} ocupado={trabajando > 0} trabajar={trabajar} />
     </section>
   )
 }
