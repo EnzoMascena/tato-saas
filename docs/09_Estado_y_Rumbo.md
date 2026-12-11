@@ -4,9 +4,11 @@ Dónde está el proyecto, qué falta para la versión 1 y en qué orden se sigue
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 1.0 | 11 de diciembre de 2026 | Propuesta | Docs 01 a 07 |
+| 1.1 | 11 de diciembre de 2026 | Propuesta | Docs 01 a 07 |
 
 > **Sin fechas comprometidas (D-60).** La fecha de la versión 1 (D-46, 17/11/2026) venció. Este documento ordena lo que falta por prioridad y dependencia, sin fechas nuevas. Las fechas que aparecen en la sección 7 son historia, no compromisos.
+
+> **Todo en local (D-61).** Hasta que la app sea vendible y el estudio piloto la haya probado, no se contrata hosting ni dominio: todo corre en la PC del desarrollador con Docker Compose, y el estudio piloto prueba desde el celular con un túnel temporal gratuito. P-18 queda en pausa.
 
 > **Fuentes:** el repositorio (`main` en `f84a2ee`, PR #18), los documentos 01 a 07, las planillas de stack y de hosting, y el historial de trabajo del proyecto.
 
@@ -16,12 +18,12 @@ Dónde está el proyecto, qué falta para la versión 1 y en qué orden se sigue
 
 - **Qué es:** un SaaS multi-tenant para estudios de tatuajes. La primera entrega es el **blog y portfolio público**, parecido a Instagram, con un **panel** para cargar el contenido. Después llega el **MVP de gestión**: agenda, señas, clientes, tatuajes y sesiones.
 - **Qué está hecho:** todo el backend de la versión 1, salvo la preparación para producción y las vistas previas. En el panel: inicio de sesión, «Mis publicaciones» y crear y editar publicaciones con fotos. 288 tests de backend y 82 de front.
-- **Qué falta para estar online:**
-  1. Preparación para producción y primer despliegue, con el hosting y el dominio contratados (P-18).
-  2. «Mi página» en el panel.
+- **Qué falta para terminar la versión 1:**
+  1. «Mi página» en el panel.
+  2. Preparación para producción, con todo levantado en local con Docker Compose (D-61).
   3. El sitio público, que todavía es la plantilla de Vite.
   4. Las vistas previas (Open Graph) y el sitemap.
-- **Qué bloquea:** no es código. Es el **nombre de la plataforma**, que define el dominio, y la **contratación del servidor** (P-18).
+- **Qué bloquea:** nada externo por ahora. El hosting y el dominio (P-18) quedan en pausa por D-61 y se retoman cuando la app sea vendible y el estudio piloto la haya probado.
 - **Rumbo propuesto:** terminar la versión 1 con los recortes del doc 07, en el orden de la sección 10. El MVP de gestión se retoma después.
 
 ---
@@ -164,7 +166,7 @@ En conjunto, la versión 1 va por los dos tercios.
 | Front | React 19.2 + TypeScript · Vite 8 · Node 24 · pnpm · Tailwind CSS + shadcn/ui · React Router · TanStack Query · React Hook Form + Zod |
 | Cliente de la API | Orval, desde una copia versionada de `openapi.json` (D-58) |
 | Tests | xUnit + Testcontainers contra SQL Server real · Vitest + Testing Library · tests de arquitectura |
-| Hosting (propuesto, P-18) | Un VPS con SQL Server Express, Caddy y Cloudflare gratis adelante. **Sin contratar** |
+| Hosting | **En local (D-61):** Docker Compose en la PC del desarrollador, con SQL Server Express, la API y Caddy, y un túnel temporal de Cloudflare para las pruebas. Al reabrir P-18, la propuesta es un VPS con el mismo compose y Cloudflare gratis adelante |
 
 **Estilo:** Clean Architecture en un **monolito modular** (D-37, D-38). Los proyectos son `Tato.Domain`, `Tato.Application`, `Tato.Infrastructure` y `Tato.Api`, con las dependencias hacia el dominio. Hoy hay dos módulos: **Estudios** y **Portfolio**.
 
@@ -199,12 +201,13 @@ Las 60 decisiones están en el doc 05. Las principales:
 | D-57 | Caché de salida en memoria. `max-age` de 60 segundos para los datos y de 3600 para las fotos |
 | D-58 | Cliente de la API con Orval, desde `openapi.json` versionado |
 | D-59 | Fotos achicadas en el navegador a 2048 px, subidas de a una y ordenadas con ↑ y ↓ |
+| D-61 | Todo en local con Docker hasta que el producto esté terminado; P-18 en pausa |
 
-### Bloquean la versión 1
+### Pendientes de la versión 1
 
 | ID | Tema | Qué falta |
 | --- | --- | --- |
-| **P-18** | **Hosting y dominio** | Elegir el **nombre de la plataforma**, verificar el dominio y contratar el VPS. La planilla de hosting recomienda Hostinger KVM 2 en Brasil, con Hetzner CX23 como alternativa mes a mes. Hay que **recotizar**: con la cotización anterior, la renovación pagada con tarjeta en pesos se pasaba del presupuesto |
+| P-18 | Hosting y dominio | **En pausa (D-61)** hasta que la app sea vendible y el estudio piloto la haya probado. Al reabrirlo: elegir el **nombre de la plataforma**, verificar el dominio y contratar el VPS. La planilla de hosting recomienda Hostinger KVM 2 en Brasil, con Hetzner CX23 como alternativa mes a mes. Hay que **recotizar**: con la cotización anterior, la renovación pagada con tarjeta en pesos se pasaba del presupuesto |
 | — | Nombre del estudio | Confirmar cómo se escribe, porque de ahí sale la dirección de su página (RN-BLG-07), que después no conviene cambiar |
 | — | Contenido real | Fotos con permiso de los clientes, bios, textos de «Sobre», foto o logo, ubicación y horarios. El doc 07 lo marca como el cuello de botella |
 | — | Revisión del wireframe | Respuesta del estudio piloto sobre el wireframe del sitio |
@@ -250,11 +253,11 @@ Las 60 decisiones están en el doc 05. Las principales:
 
 ### Riesgos
 
-1. **El hosting sigue sin contratar.** Todo lo de producción es terreno nuevo (proxy, Cloudflare y backups), y es donde más se puede trabar. Por eso el doc 07 pide desplegar cuanto antes.
+1. **Producción es terreno nuevo** (Docker, proxy, backups y, más adelante, Cloudflare y el servidor), y es donde más se puede trabar. Por eso conviene hacer el bloque 4 en local temprano (D-61), aunque el servidor llegue después.
 2. **El repositorio es público y no tiene `.gitignore` en la raíz.** El bloque 4 va a crear un `.env` con secretos, así que hay que ignorarlo antes de crearlo.
 3. **Un solo desarrollador y pausas largas:** el ritmo depende de su disponibilidad.
 4. **El contenido:** aunque el software esté listo, sin fotos y textos no hay portfolio para mostrar.
-5. **La renovación del VPS** puede pasarse del presupuesto si se paga con tarjeta en pesos.
+5. **Todo depende de la PC del desarrollador** mientras dure D-61: las pruebas del estudio piloto solo andan con ella prendida, y los datos de prueba se pierden si se rompe el disco y no hay backups fuera de ella. Al reabrir P-18, la renovación del VPS puede pasarse del presupuesto si se paga con tarjeta en pesos.
 6. **El alcance del MVP:** tiene muchos pendientes de definición. Si se arranca sin cerrarlos, hay que rehacer.
 
 ### Deuda técnica
@@ -302,7 +305,7 @@ Se despliegan la API y el panel para que el estudio piloto cargue contenido, y e
 
 ### Opción D · Simplificar la infraestructura
 
-Por ejemplo, un servicio gestionado en lugar de un VPS. Choca con SQL Server: los gestionados son caros, y la cuota gratuita de Azure SQL no alcanza, según la planilla de stack. **No se recomienda**, salvo que el VPS se vuelva inmanejable.
+Por ejemplo, un servicio gestionado en lugar de un VPS. Choca con SQL Server: los gestionados son caros, y la cuota gratuita de Azure SQL no alcanza, según la planilla de stack. **No se recomienda**, salvo que el VPS se vuelva inmanejable. Por ahora no aplica: hasta que el producto esté terminado, todo corre en local (D-61).
 
 ---
 
@@ -312,20 +315,21 @@ Opción A, en orden de prioridad. Cada paso depende de los anteriores, salvo don
 
 | # | Paso | Quién | Esfuerzo estimado |
 | --- | --- | --- | --- |
-| 1 | **Cerrar P-18:** elegir el nombre de la plataforma, verificar el dominio, confirmar el nombre del estudio, recotizar los servidores y contratar | Desarrollador y estudio piloto | 1 a 2 días |
-| 2 | En paralelo: el estudio piloto **junta el contenido** y responde sobre el wireframe, P-25 y P-26 | Estudio piloto | Continuo |
-| 3 | **Bloque 4:** preparación para producción y primer despliegue de la API y el panel. El `.gitignore` de la raíz va antes del `.env` | Desarrollador | 3 a 5 sesiones |
-| 4 | Crear el estudio y las cuentas del piloto en producción | Desarrollador | 1 sesión |
-| 5 | **Bloque 5:** «Mi página» en el panel, y desplegarla | Desarrollador | 2 a 3 sesiones |
-| 6 | **Sitio mínimo:** tema común, encabezado con contacto, Trabajos y detalle. Después, Blog y «Sobre» | Desarrollador | 4 a 6 sesiones |
-| 7 | **Vistas previas y SEO:** HTML con Open Graph desde la API, imagen JPEG liviana y sitemap. Se prueba con WhatsApp e Instagram de verdad | Desarrollador | 2 sesiones |
-| 8 | CI mínima (build, tests y format) y protección de `main` | Desarrollador | 1 sesión, junto con el paso 3 o el 6 |
-| 9 | Sumar al repositorio el wireframe de computadora y poner al día la planilla de hosting | Desarrollador | 1 sesión, antes del paso 6 |
-| 10 | Después de la versión 1: retomar el MVP, cerrando P-01 a P-13 con el estudio piloto | Desarrollador y estudio piloto | — |
+| 1 | **Bloque 5:** «Mi página» en el panel | Desarrollador | 2 a 3 sesiones |
+| 2 | En paralelo: el estudio piloto **junta el contenido**, confirma cómo se escribe su nombre y responde sobre el wireframe, P-25 y P-26 | Estudio piloto | Continuo |
+| 3 | **Bloque 4 en local (D-61):** `.gitignore` de la raíz antes del `.env`, Dockerfile, Docker Compose (SQL Server Express, API y Caddy con el panel), volúmenes para datos, fotos y claves de Data Protection, encabezados del proxy, health check, HSTS, migraciones, backups con prueba de restauración y `docs/08_Despliegue.md` | Desarrollador | 3 a 5 sesiones |
+| 4 | Crear el estudio y las cuentas del piloto en el entorno local | Desarrollador | 1 sesión |
+| 5 | **Sitio mínimo:** tema común, encabezado con contacto, Trabajos y detalle. Después, Blog y «Sobre» | Desarrollador | 4 a 6 sesiones |
+| 6 | **Vistas previas y SEO:** HTML con Open Graph desde la API, imagen JPEG liviana y sitemap. Se prueba con WhatsApp e Instagram a través del túnel, que es público: sus robots llegan sin iniciar sesión | Desarrollador | 2 sesiones |
+| 7 | **Prueba del estudio piloto** desde el celular, con un túnel temporal de Cloudflare (Quick Tunnel): una dirección al azar que se les pasa cada vez que se levanta, y el panel pide iniciar sesión | Desarrollador y estudio piloto | Continuo |
+| 8 | CI mínima (build, tests y format) y protección de `main` | Desarrollador | 1 sesión, junto con el paso 3 o el 5 |
+| 9 | Sumar al repositorio el wireframe de computadora y poner al día la planilla de hosting | Desarrollador | 1 sesión, antes del paso 5 |
+| 10 | **Reabrir P-18** cuando la app sea vendible y esté probada: nombre de la plataforma, dominio, recotizar y contratar el servidor, y llevar el mismo compose | Desarrollador y estudio piloto | 1 a 2 días, más el despliegue |
+| 11 | Después de la versión 1: retomar el MVP, cerrando P-01 a P-13 con el estudio piloto | Desarrollador y estudio piloto | — |
 
 **Para que no se vuelva a trabar:**
 
-- Cerrar el paso 1 primero. Es una decisión, no código, y bloquea todo lo demás.
+- No contratar nada antes del paso 10 (D-61): todo lo anterior se hace y se prueba en local.
 - Sostener un ritmo regular de sesiones cortas en lugar de sesiones largas con pausas largas.
 - Si el sitio se alarga, aplicar los recortes del doc 07, primero Blog y después «Sobre», y salir igual.
 
@@ -349,4 +353,5 @@ Opción A, en orden de prioridad. Cada paso depende de los anteriores, salvo don
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.1 | 11/12/2026 | Todo en local hasta que el producto esté terminado (D-61): P-18 en pausa, «Mi página» pasa primero y el bloque 4 se hace con Docker Compose en la PC. |
 | 1.0 | 11/12/2026 | Primera versión: estado de la versión 1 frente al plan, riesgos, deuda técnica, opciones de rumbo y próximos pasos por prioridad, sin fechas comprometidas (D-60). |

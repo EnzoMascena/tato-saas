@@ -4,7 +4,7 @@ Por qué se decidió cada cosa, vocabulario del dominio y temas abiertos.
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 1.7 | 11 de diciembre de 2026 | Documento vivo | Docs 01 a 04, 06, 07 y 09 |
+| 1.8 | 11 de diciembre de 2026 | Documento vivo | Docs 01 a 04, 06, 07 y 09 |
 
 > **Novedades de la versión 1.3:** se cierran las preguntas del documento 07 (blog y portfolio). Se suman las decisiones D-46 a D-56 y los pendientes P-19 a P-30, y el glosario incorpora el vocabulario del blog. Pasa a Markdown, en `docs/` del repositorio.
 
@@ -76,6 +76,7 @@ Las reglas vigentes están en los documentos 02, 03 y 07. Este registro explica 
 | D-58 | El cliente de la API del front se genera con Orval desde una copia versionada del OpenAPI (`frontend/packages/api-client/openapi.json`), y el código generado también se versiona. Cada endpoint tiene su nombre (`[EndpointName]`), que es su `operationId`, y un test de arquitectura lo exige. Todos los pedidos pasan por un único fetch, que suma el token antiforgery y convierte los errores en `ErrorApi`. | Generar no depende de que la API esté levantada, y los cambios del contrato se ven en cada pull request. Con nombres propios, el cliente se lee en castellano (`useListarPublicaciones`) en lugar de los que Orval arma con la ruta (`getApiPublicacionesId`). Se descartó generar desde la API corriendo en cada build. | README, «Frontend» |
 | D-59 | Fotos en el panel: se achican en el navegador a 2048 px de lado, en JPEG, antes de subirlas; se suben de a una, cada una con la versión que devolvió la anterior; y se ordenan con botones ↑ y ↓ en lugar de arrastrar. Una foto que el navegador no puede leer (HEIC en algunos Android) se sube como está y la API la acepta o la rechaza con su mensaje. | Casi todo se carga desde el celular y con datos móviles, y la API guarda como máximo 2048 px de todos modos. De a una, porque cada subida usa la versión de la anterior (concurrencia optimista) y dos a la vez chocarían entre sí. Los botones andan mejor que arrastrar en una pantalla táctil. Se descartó una barra de porcentaje: `fetch` no informa cuánto se subió, y `XMLHttpRequest` sería un camino aparte del cliente de la API. | Doc 07, 8 |
 | D-60 | La versión 1 no tiene una fecha nueva: lo que falta se ordena por prioridad y dependencia, en el doc 09. Modifica D-46. | La fecha del 17/11/2026 venció. Comprometer otra no ayuda a terminar; ordenar lo que falta y destrabar lo que bloquea, sí. | Doc 09 |
+| D-61 | Hasta que el producto esté terminado, todo corre en local, en la PC del desarrollador, con Docker Compose (SQL Server Express, API y Caddy). No se contrata hosting ni dominio, ni se usan servicios en la nube, tampoco sus capas gratuitas. El estudio piloto prueba desde el celular con un túnel temporal gratuito (Cloudflare Quick Tunnel, sin cuenta ni dominio: la dirección es pública pero al azar, y el panel pide iniciar sesión. No admite restringir el acceso por mail, que exige un túnel con nombre y un dominio). P-18 queda en pausa y se reabre cuando la app sea vendible y el estudio piloto la haya probado. | No pagar mientras no haya un producto para vender. El bloque 4 se hace igual, así que el mismo compose sirve para el servidor que se elija después y no se pierde trabajo. Se descartaron por ahora un VPS, Azure (App Service y Azure SQL, también con el crédito para estudiantes) y Vercel para el front: Vercel no corre la API .NET ni SQL Server, y las ofertas gratuitas de la nube vencen o pausan la base. Consecuencias: el sitio no está abierto al público hasta reabrir P-18, y el túnel solo anda con la PC prendida y cambia de dirección cada vez. Modifica el «cuanto antes» del primer despliegue (doc 07, sección 11). | Doc 09 |
 
 ---
 
@@ -149,7 +150,7 @@ Las reglas vigentes están en los documentos 02, 03 y 07. Este registro explica 
 | P-15 | Arquitectura y stack | Stack (D-33) y Clean Architecture como base (D-37). Detalle en el doc 06. | Resuelto |
 | P-16 | Aislamiento multi-tenant | Base compartida con EstudioId, filtros de EF Core y Row-Level Security (doc 06, sección 4). | Resuelto (D-42) |
 | P-17 | Puntos a confirmar del doc 06 | Validación completa: monolito modular, sesión, interfaz, doble factor, Row-Level Security, fechas y metas (doc 06, sección 11). | Resuelto (D-38 a D-45) |
-| P-18 | Hosting y dominio | Bloquea el primer despliegue y, con él, la versión 1. Falta elegir el nombre de la plataforma, que define el dominio (D-52), y contratar el servidor. Presupuesto: hasta 30.000 ARS por mes. Opciones: servidor alquilado (VPS) con SQL Server Express, más barato y con mantenimiento propio, o servicios gestionados, más cómodos y más caros. La cuota gratuita de Azure SQL no alcanza para el uso diario (ver planilla). Las cotizaciones de la planilla son del 2/10/2026: hay que recotizar, porque la renovación pagada con tarjeta en pesos se pasaba del presupuesto. | Abierto |
+| P-18 | Hosting y dominio | **En pausa por D-61:** hasta que la app sea vendible y el estudio piloto la haya probado, todo corre en local. Al reabrirlo falta elegir el nombre de la plataforma, que define el dominio (D-52), y contratar el servidor. Presupuesto: hasta 30.000 ARS por mes. Opciones: servidor alquilado (VPS) con SQL Server Express, más barato y con mantenimiento propio, o servicios gestionados, más cómodos y más caros. La cuota gratuita de Azure SQL no alcanza para el uso diario (ver planilla). Las cotizaciones de la planilla son del 2/10/2026: hay que recotizar, porque la renovación pagada con tarjeta en pesos se pasaba del presupuesto. | En pausa (D-61) |
 | P-19 | Alta de usuarios en la versión 1 | ¿Alcanza con que el desarrollador cree el estudio piloto y sus usuarios? | Resuelto (D-55) |
 | P-20 | Panel para el celular | El doc 07 1.0 lo citaba sin listarlo en sus preguntas. Queda confirmado: el panel se diseña primero para el celular. | Resuelto (doc 07, 8) |
 | P-21 | ¿Quién publica en el blog? | Solo los Dueños, o cada tatuador sus propios trabajos, directo o con aprobación. | Resuelto (D-51) |
@@ -169,12 +170,13 @@ Las reglas vigentes están en los documentos 02, 03 y 07. Este registro explica 
 
 El orden detallado, con el estado de cada parte, está en el doc 09 (D-60). En resumen:
 
-1. Cerrar P-18: el nombre de la plataforma, el dominio y el servidor.
-2. Preparar el backend para producción y hacer el primer despliegue de la API y el panel.
-3. Terminar el panel con «Mi página».
-4. Construir el sitio público, con los recortes del doc 07 si hace falta.
-5. Sumar las vistas previas (Open Graph) y el sitemap.
-6. Después de la versión 1: retomar el MVP. Con las respuestas del estudio piloto, cerrar P-02 a P-08 y P-13, revisar el modelo de datos (P-01) y completar la matriz de permisos (P-09).
+1. Terminar el panel con «Mi página».
+2. Preparar el backend para producción y levantar todo con Docker Compose en local (D-61).
+3. Construir el sitio público, con los recortes del doc 07 si hace falta.
+4. Sumar las vistas previas (Open Graph) y el sitemap.
+5. Prueba del estudio piloto, desde el celular, con el túnel temporal.
+6. Con la app vendible y probada, reabrir P-18: el nombre de la plataforma, el dominio y el servidor.
+7. Después de la versión 1: retomar el MVP. Con las respuestas del estudio piloto, cerrar P-02 a P-08 y P-13, revisar el modelo de datos (P-01) y completar la matriz de permisos (P-09).
 
 ---
 
@@ -182,6 +184,7 @@ El orden detallado, con el estado de cada parte, está en el doc 09 (D-60). En r
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.8 | 11/12/2026 | Decisión D-61: hasta que el producto esté terminado, todo corre en local con Docker y P-18 queda en pausa. Los próximos pasos, al día. |
 | 1.7 | 11/12/2026 | Decisión D-60: la versión 1 no tiene fecha nueva, y lo que falta se ordena en el doc 09. P-18 y los próximos pasos, al día. Los docs 01, 02, 03 y 06 pasan a `docs/` del repositorio. |
 | 1.6 | 23/11/2026 | Decisión D-59: las fotos en el panel se achican en el navegador, se suben de a una y se ordenan con botones. |
 | 1.5 | 17/11/2026 | Decisión D-58: el cliente de la API del front, generado con Orval desde una copia versionada del OpenAPI, con un nombre para cada endpoint. |

@@ -4,8 +4,8 @@ Plataforma SaaS multi-tenant para la gestión de estudios de tatuajes.
 
 La primera entrega es el **blog y portfolio público**: una página parecida a un perfil de Instagram para cada estudio y para cada artista. Sobre la misma base llega después el **MVP de gestión**: agenda, señas, clientes, tatuajes y sesiones.
 
-> **Estado:** en desarrollo. La versión 1 (blog) tenía que estar online el **17 de noviembre de 2026** (D-46). Esa fecha venció, y no hay una nueva (D-60): lo que falta se ordena por prioridad en la [hoja de ruta](#hoja-de-ruta-de-la-versión-1) y en el [doc 09](docs/09_Estado_y_Rumbo.md). Lo primero es poner online el panel, para que los artistas carguen su contenido mientras se termina el sitio.
-> Listo: login, estudios, usuarios, aislamiento por estudio y el backend del panel: publicaciones con fotos, tipo Trabajo o Blog, permisos por página y «Mi página», con la foto o logo y la foto de «Sobre». También los endpoints del sitio público, con caché, y en el panel, el inicio de sesión, «Mis publicaciones» y crear y editar publicaciones, con fotos, consentimiento y publicar. Sigue: el hosting y el dominio (P-18), el primer despliegue y «Mi página». Después, el sitio.
+> **Estado:** en desarrollo. La versión 1 (blog) tenía que estar online el **17 de noviembre de 2026** (D-46). Esa fecha venció, y no hay una nueva (D-60): lo que falta se ordena por prioridad en la [hoja de ruta](#hoja-de-ruta-de-la-versión-1) y en el [doc 09](docs/09_Estado_y_Rumbo.md). Hasta que el producto esté terminado, todo corre en local con Docker y no se contrata hosting (D-61).
+> Listo: login, estudios, usuarios, aislamiento por estudio y el backend del panel: publicaciones con fotos, tipo Trabajo o Blog, permisos por página y «Mi página», con la foto o logo y la foto de «Sobre». También los endpoints del sitio público, con caché, y en el panel, el inicio de sesión, «Mis publicaciones» y crear y editar publicaciones, con fotos, consentimiento y publicar. Sigue: «Mi página» y la preparación para producción en local. Después, el sitio.
 
 ---
 
@@ -341,11 +341,12 @@ La fecha original, el 17/11/2026 (D-46), venció, y la versión 1 no tiene una f
 - [x] Repositorio y entorno (corte 0); login, estudios, usuarios y aislamiento por estudio (corte 1); backend del panel (corte 2); tipo de publicación, texto de 2200 caracteres, permisos por página y «Mi página»
 - [x] Fotos de cada página (R-16) y endpoints públicos
 - [x] Panel: inicio de sesión, sesión y navegación; «Mis publicaciones», por página y con filtros; crear y editar publicaciones, con fotos, consentimiento y publicar
-- [ ] 1. Hosting y dominio (P-18)
-- [ ] 2. Listo para producción: configuración, Docker, backups y guía de despliegue; primer despliegue de la API y el panel
-- [ ] 3. «Mi página» en el panel
-- [ ] 4. El sitio público y las pruebas en celulares
-- [ ] 5. Vistas previas y SEO
+- [ ] 1. «Mi página» en el panel
+- [ ] 2. Listo para producción, en local (D-61): configuración, Docker Compose, backups y guía de despliegue
+- [ ] 3. El sitio público y las pruebas en celulares
+- [ ] 4. Vistas previas y SEO
+- [ ] 5. Prueba del estudio piloto con un túnel temporal
+- [ ] 6. Hosting y dominio (P-18), cuando la app sea vendible y esté probada
 
 El primer recorte ya está aplicado: las tres páginas arrancan con un tema visual común, y el diseño propio de cada una (D-49) queda para después. Si hace falta, se recortan la pestaña Blog y después la pestaña «Sobre». Lo indispensable es el encabezado con contacto, la pestaña Trabajos, el detalle y el panel de carga.
 
@@ -353,7 +354,9 @@ El primer recorte ya está aplicado: las tres páginas arrancan con un tema visu
 
 ## Despliegue
 
-Propuesta por defecto (P-18, ver `docs/`): un servidor virtual con SQL Server Express y Cloudflare adelante para DNS, CDN y HTTPS, con un presupuesto de hasta 30.000 ARS por mes. El dominio es de la plataforma, con una ruta por página (D-52), y el panel va en el subdominio `panel`. El primer despliegue se hace cuanto antes, para que los problemas del hosting aparezcan temprano.
+**Por ahora, todo en local (D-61).** Hasta que la app sea vendible y el estudio piloto la haya probado, no se contrata hosting ni dominio: todo corre con Docker Compose en la PC del desarrollador, y el estudio piloto prueba desde el celular con un túnel temporal de Cloudflare. P-18 queda en pausa.
+
+Para después (P-18, ver `docs/`): un servidor virtual con SQL Server Express y Cloudflare adelante para DNS, CDN y HTTPS, con un presupuesto de hasta 30.000 ARS por mes. El dominio es de la plataforma, con una ruta por página (D-52), y el panel va en el subdominio `panel`. El mismo Docker Compose de local es el que se lleva al servidor.
 
 ---
 
