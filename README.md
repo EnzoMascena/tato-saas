@@ -382,6 +382,7 @@ Para después (P-18, ver `docs/`): un servidor virtual con SQL Server Express y 
 | 08 · Despliegue | Docker Compose en la PC (D-61), el túnel del estudio piloto, backups y restauración, y qué cambia con un servidor | [docs/](docs/08_Despliegue.md) |
 | 09 · Estado y rumbo | Estado del proyecto frente al plan, riesgos, deuda técnica y orden de lo que falta | [docs/](docs/09_Estado_y_Rumbo.md) |
 | Wireframe del sitio | Las pantallas del sitio público, para revisar con los artistas del estudio piloto | [docs/wireframes/sitio/](docs/wireframes/sitio/README.md) |
+| Registro de cambios | Un archivo por cambio importante: por qué se hizo, qué tocó, cómo se prueba y qué riesgos dejó | [docs/cambios/](docs/cambios/) |
 
 Todos los documentos están en Markdown, dentro de `docs/`, versionados junto al código.
 
