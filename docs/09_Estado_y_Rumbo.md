@@ -320,8 +320,8 @@ Opción A, en orden de prioridad. Cada paso depende de los anteriores, salvo don
 | 3 | **Bloque 4 en local (D-61):** `.gitignore` de la raíz antes del `.env`, Dockerfile, Docker Compose (SQL Server Express, API y Caddy con el panel), volúmenes para datos, fotos y claves de Data Protection, encabezados del proxy, health check, HSTS, migraciones, backups con prueba de restauración y `docs/08_Despliegue.md` | Desarrollador | 3 a 5 sesiones |
 | 4 | Crear el estudio y las cuentas del piloto en el entorno local | Desarrollador | 1 sesión |
 | 5 | **Sitio mínimo:** tema común, encabezado con contacto, Trabajos y detalle. Después, Blog y «Sobre» | Desarrollador | 4 a 6 sesiones |
-| 6 | **Vistas previas y SEO:** HTML con Open Graph desde la API, imagen JPEG liviana y sitemap. Se prueba con WhatsApp e Instagram a través del túnel, abierto sin restricción por mail solo durante esa prueba, porque sus robots no pueden iniciar sesión | Desarrollador | 2 sesiones |
-| 7 | **Prueba del estudio piloto** desde el celular, con un túnel temporal de Cloudflare y acceso solo para sus mails | Desarrollador y estudio piloto | Continuo |
+| 6 | **Vistas previas y SEO:** HTML con Open Graph desde la API, imagen JPEG liviana y sitemap. Se prueba con WhatsApp e Instagram a través del túnel, que es público: sus robots llegan sin iniciar sesión | Desarrollador | 2 sesiones |
+| 7 | **Prueba del estudio piloto** desde el celular, con un túnel temporal de Cloudflare (Quick Tunnel): una dirección al azar que se les pasa cada vez que se levanta, y el panel pide iniciar sesión | Desarrollador y estudio piloto | Continuo |
 | 8 | CI mínima (build, tests y format) y protección de `main` | Desarrollador | 1 sesión, junto con el paso 3 o el 5 |
 | 9 | Sumar al repositorio el wireframe de computadora y poner al día la planilla de hosting | Desarrollador | 1 sesión, antes del paso 5 |
 | 10 | **Reabrir P-18** cuando la app sea vendible y esté probada: nombre de la plataforma, dominio, recotizar y contratar el servidor, y llevar el mismo compose | Desarrollador y estudio piloto | 1 a 2 días, más el despliegue |
