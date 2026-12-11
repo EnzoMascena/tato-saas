@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.HttpOverrides;
 using Tato.Api.Comun;
 using Tato.Api.Estudios;
 using Tato.Api.Portfolio;
@@ -44,6 +45,16 @@ builder.Services.AddAutenticacion();
 builder.Services.AddEstudios();
 builder.Services.AddPortfolio(builder.Configuration);
 
+// Detrás de Caddy, la IP y el esquema reales llegan en X-Forwarded-For y X-Forwarded-Proto. Solo se les cree a los
+// proxies de Proxy:RedesConocidas: si no, cualquiera elegiría su IP y esquivaría el límite de intentos del login.
+builder.Services.Configure<ForwardedHeadersOptions>(opciones =>
+{
+    opciones.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+
+    foreach (var red in builder.Configuration.GetSection("Proxy:RedesConocidas").Get<string[]>() ?? [])
+        opciones.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(red));
+});
+
 var app = builder.Build();
 
 if (esComando)
@@ -52,7 +63,10 @@ if (esComando)
     return;
 }
 
-// Va primero: atrapa los errores de todo lo que viene después en el pipeline.
+// Antes que todo: lo que sigue (HTTPS, antiforgery y el límite del login) tiene que ver la IP y el esquema reales.
+app.UseForwardedHeaders();
+
+// Atrapa los errores de todo lo que viene después en el pipeline.
 app.UseExceptionHandler();
 
 // Las respuestas de error sin cuerpo (401, 403, 404) también salen como ProblemDetails.

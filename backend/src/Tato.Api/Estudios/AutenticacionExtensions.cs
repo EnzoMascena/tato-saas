@@ -96,7 +96,7 @@ public static class AutenticacionExtensions
             opciones.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
 
             // Hasta 5 intentos de login por minuto por IP (doc 06, 7.1); se suma al bloqueo de la cuenta.
-            // Detrás de Cloudflare la IP real llega en un encabezado: se configura en el despliegue (paso 4).
+            // Detrás del proxy, la IP real la pone UseForwardedHeaders, solo si viene de Proxy:RedesConocidas.
             opciones.AddPolicy(PoliticaLogin, contexto =>
                 RateLimitPartition.GetFixedWindowLimiter(
                     contexto.Connection.RemoteIpAddress?.ToString() ?? "desconocida",
