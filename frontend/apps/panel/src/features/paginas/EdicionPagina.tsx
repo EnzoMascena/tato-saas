@@ -5,6 +5,7 @@ import { AvisoDeSalida } from '@/components/AvisoDeSalida'
 import { Button } from '@/components/ui/button'
 import { useAvisos } from '@/components/useAvisos'
 import { datosDe, valoresDe } from './datosPagina'
+import { DireccionPagina } from './DireccionPagina'
 import { FormularioPagina, type ValoresPagina } from './FormularioPagina'
 import { FotosPagina } from './FotosPagina'
 import { useCacheDePagina } from './usePaginas'
@@ -91,6 +92,8 @@ export function EdicionPagina({
       >
         {pagina.visible ? 'Ocultar' : 'Mostrar en el sitio'}
       </Button>
+
+      <DireccionPagina direccion={pagina.direccion} cache={cache} ocupado={trabajando > 0} trabajar={trabajar} />
 
       <AvisoDeSalida
         hayCambios={sucio || trabajando > 0}
