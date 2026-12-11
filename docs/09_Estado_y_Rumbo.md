@@ -1,0 +1,352 @@
+# Documento 09 · Estado del proyecto y rumbo
+
+Dónde está el proyecto, qué falta para la versión 1 y en qué orden se sigue.
+
+| Versión | Fecha | Estado | Relacionados |
+| --- | --- | --- | --- |
+| 1.0 | 11 de diciembre de 2026 | Propuesta | Docs 01 a 07 |
+
+> **Sin fechas comprometidas (D-60).** La fecha de la versión 1 (D-46, 17/11/2026) venció. Este documento ordena lo que falta por prioridad y dependencia, sin fechas nuevas. Las fechas que aparecen en la sección 7 son historia, no compromisos.
+
+> **Fuentes:** el repositorio (`main` en `f84a2ee`, PR #18), los documentos 01 a 07, las planillas de stack y de hosting, y el historial de trabajo del proyecto.
+
+---
+
+## 1. Resumen
+
+- **Qué es:** un SaaS multi-tenant para estudios de tatuajes. La primera entrega es el **blog y portfolio público**, parecido a Instagram, con un **panel** para cargar el contenido. Después llega el **MVP de gestión**: agenda, señas, clientes, tatuajes y sesiones.
+- **Qué está hecho:** todo el backend de la versión 1, salvo la preparación para producción y las vistas previas. En el panel: inicio de sesión, «Mis publicaciones» y crear y editar publicaciones con fotos. 288 tests de backend y 82 de front.
+- **Qué falta para estar online:**
+  1. Preparación para producción y primer despliegue, con el hosting y el dominio contratados (P-18).
+  2. «Mi página» en el panel.
+  3. El sitio público, que todavía es la plantilla de Vite.
+  4. Las vistas previas (Open Graph) y el sitemap.
+- **Qué bloquea:** no es código. Es el **nombre de la plataforma**, que define el dominio, y la **contratación del servidor** (P-18).
+- **Rumbo propuesto:** terminar la versión 1 con los recortes del doc 07, en el orden de la sección 10. El MVP de gestión se retoma después.
+
+---
+
+## 2. Visión y alcance
+
+### Producto
+
+Plataforma web SaaS **multi-tenant** para la gestión operativa de estudios de tatuajes (doc 01). Cada estudio es un *tenant* aislado. La facturación es **por asiento** (D-02), y un Dueño que también tatúa ocupa un solo asiento. Los planes y los precios están a definir.
+
+### Estudio piloto
+
+Un estudio con dos Dueños que también son Tatuadores. Funciona como tester. El producto se diseña desde el día uno para muchos estudios, por ejemplo con walk-ins, que el piloto no usa.
+
+### Entregas
+
+| Entrega | Contenido | Estado |
+| --- | --- | --- |
+| **Versión 1 · Blog y portfolio** (doc 07) | Páginas públicas del estudio y de cada artista, con las pestañas Trabajos, Blog y «Sobre». Panel privado pensado primero para el celular. Fotos optimizadas, Open Graph y sitemap. Alta de estudios y usuarios por consola | **En curso**, alrededor de dos tercios (sección 4) |
+| **MVP de gestión** (docs 01 a 03) | Agenda y Turnos con señas, Clientes, Tatuajes, Sesiones con walk-ins, roles y notificaciones in-app | Especificado, con pendientes abiertos (P-01 a P-13) |
+| **Después** | «Publicar en blog» desde un tatuaje finalizado, diseños disponibles, fechas de viaje, videos, dominio propio por página, Finanzas, Mercado Pago, WhatsApp, reserva online, doble factor y alta de estudios por autoservicio | Postergado (D-48, doc 07 3.2) |
+
+Quedan fuera de la versión 1 a propósito (D-48): los diseños disponibles (P-22), las próximas fechas (P-23), los videos, los filtros, el WhatsApp por trabajo (RN-BLG-08), el dominio propio y el diseño visual propio de cada página (D-49). Este último es el primer recorte, y ya está aplicado.
+
+---
+
+## 3. Roles y reglas de negocio
+
+### Roles (doc 01)
+
+- **Dueño:** superusuario. Puede acumular Tatuador y Administrativo, y un estudio puede tener varios (D-04).
+- **Tatuador:** rol exclusivo. Gestiona lo suyo y ve el calendario general sin el detalle de los turnos ajenos.
+- **Administrativo:** rol exclusivo. Mantiene en orden los turnos y las fichas, y registra montos sin ver los acumulados.
+- **Visitante:** navega el sitio público sin registrarse.
+
+### Permisos de la versión 1: por página (D-51)
+
+Cada artista gestiona su propia página, y nadie más la edita, ni siquiera un Dueño. En la página del estudio:
+
+| Rol | Crear | Editar | Publicar y ocultar | Datos de la página |
+| --- | --- | --- | --- | --- |
+| Dueño | Sí | Todas | Sí | Sí |
+| Administrativo | Sí | Todas | Sí | No |
+| Tatuador | Sí | Solo las que creó | No | No |
+
+### Reglas del blog (doc 07, sección 9)
+
+Todas están implementadas en el backend:
+
+- RN-BLG-01: solo se muestra lo Publicado.
+- RN-BLG-02: nunca salen datos de clientes.
+- RN-BLG-03: el consentimiento es obligatorio (D-54).
+- RN-BLG-04: de 1 a 10 fotos, y la primera es la portada.
+- RN-BLG-05: las fotos se guardan en WebP, en tres tamaños y sin metadatos.
+- RN-BLG-06: ocultar no borra.
+- RN-BLG-07: cada página tiene una dirección única que no cambia sola.
+- RN-BLG-11: el texto tiene hasta 2200 caracteres.
+- RN-BLG-12: cada página muestra solo lo suyo.
+- RN-BLG-13: las fijadas aparecen primero.
+
+Están postergadas RN-BLG-08 y RN-BLG-10.
+
+### Reglas del MVP (docs 02 y 03): especificadas, sin código
+
+- **Tatuajes** (RN-TAT): En Proceso, Finalizado y Cancelado. La ficha está completa con 8 campos, y el Administrativo tiene la pestaña «Tatuajes incompletos».
+- **Co-tatuación** (RN-COT): un responsable y co-tatuadores, con porcentajes. El calendario del co-tatuador queda bloqueado durante el turno.
+- **Sesiones** (RN-SES): Cliente → Tatuaje → Sesión, con walk-ins desde el MVP.
+- **Señas** (RN-SEN): entidad de primer nivel. Pago único, no reembolsable y transferible hasta 2 veces. Vence a los 14 días, configurable (D-34).
+- **Turnos** (RN-TUR): nacen de una seña. Estados: En espera, En proceso, Finalizado, Cancelado (manual) e Indefinido (automático). El reagendamiento lleva un contador con máximo configurable.
+- **Montos** (RN-MON): el acordado vive en el turno y queda congelado. El total vive en el tatuaje y se puede editar. El saldo se calcula en vivo.
+- **Visibilidad** (RN-VIS): aislamiento total entre estudios. Nada operativo se borra.
+
+---
+
+## 4. Estado del código frente al plan
+
+### Por corte y bloque
+
+| Corte o bloque | Qué incluye | PR | Estado |
+| --- | --- | --- | --- |
+| Corte 0 | Repositorio, solución .NET y monorepo de front | #1 | Hecho |
+| Corte 1 | Login, estudios, usuarios, aislamiento por estudio, `alta-estudio` y `alta-usuario` | #3 | Hecho |
+| Corte 2 | Backend del panel: publicaciones con fotos, consentimiento, publicar y ocultar, orden y portada | #4 | Hecho |
+| Ajustes del doc 07 2.0 | Tipo Trabajo o Blog, 2200 caracteres, permisos por página, y páginas públicas con «Mi página» en la API | #5 a #8 | Hecho |
+| Swagger | Swagger UI con antiforgery, y el arreglo de seguridad de `System.Security.Cryptography.Pkcs` | #9 | Hecho |
+| Limpieza | `MaxFotosPorPublicacion` duplicada, `AddControllers` repetido y `dotnet format` | #10 | Hecho |
+| Fotos de la página (R-16) | Foto o logo, y foto de «Sobre» | #11 | Hecho |
+| Endpoints públicos | API del sitio, sin sesión y con caché de salida (D-57) | #12 | Hecho |
+| Puesta a punto de la PC | Finales de línea LF, pnpm con Corepack y un solo SQL Server para los tests | #13 | Hecho |
+| Bloque 1 del panel | Base del panel, HTTPS con el certificado de .NET, Orval, sesión, inicio de sesión y navegación para el celular | #15 | Hecho |
+| Wireframe del sitio | Las 8 pantallas del celular, en `docs/wireframes/sitio/` | #16 | Hecho. Falta sumar la versión de computadora |
+| Bloque 2 del panel | «Mis publicaciones», con el filtro por página en el backend y en el front | #17 | Hecho |
+| Bloque 3 del panel | Crear y editar publicaciones: fotos achicadas en el navegador (D-59), consentimiento, publicar y ocultar, y aviso al salir sin guardar | #18 | Hecho |
+| **Bloque 4** | **Listo para producción:** Dockerfile, compose (SQL Server Express, API y Caddy), encabezados del proxy, Data Protection, health check, HSTS, migraciones, backups y `docs/08_Despliegue.md` | — | **Sin empezar** |
+| **Bloque 5** | **«Mi página» en el panel** | — | **Sin empezar.** `MiPagina.tsx` es un marcador de lugar |
+| **Sitio público** | Encabezado, Trabajos, Blog, detalle, «Sobre» y tema común | — | **Sin empezar.** Es la plantilla de Vite |
+| **Vistas previas y SEO** | HTML con Open Graph desde la API, imagen JPEG liviana para WhatsApp, sitemap y portada de la raíz | — | **Sin empezar** |
+
+Todas las ramas están mergeadas en `main`. No hay pull requests ni issues abiertos.
+
+### Por módulo
+
+| Módulo | Domain | Application | Infrastructure | Api | Panel | Sitio |
+| --- | --- | --- | --- | --- | --- | --- |
+| Estudios: login, usuarios y configuración | Sí | Sí | Sí | Sí | Inicio de sesión | — |
+| Portfolio: publicaciones y fotos | Sí | Sí | Sí | Sí | Sí | No |
+| Portfolio: páginas («Mi página») | Sí | Sí | Sí | Sí | No | No |
+| Portfolio: API pública | — | Sí | Sí | Sí | — | No |
+| Clientes, Agenda, Tatuajes y Notificaciones | No | No | No | No | No | — |
+
+### Avance de la versión 1
+
+Es una estimación por esfuerzo:
+
+| Parte | Avance | Qué le falta |
+| --- | --- | --- |
+| Backend | ~85 % | Producción y Open Graph |
+| Panel | ~75 % | «Mi página» |
+| Sitio | 0 % | Todo |
+| Infraestructura | 0 % | Todo |
+
+En conjunto, la versión 1 va por los dos tercios.
+
+### Tamaño
+
+- Unas 16.000 líneas de C#, contando las migraciones.
+- Unas 3.300 líneas de TypeScript propio, sin contar el cliente generado.
+- 6 migraciones: Inicial, Identidad, Portfolio, TipoYTextoDePublicaciones, PaginasPublicas y FotosDePaginas.
+
+---
+
+## 5. Arquitectura y stack
+
+| Capa | Elección |
+| --- | --- |
+| Backend | ASP.NET Core Web API con controladores · .NET 10 LTS · OpenAPI nativo, con Swagger UI en desarrollo |
+| Datos | SQL Server 2025 · EF Core 10, code-first con migraciones |
+| Autenticación | ASP.NET Core Identity con cookie HttpOnly `__Host-` y token antiforgery · 5 intentos de login por minuto por IP |
+| Fotos | NetVips: WebP en miniatura, galería y detalle · puerto de almacenamiento, hoy en el disco local |
+| Front | React 19.2 + TypeScript · Vite 8 · Node 24 · pnpm · Tailwind CSS + shadcn/ui · React Router · TanStack Query · React Hook Form + Zod |
+| Cliente de la API | Orval, desde una copia versionada de `openapi.json` (D-58) |
+| Tests | xUnit + Testcontainers contra SQL Server real · Vitest + Testing Library · tests de arquitectura |
+| Hosting (propuesto, P-18) | Un VPS con SQL Server Express, Caddy y Cloudflare gratis adelante. **Sin contratar** |
+
+**Estilo:** Clean Architecture en un **monolito modular** (D-37, D-38). Los proyectos son `Tato.Domain`, `Tato.Application`, `Tato.Infrastructure` y `Tato.Api`, con las dependencias hacia el dominio. Hoy hay dos módulos: **Estudios** y **Portfolio**.
+
+- **Multi-tenancy (D-42):** `EstudioId` en las tablas del estudio, filtros con nombre de EF Core y un control en `SaveChanges`. Row-Level Security está pendiente.
+- **Fechas (D-43):** en UTC, siempre con `TimeProvider`.
+- **Concurrencia:** optimista, con `rowversion`. El panel recibe un 409 si alguien guardó antes.
+- **Nada hardcodeado (D-34):** los parámetros de negocio, por estudio y en la base; los técnicos, en `appsettings`, con Options validadas al arrancar.
+- **Front (D-56):** dos apps en un monorepo pnpm, `apps/panel` y `apps/sitio`, más `packages/api-client`. `packages/ui` está pendiente.
+
+---
+
+## 6. Decisiones y pendientes
+
+### Decisiones que definen la versión 1
+
+Las 60 decisiones están en el doc 05. Las principales:
+
+| ID | Decisión |
+| --- | --- |
+| D-35 | Calidad, escalabilidad y mantenibilidad antes que velocidad |
+| D-37, D-38 | Clean Architecture en un monolito modular |
+| D-39 | Sesión con cookie HttpOnly. JWT solo si llegan apps móviles |
+| D-42 | Multi-tenancy: base compartida con `EstudioId`, filtros y Row-Level Security (pendiente) |
+| D-43, D-44 | Fechas en UTC con hora argentina. Metas medibles: 95 % de las respuestas en menos de 500 ms, 99,5 % de disponibilidad, perder como máximo una hora de datos y restaurar en menos de cuatro horas |
+| D-46 | El blog es la primera entrega. Su fecha, el 17/11/2026, venció |
+| D-60 | La versión 1 no tiene una fecha nueva: lo que falta se ordena por prioridad en este documento |
+| D-48 a D-50 | Alcance parecido a Instagram, una página por estudio y por artista, y una sola entidad Publicación |
+| D-51 | Permisos por página |
+| D-52 | Un dominio de la plataforma con una ruta por página |
+| D-53, D-54 | Contacto con links a Instagram y WhatsApp. Consentimiento para cualquier publicación |
+| D-55, D-56 | Altas por consola y dos apps de front |
+| D-57 | Caché de salida en memoria. `max-age` de 60 segundos para los datos y de 3600 para las fotos |
+| D-58 | Cliente de la API con Orval, desde `openapi.json` versionado |
+| D-59 | Fotos achicadas en el navegador a 2048 px, subidas de a una y ordenadas con ↑ y ↓ |
+
+### Bloquean la versión 1
+
+| ID | Tema | Qué falta |
+| --- | --- | --- |
+| **P-18** | **Hosting y dominio** | Elegir el **nombre de la plataforma**, verificar el dominio y contratar el VPS. La planilla de hosting recomienda Hostinger KVM 2 en Brasil, con Hetzner CX23 como alternativa mes a mes. Hay que **recotizar**: con la cotización anterior, la renovación pagada con tarjeta en pesos se pasaba del presupuesto |
+| — | Nombre del estudio | Confirmar cómo se escribe, porque de ahí sale la dirección de su página (RN-BLG-07), que después no conviene cambiar |
+| — | Contenido real | Fotos con permiso de los clientes, bios, textos de «Sobre», foto o logo, ubicación y horarios. El doc 07 lo marca como el cuello de botella |
+| — | Revisión del wireframe | Respuesta del estudio piloto sobre el wireframe del sitio |
+
+### Abiertos que no bloquean
+
+- **P-25** (marca de agua) y **P-26** (permiso de los clientes): la planilla de hosting los daba por resueltos, sin marca de agua y con el permiso confirmado al publicar. Si el estudio piloto lo confirma, se cierran sin trabajo.
+- **P-29** (artista sin estudio) y **P-30** (moderación de páginas): después de la versión 1.
+
+### Del MVP
+
+- **P-01:** revisar el modelo de datos (R-01 a R-16, doc 04).
+- **P-02 a P-08:** reglas finas de turnos y señas.
+- **P-09:** celdas «A definir» de la matriz de permisos.
+- **P-11 y P-12:** interfaz y validaciones de la Agenda.
+- **P-13:** módulo Clientes, con los datos de salud según la Ley 25.326.
+
+---
+
+## 7. Historia: plan frente a realidad
+
+| Período planeado | Objetivo | Qué pasó |
+| --- | --- | --- |
+| Junio a 4/10 | Requerimientos: docs 01 a 06 y planillas | Hecho |
+| 5 al 25/10 | Cortes 0, 1 y 2, y los ajustes del doc 07 | Hecho, con el corte 1 adelantado (10/10) |
+| 12 al 18/10 | Primer despliegue, según la planilla de hosting | No pasó |
+| 26/10 al 2/11 | Terminar el backend: R-16, endpoints públicos, producción y SEO | R-16 y endpoints públicos, sí. Producción y SEO, no |
+| 3 al 9/11 | Panel y primer despliegue | No pasó: hubo un cambio de PC |
+| 10 al 16/11 | Sitio público y pruebas en celulares | No pasó |
+| 17/11 | Online (D-46) | No se llegó. Ese día entraron la base del panel, el inicio de sesión y «Mis publicaciones» |
+| 23/11 | — | Crear y editar publicaciones, el último merge |
+
+**Lo que muestra la historia:**
+
+- Cuando hay sesiones de trabajo, el avance es rápido y prolijo: un bloque entero por sesión.
+- El atraso viene de dos cosas:
+  - **pausas largas** entre sesiones;
+  - **decisiones externas que nunca se cerraron:** el dominio y el servidor.
+
+---
+
+## 8. Riesgos y deuda técnica
+
+### Riesgos
+
+1. **El hosting sigue sin contratar.** Todo lo de producción es terreno nuevo (proxy, Cloudflare y backups), y es donde más se puede trabar. Por eso el doc 07 pide desplegar cuanto antes.
+2. **El repositorio es público y no tiene `.gitignore` en la raíz.** El bloque 4 va a crear un `.env` con secretos, así que hay que ignorarlo antes de crearlo.
+3. **Un solo desarrollador y pausas largas:** el ritmo depende de su disponibilidad.
+4. **El contenido:** aunque el software esté listo, sin fotos y textos no hay portfolio para mostrar.
+5. **La renovación del VPS** puede pasarse del presupuesto si se paga con tarjeta en pesos.
+6. **El alcance del MVP:** tiene muchos pendientes de definición. Si se arranca sin cerrarlos, hay que rehacer.
+
+### Deuda técnica
+
+| Ítem | Detalle |
+| --- | --- |
+| Sin CI | No hay `.github/`. Nada corre el build, los tests ni `dotnet format` en los pull requests, y los tests de arquitectura no frenan nada. |
+| `main` sin protección | El README dice que está protegida, pero GitHub no tiene la regla configurada. |
+| Producción | Faltan los encabezados del proxy: sin ellos, todos compartirían el límite de 5 logins por IP. Las claves de Data Protection no son persistentes, así que cada despliegue cerraría todas las sesiones. Tampoco hay health check ni HSTS. Las fotos se guardan dentro de la carpeta de la API, y sin un volumen se pierden. |
+| Backups | No existen. D-44 pide perder como máximo una hora de datos y restaurar en menos de cuatro horas. SQL Server Express no trae SQL Server Agent. |
+| Row-Level Security | Pendiente: es la segunda línea de defensa de D-42. Con un solo estudio no urge. |
+| `packages/ui` | Pendiente. Hace falta cuando el sitio comparta componentes con el panel. |
+| Planillas | Las hojas Decisiones y Dominios de la planilla de hosting contradicen D-51 y D-52: todavía dicen que el estudio tiene dominio propio y que los tatuadores mandan a aprobación. |
+| Wireframe de computadora | Está fuera del repositorio. |
+| Tests | Hay 288 de backend y 82 de front. Los de front pasaron en esta revisión. Los de backend no se corrieron en esta revisión: necesitan .NET y Docker. |
+
+---
+
+## 9. Opciones de rumbo
+
+### Opción A · Cerrar la versión 1 recortada (recomendada)
+
+Se termina lo que falta, con los recortes del doc 07 (sección 11). Lo indispensable es el encabezado con contacto, la pestaña Trabajos, el detalle y el panel de carga. Blog y «Sobre» entran si llegan.
+
+- **A favor:**
+  - Dos tercios ya están hechos, y bien.
+  - La base (login, aislamiento, fotos y permisos) es la misma que usa el MVP.
+  - El estudio piloto recibe algo que le sirve.
+  - El despliegue también lo necesita el MVP.
+- **En contra:** el motivo original de la fecha ya pasó, así que hay menos presión externa.
+
+### Opción B · Pausar el blog y pasar al MVP de gestión
+
+- **A favor:** es el producto que se puede vender.
+- **En contra:**
+  - Deja sin uso dos tercios de trabajo.
+  - El MVP tiene abiertos P-01 a P-13.
+  - Sin despliegue, el MVP tampoco tiene dónde correr.
+
+**No se recomienda.**
+
+### Opción C · Solo el panel online, y el sitio después
+
+Se despliegan la API y el panel para que el estudio piloto cargue contenido, y el sitio llega más adelante. En los hechos, es el **primer hito de la opción A**, y conviene si el tiempo disponible es poco.
+
+### Opción D · Simplificar la infraestructura
+
+Por ejemplo, un servicio gestionado en lugar de un VPS. Choca con SQL Server: los gestionados son caros, y la cuota gratuita de Azure SQL no alcanza, según la planilla de stack. **No se recomienda**, salvo que el VPS se vuelva inmanejable.
+
+---
+
+## 10. Próximos pasos
+
+Opción A, en orden de prioridad. Cada paso depende de los anteriores, salvo donde dice «en paralelo».
+
+| # | Paso | Quién | Esfuerzo estimado |
+| --- | --- | --- | --- |
+| 1 | **Cerrar P-18:** elegir el nombre de la plataforma, verificar el dominio, confirmar el nombre del estudio, recotizar los servidores y contratar | Desarrollador y estudio piloto | 1 a 2 días |
+| 2 | En paralelo: el estudio piloto **junta el contenido** y responde sobre el wireframe, P-25 y P-26 | Estudio piloto | Continuo |
+| 3 | **Bloque 4:** preparación para producción y primer despliegue de la API y el panel. El `.gitignore` de la raíz va antes del `.env` | Desarrollador | 3 a 5 sesiones |
+| 4 | Crear el estudio y las cuentas del piloto en producción | Desarrollador | 1 sesión |
+| 5 | **Bloque 5:** «Mi página» en el panel, y desplegarla | Desarrollador | 2 a 3 sesiones |
+| 6 | **Sitio mínimo:** tema común, encabezado con contacto, Trabajos y detalle. Después, Blog y «Sobre» | Desarrollador | 4 a 6 sesiones |
+| 7 | **Vistas previas y SEO:** HTML con Open Graph desde la API, imagen JPEG liviana y sitemap. Se prueba con WhatsApp e Instagram de verdad | Desarrollador | 2 sesiones |
+| 8 | CI mínima (build, tests y format) y protección de `main` | Desarrollador | 1 sesión, junto con el paso 3 o el 6 |
+| 9 | Sumar al repositorio el wireframe de computadora y poner al día la planilla de hosting | Desarrollador | 1 sesión, antes del paso 6 |
+| 10 | Después de la versión 1: retomar el MVP, cerrando P-01 a P-13 con el estudio piloto | Desarrollador y estudio piloto | — |
+
+**Para que no se vuelva a trabar:**
+
+- Cerrar el paso 1 primero. Es una decisión, no código, y bloquea todo lo demás.
+- Sostener un ritmo regular de sesiones cortas en lugar de sesiones largas con pausas largas.
+- Si el sitio se alarga, aplicar los recortes del doc 07, primero Blog y después «Sobre», y salir igual.
+
+---
+
+## 11. Dónde está cada cosa
+
+| Qué | Dónde |
+| --- | --- |
+| Alcance de la versión 1, pantallas y reglas | `docs/07_Blog_y_Portfolio_Publico.md` |
+| Decisiones, glosario y pendientes | `docs/05_Decisiones_Glosario_y_Pendientes.md` |
+| Modelo de datos | `docs/04_Modelo_de_Datos_BORRADOR.md` |
+| Visión y roles, reglas generales, Agenda y stack | `docs/01_Vision_Alcance_y_Roles.md`, `docs/02_Reglas_de_Negocio_Generales.md`, `docs/03_Modulo_Agenda_y_Turnos.md` y `docs/06_Stack_y_Arquitectura.md` |
+| Hosting, costos y dominios | Planilla `Blog_v1_Hosting_y_Dominio.xlsx`, en el proyecto |
+| Stack y metas | Planilla `Stack_Tecnologico_SaaS_Tatuajes.xlsx`, en el proyecto |
+| Wireframe del sitio (celular) | `docs/wireframes/sitio/` |
+
+---
+
+## Historial de versiones
+
+| Versión | Fecha | Cambios |
+| --- | --- | --- |
+| 1.0 | 11/12/2026 | Primera versión: estado de la versión 1 frente al plan, riesgos, deuda técnica, opciones de rumbo y próximos pasos por prioridad, sin fechas comprometidas (D-60). |
