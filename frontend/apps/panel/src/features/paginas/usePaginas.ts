@@ -1,5 +1,5 @@
-import { useQuery } from '@tanstack/react-query'
-import { getListarPaginasQueryKey, listarPaginas } from '@tato/api-client'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { getListarPaginasQueryKey, listarPaginas, type PaginaDetalle } from '@tato/api-client'
 
 /**
  * Las páginas que gestiona la persona (D-51): la suya de artista y, si es Dueño, la del estudio, cada una con su versión.
@@ -16,3 +16,22 @@ export function usePaginas(habilitada: boolean) {
     refetchOnWindowFocus: false,
   })
 }
+
+/**
+ * Lee y cambia una página guardada en la caché. Cada cambio que acepta la API devuelve la versión nueva: se guarda acá,
+ * y el siguiente pedido la usa para seguir editando sin recargar.
+ */
+export function useCacheDePagina(id: string) {
+  const cliente = useQueryClient()
+  const clave = getListarPaginasQueryKey()
+
+  return {
+    actual: () => cliente.getQueryData<PaginaDetalle[]>(clave)!.find((pagina) => pagina.id === id)!,
+    parchear: (cambios: (pagina: PaginaDetalle) => Partial<PaginaDetalle>) =>
+      cliente.setQueryData<PaginaDetalle[]>(clave, (paginas) =>
+        paginas?.map((pagina) => (pagina.id === id ? { ...pagina, ...cambios(pagina) } : pagina)),
+      ),
+  }
+}
+
+export type CacheDePagina = ReturnType<typeof useCacheDePagina>

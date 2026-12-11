@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { crearPagina, getListarPaginasQueryKey, type PaginaDetalle } from '@tato/api-client'
+import { crearPagina, getListarPaginasQueryKey } from '@tato/api-client'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { AvisoDeError } from '@/components/AvisoDeError'
@@ -8,6 +8,7 @@ import { Opciones } from '@/components/Opciones'
 import { useAvisos } from '@/components/useAvisos'
 import { useSesion } from '@/features/sesion/sesion'
 import { datosDe, valoresDe } from './datosPagina'
+import { EdicionPagina } from './EdicionPagina'
 import { FormularioPagina, type ValoresPagina } from './FormularioPagina'
 import { usePaginas } from './usePaginas'
 
@@ -55,7 +56,7 @@ export function MiPagina() {
       ) : paginas.isError ? (
         <p>{paginas.error.message}</p>
       ) : pagina ? (
-        <Pagina key={pagina.id} pagina={pagina} />
+        <EdicionPagina key={pagina.id} pagina={pagina} recargar={async () => (await paginas.refetch()).data} />
       ) : (
         <Creacion key={String(delEstudio)} delEstudio={delEstudio} />
       )}
@@ -100,21 +101,5 @@ function Creacion({ delEstudio }: { delEstudio: boolean }) {
         alCambiarSucio={setSucio}
       />
     </>
-  )
-}
-
-/**
- * Una página que ya existe.
- */
-function Pagina({ pagina }: { pagina: PaginaDetalle }) {
-  return (
-    <section aria-labelledby="pagina-nombre" className="flex flex-col gap-2">
-      <h2 id="pagina-nombre" className="text-lg font-semibold">
-        {pagina.nombre}
-      </h2>
-      <p className="text-sm text-muted-foreground">
-        {pagina.visible ? 'Visible en el sitio' : 'Oculta: todavía no aparece en el sitio'}
-      </p>
-    </section>
   )
 }

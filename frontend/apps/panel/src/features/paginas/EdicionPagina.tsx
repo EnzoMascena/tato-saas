@@ -1,0 +1,96 @@
+import { editarPagina, type PaginaDetalle } from '@tato/api-client'
+import { useState } from 'react'
+import { AvisoDeError } from '@/components/AvisoDeError'
+import { AvisoDeSalida } from '@/components/AvisoDeSalida'
+import { useAvisos } from '@/components/useAvisos'
+import { datosDe, valoresDe } from './datosPagina'
+import { FormularioPagina, type ValoresPagina } from './FormularioPagina'
+import { useCacheDePagina } from './usePaginas'
+
+/**
+ * Una página que ya existe. Cada cambio que acepta la API trae la versión nueva, que se guarda en la caché para el
+ * siguiente. Mientras algo se está guardando (trabajando), no se puede empezar otro cambio: usarían la misma versión y
+ * el segundo chocaría con el primero.
+ *
+ * recargar: vuelve a pedir las páginas, para el botón Recargar del conflicto (409).
+ */
+export function EdicionPagina({
+  pagina,
+  recargar,
+}: {
+  pagina: PaginaDetalle
+  recargar: () => Promise<PaginaDetalle[] | undefined>
+}) {
+  const cache = useCacheDePagina(pagina.id)
+  const { aviso, intentar, limpiar } = useAvisos()
+  const [trabajando, setTrabajando] = useState(0)
+  // Con qué arranca el formulario: lo que se abrió, o lo que trajo Recargar.
+  const [base, setBase] = useState(pagina)
+  const [carga, setCarga] = useState(0)
+  const [sucio, setSucio] = useState(false)
+
+  async function trabajar<T>(accion: () => Promise<T>) {
+    setTrabajando((n) => n + 1)
+
+    try {
+      return await intentar(accion)
+    } finally {
+      setTrabajando((n) => n - 1)
+    }
+  }
+
+  async function guardar(valores: ValoresPagina) {
+    const { id, version } = cache.actual()
+    const datos = datosDe(valores)
+    const respuesta = await trabajar(() => editarPagina(id, { ...datos, version }))
+
+    if (!respuesta) return false
+
+    cache.parchear(() => ({ ...datos, version: respuesta.version }))
+    return true
+  }
+
+  async function recargarTodo() {
+    const nueva = (await recargar())?.find((otra) => otra.id === pagina.id)
+
+    if (!nueva) return
+
+    limpiar()
+    // Con otra key, el formulario arranca de nuevo con lo que trajo la API.
+    setBase(nueva)
+    setCarga((n) => n + 1)
+  }
+
+  return (
+    <section aria-labelledby="pagina-nombre" className="flex flex-col gap-4">
+      <div className="flex flex-col gap-1">
+        <h2 id="pagina-nombre" className="text-lg font-semibold">
+          {pagina.nombre}
+        </h2>
+        <p className="text-sm text-muted-foreground">
+          {pagina.visible ? 'Visible en el sitio' : 'Oculta: todavía no aparece en el sitio'}
+        </p>
+      </div>
+
+      <AvisoDeSalida
+        hayCambios={sucio || trabajando > 0}
+        mensaje={
+          trabajando > 0
+            ? 'Todavía se están guardando cambios. Si salís ahora, se cortan.'
+            : 'Tenés cambios sin guardar. Si salís, se pierden.'
+        }
+      />
+      {aviso && <AvisoDeError aviso={aviso} que="esta página" recargar={() => void recargarTodo()} />}
+
+      <FormularioPagina
+        key={carga}
+        delEstudio={pagina.esDelEstudio}
+        valores={valoresDe(base)}
+        etiquetaGuardar="Guardar cambios"
+        ocupado={trabajando > 0}
+        alGuardar={guardar}
+        alCambiarSucio={setSucio}
+      />
+    </section>
+  )
+}
