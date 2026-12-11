@@ -1,0 +1,108 @@
+# Producción: SQL Server Express, la API y Caddy, con el panel (doc 08). Se corre desde deploy/, y los secretos y el
+# dominio salen de deploy/.env, que no se versiona (ver .env.example).
+#   docker compose up -d --build                     levanta todo
+#   docker compose run --rm migraciones              aplica las migraciones (D-63)
+#   docker compose run --rm sqlcmd -i /sql/...       corre un script de deploy/sql como sa
+#   ./backup.sh completo | registro                  backups (D-64), desde el cron del servidor
+
+name: tato
+
+x-conexion-api: &conexion-api
+  ConnectionStrings__Tato: "Server=sql;Database=Tato;User Id=tato;Password=${SQL_TATO_CONTRASENIA:?};TrustServerCertificate=True"
+
+services:
+  sql:
+    image: mcr.microsoft.com/mssql/server:2025-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Express
+      MSSQL_SA_PASSWORD: ${SQL_SA_CONTRASENIA:?}
+    volumes:
+      # Los backups quedan en /var/opt/mssql/backup, dentro de este volumen, hasta que rclone los copia.
+      - sql:/var/opt/mssql
+    networks: [interna]
+    restart: unless-stopped
+
+  api:
+    build: { context: ../backend, target: api }
+    image: tato-api
+    environment:
+      <<: *conexion-api
+      # Solo Caddy, en la red interna, puede decir cuál es la IP real del visitante.
+      Proxy__RedesConocidas__0: 172.30.0.0/24
+      AllowedHosts: "${DOMINIO:?};panel.${DOMINIO:?}"
+    volumes:
+      - fotos:/datos/fotos
+      - claves:/datos/claves
+    depends_on: [sql]
+    networks: [interna]
+    restart: unless-stopped
+
+  caddy:
+    build:
+      context: ../frontend
+      dockerfile: apps/panel/Dockerfile
+      args: { VITE_URL_SITIO: "https://${DOMINIO:?}" }
+    image: tato-caddy
+    environment:
+      DOMINIO: ${DOMINIO:?}
+      TLS: ${TLS:?}
+    ports: ["443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./certs:/certs:ro
+      - caddy:/data
+    depends_on: [api]
+    networks: [interna]
+    restart: unless-stopped
+
+  # Herramientas: no arrancan con up, se corren con docker compose run --rm.
+  migraciones:
+    build: { context: ../backend, target: migraciones }
+    image: tato-migraciones
+    environment: *conexion-api
+    depends_on: [sql]
+    networks: [interna]
+    profiles: [herramientas]
+
+  # La imagen de SQL Server no trae sqlcmd.
+  sqlcmd:
+    image: mcr.microsoft.com/mssql-tools
+    entrypoint: ["/opt/mssql-tools/bin/sqlcmd", "-S", "sql", "-U", "sa", "-b"]
+    environment:
+      SQLCMDPASSWORD: ${SQL_SA_CONTRASENIA:?}
+      SQL_TATO_CONTRASENIA: ${SQL_TATO_CONTRASENIA:?}
+    volumes:
+      - ./sql:/sql:ro
+    networks: [interna]
+    profiles: [herramientas]
+
+  # La copia fuera del servidor (D-64), a un bucket S3 compatible configurado en el .env.
+  rclone:
+    image: rclone/rclone:1
+    environment:
+      RCLONE_CONFIG_REMOTO_TYPE: s3
+      RCLONE_CONFIG_REMOTO_PROVIDER: ${BUCKET_PROVEEDOR:-}
+      RCLONE_CONFIG_REMOTO_ENDPOINT: ${BUCKET_ENDPOINT:-}
+      RCLONE_CONFIG_REMOTO_ACCESS_KEY_ID: ${BUCKET_CLAVE_ID:-}
+      RCLONE_CONFIG_REMOTO_SECRET_ACCESS_KEY: ${BUCKET_CLAVE_SECRETA:-}
+      # bucket: es el bucket de backups dentro de esa cuenta.
+      RCLONE_CONFIG_BUCKET_TYPE: alias
+      RCLONE_CONFIG_BUCKET_REMOTE: "remoto:${BUCKET_NOMBRE:-}"
+    volumes:
+      - sql:/sql:ro
+      - fotos:/fotos:ro
+      - claves:/claves:ro
+    profiles: [herramientas]
+
+networks:
+  interna:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+
+volumes:
+  sql:
+  fotos:
+  claves:
+  caddy:

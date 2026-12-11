@@ -1,2 +1,5 @@
 # Los secretos del despliegue (deploy/.env) nunca entran al repositorio, que es público.
 .env
+
+# El certificado de origen de Cloudflare, con su clave privada (doc 08).
+deploy/certs/

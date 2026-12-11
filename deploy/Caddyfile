@@ -1,0 +1,54 @@
+# Caddy: HTTPS, cabeceras de seguridad, el panel y el proxy a la API (doc 08).
+# DOMINIO y TLS salen de deploy/.env. En el servidor, TLS es el certificado de origen de Cloudflare
+# ("/certs/origen.pem /certs/origen.key"); para probar en la PC, "internal".
+{
+	servers {
+		# Al 443 solo llega Cloudflare (lo cierra el firewall), y la IP real del visitante viene en CF-Connecting-IP.
+		# Rangos de https://www.cloudflare.com/ips/ (revisados el 11/12/2026): si cambian, se actualizan acá y en
+		# el firewall.
+		trusted_proxies static 173.245.48.0/20 103.21.244.0/22 103.22.200.0/22 103.31.4.0/22 141.101.64.0/18 108.162.192.0/18 190.93.240.0/20 188.114.96.0/20 197.234.240.0/22 198.41.128.0/17 162.158.0.0/15 104.16.0.0/13 104.24.0.0/14 172.64.0.0/13 131.0.72.0/22 2400:cb00::/32 2606:4700::/32 2803:f800::/32 2405:b500::/32 2405:8100::/32 2a06:98c0::/29 2c0f:f248::/32
+		client_ip_headers CF-Connecting-IP
+	}
+}
+
+# HSTS y cabeceras de seguridad (doc 06, 7.3), para el panel y para la API.
+(seguridad) {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options DENY
+		-Server
+	}
+}
+
+# La API recibe la IP real que resolvió Caddy, y solo le cree a la red interna de Docker (Proxy__RedesConocidas).
+(api) {
+	reverse_proxy api:8080 {
+		header_up X-Forwarded-For {client_ip}
+	}
+}
+
+# El panel llama a la API por su propio host: la cookie __Host- no se comparte entre subdominios.
+panel.{$DOMINIO} {
+	tls {$TLS}
+	import seguridad
+
+	handle /api/* {
+		import api
+	}
+
+	handle {
+		header Content-Security-Policy "default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+		root * /srv/panel
+		try_files {path} /index.html
+		file_server
+	}
+}
+
+# El dominio principal va a la API, que más adelante entrega el sitio (D-52).
+{$DOMINIO} {
+	tls {$TLS}
+	import seguridad
+	import api
+}
