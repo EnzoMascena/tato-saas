@@ -27,6 +27,17 @@ public sealed class SeguridadPorDefectoTests : IClassFixture<ApiFixture>
     }
 
     [Fact]
+    public async Task Salud_SinSesion_Responde200SinMasDatos()
+    {
+        using var cliente = _api.CrearCliente();
+
+        var respuesta = await cliente.GetAsync("/api/salud");
+
+        Assert.Equal(HttpStatusCode.OK, respuesta.StatusCode);
+        Assert.Equal("Healthy", await respuesta.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
     public async Task Post_SinTokenAntiforgery_Responde400()
     {
         using var cliente = _api.CrearCliente();

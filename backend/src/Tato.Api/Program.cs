@@ -55,6 +55,8 @@ builder.Services.Configure<ForwardedHeadersOptions>(opciones =>
         opciones.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(red));
 });
 
+builder.Services.AddHealthChecks().AddCheck<SaludBaseDeDatos>("base");
+
 var app = builder.Build();
 
 if (esComando)
@@ -88,5 +90,8 @@ app.UseRateLimiter();
 app.UseOutputCache();
 
 app.MapControllers();
+
+// Público a propósito: lo consulta el monitor externo, sin sesión. Solo dice Healthy o Unhealthy.
+app.MapHealthChecks("/api/salud").AllowAnonymous();
 
 app.Run();
