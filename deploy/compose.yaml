@@ -30,7 +30,8 @@ services:
       <<: *conexion-api
       # Solo Caddy, en la red interna, puede decir cuál es la IP real del visitante.
       Proxy__RedesConocidas__0: 172.30.0.0/24
-      AllowedHosts: "${DOMINIO:?};panel.${DOMINIO:?}"
+      # *.trycloudflare.com: el túnel del estudio piloto (D-61).
+      AllowedHosts: "${DOMINIO:?};panel.${DOMINIO:?};*.trycloudflare.com"
     volumes:
       - fotos:/datos/fotos
       - claves:/datos/claves
@@ -55,6 +56,18 @@ services:
     depends_on: [api]
     networks: [interna]
     restart: unless-stopped
+
+  # El túnel para que el estudio piloto pruebe desde el celular (D-61). Solo arranca con --profile tunel. Le da al
+  # panel una dirección https://….trycloudflare.com al azar, que cambia cada vez y aparece en docker compose logs tunel.
+  tunel:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate --url http://caddy:80
+    depends_on: [caddy]
+    networks:
+      interna:
+        # Fija: Caddy le cree la IP real del visitante solo a este contenedor (Caddyfile).
+        ipv4_address: 172.30.0.200
+    profiles: [tunel]
 
   # Herramientas: no arrancan con up, se corren con docker compose run --rm.
   migraciones:
@@ -94,6 +107,8 @@ networks:
     ipam:
       config:
         - subnet: 172.30.0.0/24
+          # Las IP automáticas, en la mitad de abajo: la de arriba queda para las fijas, como la del túnel.
+          ip_range: 172.30.0.0/25
 
 volumes:
   sql:
