@@ -1,0 +1,2 @@
+# Los secretos del despliegue (deploy/.env) nunca entran al repositorio, que es público.
+.env
