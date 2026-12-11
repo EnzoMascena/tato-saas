@@ -37,10 +37,18 @@ public sealed class ApiFixture : IAsyncLifetime
             // Testing y no Development: así no carga los user-secrets, que apuntan a la base de desarrollo.
             web.UseEnvironment("Testing");
             web.UseSetting("ConnectionStrings:Tato", BaseDeDatos.CadenaConexion);
+
+            // El proxy de los tests (ProxyTests). Los demás pedidos llegan sin IP, así que no les cambia nada.
+            web.UseSetting("Proxy:RedesConocidas:0", "10.0.0.0/8");
             web.ConfigureTestServices(servicios =>
                 servicios.AddSingleton<IAlmacenamientoArchivos>(Almacenamiento));
         });
     }
+
+    /// <summary>
+    /// El servidor en memoria, para armar pedidos a mano, por ejemplo con la IP de quien llama.
+    /// </summary>
+    internal TestServer Servidor => _fabrica!.Server;
 
     public async Task DisposeAsync()
     {

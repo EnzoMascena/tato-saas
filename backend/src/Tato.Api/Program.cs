@@ -1,4 +1,6 @@
 using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.HttpOverrides;
 using Tato.Api.Comun;
 using Tato.Api.Estudios;
 using Tato.Api.Portfolio;
@@ -44,6 +46,28 @@ builder.Services.AddAutenticacion();
 builder.Services.AddEstudios();
 builder.Services.AddPortfolio(builder.Configuration);
 
+// Detrás de Caddy, la IP y el esquema reales llegan en X-Forwarded-For y X-Forwarded-Proto. Solo se les cree a los
+// proxies de Proxy:RedesConocidas: si no, cualquiera elegiría su IP y esquivaría el límite de intentos del login.
+builder.Services.Configure<ForwardedHeadersOptions>(opciones =>
+{
+    opciones.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+
+    foreach (var red in builder.Configuration.GetSection("Proxy:RedesConocidas").Get<string[]>() ?? [])
+        opciones.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(red));
+});
+
+builder.Services.AddHealthChecks().AddCheck<SaludBaseDeDatos>("base");
+
+// Las claves que cifran la cookie de sesión, en una carpeta que sobrevive a los despliegues (D-62). En un contenedor,
+// sin esto se pierden en cada despliegue y se cierran todas las sesiones. En desarrollo alcanza con el perfil del usuario.
+var carpetaClaves = builder.Configuration["DataProtection:CarpetaClaves"];
+
+if (!string.IsNullOrWhiteSpace(carpetaClaves))
+    builder.Services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(carpetaClaves));
+else if (builder.Environment.IsProduction())
+    throw new InvalidOperationException(
+        "Falta 'DataProtection:CarpetaClaves'. En producción va en la variable DataProtection__CarpetaClaves.");
+
 var app = builder.Build();
 
 if (esComando)
@@ -52,7 +76,10 @@ if (esComando)
     return;
 }
 
-// Va primero: atrapa los errores de todo lo que viene después en el pipeline.
+// Antes que todo: lo que sigue (HTTPS, antiforgery y el límite del login) tiene que ver la IP y el esquema reales.
+app.UseForwardedHeaders();
+
+// Atrapa los errores de todo lo que viene después en el pipeline.
 app.UseExceptionHandler();
 
 // Las respuestas de error sin cuerpo (401, 403, 404) también salen como ProblemDetails.
@@ -74,5 +101,8 @@ app.UseRateLimiter();
 app.UseOutputCache();
 
 app.MapControllers();
+
+// Público a propósito: lo consulta el monitor externo, sin sesión. Solo dice Healthy o Unhealthy.
+app.MapHealthChecks("/api/salud").AllowAnonymous();
 
 app.Run();

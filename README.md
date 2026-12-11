@@ -5,7 +5,7 @@ Plataforma SaaS multi-tenant para la gestión de estudios de tatuajes.
 La primera entrega es el **blog y portfolio público**: una página parecida a un perfil de Instagram para cada estudio y para cada artista. Sobre la misma base llega después el **MVP de gestión**: agenda, señas, clientes, tatuajes y sesiones.
 
 > **Estado:** en desarrollo. La versión 1 (blog) tenía que estar online el **17 de noviembre de 2026** (D-46). Esa fecha venció, y no hay una nueva (D-60): lo que falta se ordena por prioridad en la [hoja de ruta](#hoja-de-ruta-de-la-versión-1) y en el [doc 09](docs/09_Estado_y_Rumbo.md). Hasta que el producto esté terminado, todo corre en local con Docker y no se contrata hosting (D-61).
-> Listo: login, estudios, usuarios, aislamiento por estudio y el backend del panel: publicaciones con fotos, tipo Trabajo o Blog, permisos por página y «Mi página», con la foto o logo y la foto de «Sobre». También los endpoints del sitio público, con caché, y en el panel, el inicio de sesión, «Mis publicaciones» y crear y editar publicaciones, con fotos, consentimiento y publicar. Sigue: «Mi página» y la preparación para producción en local. Después, el sitio.
+> Listo: login, estudios, usuarios, aislamiento por estudio y el backend del panel: publicaciones con fotos, tipo Trabajo o Blog, permisos por página y «Mi página», con la foto o logo y la foto de «Sobre». También los endpoints del sitio público, con caché, y en el panel, el inicio de sesión, «Mis publicaciones» y crear y editar publicaciones, con fotos, consentimiento y publicar. Para producción, la API ya toma la IP real detrás del proxy, tiene `/api/salud` y guarda las claves de sesión en una carpeta persistente (D-62). Sigue: «Mi página» y la preparación para producción en local. Después, el sitio.
 
 ---
 
@@ -189,6 +189,8 @@ Lo que lee el sitio: sin sesión, de solo lectura y con caché. Solo sale lo vis
 
 **Caché (D-57).** Las páginas y las publicaciones se guardan en la caché de salida del servidor, en memoria, que se vacía entera con cualquier cambio desde el panel. Para el navegador: los datos, `public, max-age=60`; las fotos, `public, max-age=3600`, que también guarda Cloudflare. Algo que se oculta deja de verse en el sitio en hasta un minuto, y su foto, por link directo, hasta una hora. Los tiempos se configuran en la sección `Sitio` de `appsettings.json`.
 
+**Salud.** `GET /api/salud`, sin sesión, para el monitor externo (D-44): responde `200` con `Healthy` si la API llega a la base, y `503` con `Unhealthy` si no. No da más detalles; el motivo queda en el log.
+
 ---
 
 ## Estructura del repositorio
@@ -220,6 +222,7 @@ tato-saas/
 ├── docs/                            # requerimientos en Markdown (docs 01 a 07 y 09) y wireframes
 ├── .github/                         # pendiente: CI y Dependabot
 ├── .gitattributes                   # finales de línea LF en cualquier PC
+├── .gitignore                       # los .env: los secretos del despliegue nunca entran al repositorio
 └── README.md
 ```
 
@@ -309,6 +312,7 @@ Nada hardcodeado (D-34):
 
 - **Parámetros de negocio**: viven en la configuración de cada estudio, en la base, con valores por defecto (por ejemplo, el máximo de fotos por publicación, 10 por defecto). Nunca en el código.
 - **Parámetros técnicos**: `appsettings.json` tipados con el patrón Options y validados al arrancar: con una configuración imposible, la API no levanta. Por ejemplo, `Fotos` (peso y píxeles máximos, lado de cada tamaño, calidad de WebP), `Sitio` (tiempos de caché y largo del comienzo del texto del Blog) y `Almacenamiento:Disco:CarpetaRaiz`.
+- **Producción**: `Proxy:RedesConocidas`, las redes de los proxies a los que la API les cree la IP y el esquema reales (`X-Forwarded-For` y `X-Forwarded-Proto`); sin esto, todos los visitantes compartirían el límite de intentos del login. Y `DataProtection:CarpetaClaves`, la carpeta persistente de las claves que cifran la cookie de sesión (D-62): en producción es obligatoria, y si falta la API no arranca. Como variables de entorno: `Proxy__RedesConocidas__0` (una por red) y `DataProtection__CarpetaClaves`.
 - **Secretos**: nunca en el repositorio. `dotnet user-secrets` en desarrollo; variables de entorno en producción.
 - **Front**: llama siempre a `/api`, en el mismo origen, así que no necesita la URL de la API. La única variable es `VITE_URL_SITIO` en el panel, la dirección base del sitio público, para el botón «Verla en el sitio» que llega con el sitio (`apps/panel/.env.example`). Las variables van en `.env.local` (ignorado por git), con un `.env.example` versionado como referencia. Todo lo que llega al front es público: ahí no van secretos.
 

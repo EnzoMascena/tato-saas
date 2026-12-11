@@ -4,7 +4,7 @@ Dónde está el proyecto, qué falta para la versión 1 y en qué orden se sigue
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 1.1 | 11 de diciembre de 2026 | Propuesta | Docs 01 a 07 |
+| 1.2 | 11 de diciembre de 2026 | Propuesta | Docs 01 a 07 |
 
 > **Sin fechas comprometidas (D-60).** La fecha de la versión 1 (D-46, 17/11/2026) venció. Este documento ordena lo que falta por prioridad y dependencia, sin fechas nuevas. Las fechas que aparecen en la sección 7 son historia, no compromisos.
 
@@ -117,7 +117,7 @@ Están postergadas RN-BLG-08 y RN-BLG-10.
 | Wireframe del sitio | Las 8 pantallas del celular, en `docs/wireframes/sitio/` | #16 | Hecho. Falta sumar la versión de computadora |
 | Bloque 2 del panel | «Mis publicaciones», con el filtro por página en el backend y en el front | #17 | Hecho |
 | Bloque 3 del panel | Crear y editar publicaciones: fotos achicadas en el navegador (D-59), consentimiento, publicar y ocultar, y aviso al salir sin guardar | #18 | Hecho |
-| **Bloque 4** | **Listo para producción:** Dockerfile, compose (SQL Server Express, API y Caddy), encabezados del proxy, Data Protection, health check, HSTS, migraciones, backups y `docs/08_Despliegue.md` | — | **Sin empezar** |
+| **Bloque 4** | **Listo para producción:** Dockerfile, compose (SQL Server Express, API y Caddy), encabezados del proxy, Data Protection, health check, HSTS, migraciones, backups y `docs/08_Despliegue.md` | — | **En curso.** Listo en la API: encabezados del proxy, health check (`/api/salud`) y claves de Data Protection persistentes (D-62). Falta el resto |
 | **Bloque 5** | **«Mi página» en el panel** | — | **Sin empezar.** `MiPagina.tsx` es un marcador de lugar |
 | **Sitio público** | Encabezado, Trabajos, Blog, detalle, «Sobre» y tema común | — | **Sin empezar.** Es la plantilla de Vite |
 | **Vistas previas y SEO** | HTML con Open Graph desde la API, imagen JPEG liviana para WhatsApp, sitemap y portada de la raíz | — | **Sin empezar** |
@@ -182,7 +182,7 @@ En conjunto, la versión 1 va por los dos tercios.
 
 ### Decisiones que definen la versión 1
 
-Las 60 decisiones están en el doc 05. Las principales:
+Todas las decisiones están en el doc 05. Las principales:
 
 | ID | Decisión |
 | --- | --- |
@@ -266,7 +266,7 @@ Las 60 decisiones están en el doc 05. Las principales:
 | --- | --- |
 | Sin CI | No hay `.github/`. Nada corre el build, los tests ni `dotnet format` en los pull requests, y los tests de arquitectura no frenan nada. |
 | `main` sin protección | El README dice que está protegida, pero GitHub no tiene la regla configurada. |
-| Producción | Faltan los encabezados del proxy: sin ellos, todos compartirían el límite de 5 logins por IP. Las claves de Data Protection no son persistentes, así que cada despliegue cerraría todas las sesiones. Tampoco hay health check ni HSTS. Las fotos se guardan dentro de la carpeta de la API, y sin un volumen se pierden. |
+| Producción | La API ya toma la IP real detrás del proxy, tiene health check y guarda las claves de Data Protection en una carpeta persistente (D-62). Falta HSTS, y las fotos y las claves necesitan un volumen: sin él, se pierden. |
 | Backups | No existen. D-44 pide perder como máximo una hora de datos y restaurar en menos de cuatro horas. SQL Server Express no trae SQL Server Agent. |
 | Row-Level Security | Pendiente: es la segunda línea de defensa de D-42. Con un solo estudio no urge. |
 | `packages/ui` | Pendiente. Hace falta cuando el sitio comparta componentes con el panel. |
@@ -353,5 +353,6 @@ Opción A, en orden de prioridad. Cada paso depende de los anteriores, salvo don
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.2 | 11/12/2026 | El bloque 4 en curso: la API, lista para correr detrás del proxy (D-62). |
 | 1.1 | 11/12/2026 | Todo en local hasta que el producto esté terminado (D-61): P-18 en pausa, «Mi página» pasa primero y el bloque 4 se hace con Docker Compose en la PC. |
 | 1.0 | 11/12/2026 | Primera versión: estado de la versión 1 frente al plan, riesgos, deuda técnica, opciones de rumbo y próximos pasos por prioridad, sin fechas comprometidas (D-60). |
