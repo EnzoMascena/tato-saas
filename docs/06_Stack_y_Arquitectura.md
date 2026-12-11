@@ -4,7 +4,7 @@ Tecnologías, estilo arquitectónico, integraciones, seguridad, escalabilidad y 
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 1.3 | 11 de diciembre de 2026 | Aprobado (hosting pendiente, P-18) | Docs 01, 03, 04, 05, 07 y 09 · planilla del stack |
+| 1.4 | 11 de diciembre de 2026 | Aprobado (hosting en pausa, D-61) | Docs 01, 03, 04, 05, 07 y 09 · planilla del stack |
 
 > **Novedades de la versión 1.3:** se suma lo que trae el blog (doc 07): el módulo Portfolio, el sitio público con su dirección por página y su HTML con metadatos para las vistas previas (sección 3.4), las fotos con NetVips y el cliente de la API con Orval (D-58).
 
@@ -342,7 +342,7 @@ public sealed class Turno
 | Row-Level Security | Sí, como segunda línea de defensa (D-42). |
 | Fechas | UTC por dentro; hora y formato argentinos en pantalla; Argentina por defecto (D-43). |
 | Metas medibles | Sección 8.1 (D-44). |
-| Hosting del piloto | Pendiente (P-18). Propuesta: un servidor alquilado (VPS) con SQL Server Express, Caddy y Cloudflare adelante, con un presupuesto de hasta 30.000 ARS por mes. Lo que falta para el primer despliegue está en el doc 09. |
+| Hosting del piloto | En pausa (D-61): hasta que el producto esté terminado, todo corre en local con Docker Compose (SQL Server Express, API y Caddy), y el estudio piloto prueba con un túnel temporal. Al reabrir P-18, la propuesta es un servidor alquilado (VPS) con el mismo compose y Cloudflare adelante, con un presupuesto de hasta 30.000 ARS por mes. |
 
 ---
 
@@ -359,6 +359,7 @@ public sealed class Turno
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.4 | 11/12/2026 | Hosting del piloto en pausa: todo en local hasta que el producto esté terminado (D-61). |
 | 1.3 | 11/12/2026 | El blog: módulo Portfolio, sitio público (sección 3.4), fotos con NetVips, Orval (D-58) y Swagger UI en desarrollo. Propuesta de hosting en P-18. |
 | 1.2 | 16/10/2026 | Pasa a Markdown, en `docs/` del repositorio, sin cambios de contenido. Las figuras pasan a Mermaid. |
 | 1.1 | 4/10/2026 | Se validan todos los puntos que estaban a confirmar: monolito modular, sesión con cookie, Tailwind con shadcn/ui, doble factor fuera del MVP, Row-Level Security, fechas en UTC con hora argentina y metas medibles (nueva sección 8.1). Solo queda pendiente el hosting del piloto (P-18). |
