@@ -36,12 +36,14 @@ export const detalle = (cambios: object = {}) => ({
 
 /**
  * El panel abierto en una ruta, con sesión de esa persona y las respuestas que diga el test. Devuelve los pedidos que
- * se hicieron a /api/publicaciones, con su método y su cuerpo: el JSON ya leído, o el FormData de una foto.
+ * se hicieron a la API que empiezan con prefijo (por defecto, /api/publicaciones), con su método y su cuerpo: el JSON
+ * ya leído, o el FormData de una foto.
  */
 export function abrir(
   ruta: string,
   usuario: object,
   rutas: Record<string, (url: URL) => Response | Promise<Response>> = {},
+  prefijo = '/api/publicaciones',
 ) {
   const api = simularApi({
     'GET /api/auth/antiforgery': antiforgery,
@@ -52,7 +54,7 @@ export function abrir(
 
   return () =>
     api.mock.calls
-      .filter(([url]) => url.startsWith('/api/publicaciones'))
+      .filter(([url]) => url.startsWith(prefijo))
       .map(([url, opciones]) => ({
         metodo: opciones?.method ?? 'GET',
         ruta: url,
