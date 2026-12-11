@@ -4,9 +4,9 @@ Requerimientos de la primera entrega: las páginas públicas del estudio y de su
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 2.6 | 23 de noviembre de 2026 | Aprobado para la versión 1 | Docs 01, 04, 05 y 06 |
+| 2.7 | 11 de diciembre de 2026 | Aprobado para la versión 1 | Docs 01, 04, 05, 06 y 09 |
 
-> **Prioridad (D-46):** el blog es la primera entrega y tiene que estar online antes del **17 de noviembre de 2026**, cuando la tatuadora del estudio piloto viaja a tatuar a Bolivia. El MVP de gestión sigue después.
+> **Prioridad (D-46, D-60):** el blog es la primera entrega, y el MVP de gestión sigue después. La fecha original, el **17 de noviembre de 2026**, venció. La versión 1 no tiene una fecha nueva: lo que falta se ordena por prioridad en la sección 11 y en el doc 09.
 
 > **Novedades de la versión 2.0:** se cierran las preguntas de la versión 1.0 y se achica el alcance a un portfolio parecido a Instagram (D-48). Cada estudio y cada artista tiene su propia página, con sus trabajos, su blog y una sección «Sobre». Los diseños disponibles, las fechas de viaje, los filtros de la galería y los botones de WhatsApp por trabajo quedan para después de la versión 1.
 
@@ -16,7 +16,7 @@ Requerimientos de la primera entrega: las páginas públicas del estudio y de su
 
 | ID | Decisión | Motivo |
 | --- | --- | --- |
-| D-46 | El blog es la primera entrega, antes del 17/11/2026. El MVP de gestión continúa después. | Viaje de trabajo de la tatuadora a Bolivia: quiere un portfolio profesional para compartir. |
+| D-46 | El blog es la primera entrega, antes del 17/11/2026 (fecha vencida: la reemplaza D-60). El MVP de gestión continúa después. | Viaje de trabajo de la tatuadora a Bolivia: quiere un portfolio profesional para compartir. |
 | D-47 | El blog usa la misma tecnología que el MVP: React con TypeScript, ASP.NET Core y SQL Server (doc 06). | Un solo stack para aprender y mantener. |
 | D-48 | Alcance de la versión 1: un portfolio parecido a Instagram, con trabajos, blog y «Sobre». | Llegar al 17/11 con lo que el estudio va a usar. El formato de Instagram ya lo conocen el estudio y sus clientes. |
 | D-49 | Una página pública por estudio y una por cada artista, independientes y con la misma estructura. El diseño visual de cada una se define después y se configura por página. | Cada artista tiene su propia marca, y el estudio la suya. Una sola estructura se construye y se mantiene una vez. |
@@ -29,6 +29,7 @@ Requerimientos de la primera entrega: las páginas públicas del estudio y de su
 | D-56 | Dos aplicaciones de front, el sitio y el panel, en el mismo repositorio. Cierra P-28. | El sitio queda liviano y sin login; el panel crece hasta ser la app del MVP. Aplicada en el corte 0. |
 | D-57 | Caché del sitio público: la caché de salida de ASP.NET Core, en memoria, guarda las páginas y las publicaciones y se vacía entera con cualquier cambio desde el panel. Para el navegador, los datos se guardan un minuto (`public, max-age=60`) y las fotos una hora (`public, max-age=3600`), que también guarda Cloudflare. Algo que se oculta deja de verse en el sitio en hasta un minuto, y su foto, por link directo, hasta una hora. | Con una sola instancia alcanza la memoria: Redis queda para cuando haya varias (doc 06). A esta escala, vaciar todo es lo más simple y nunca deja nada viejo. Los tiempos equilibran lo que tarda en desaparecer algo oculto con no pedirle todo al servidor en cada visita. Se invalida en un filtro de la API, así Application no depende de ASP.NET. |
 | D-59 | Fotos en el panel: se achican en el navegador a 2048 px de lado, en JPEG, antes de subirlas; se suben de a una, cada una con la versión que devolvió la anterior; y se ordenan con botones ↑ y ↓ en lugar de arrastrar. | Casi todo se carga desde el celular y con datos móviles, y la API guarda como máximo 2048 px de todos modos. De a una, porque cada subida usa la versión de la anterior y dos a la vez chocarían entre sí. Los botones andan mejor que arrastrar en una pantalla táctil. |
+| D-60 | La versión 1 no tiene una fecha nueva: lo que falta se ordena por prioridad y dependencia (doc 09). Modifica D-46. | La fecha del 17/11/2026 venció. Comprometer otra no ayuda a terminar; ordenar lo que falta y destrabar lo que bloquea, sí. |
 
 ---
 
@@ -40,7 +41,7 @@ Una página pública por estudio y por artista, parecida a un perfil de Instagra
 
 ## 3. Alcance
 
-### 3.1 Versión 1: antes del 17 de noviembre
+### 3.1 Versión 1
 
 - **Páginas públicas** del estudio y de cada artista, con tres pestañas: Trabajos, Blog y «Sobre» (sección 7).
 - **Panel privado** con login para cargar y publicar, pensado primero para el celular (sección 8).
@@ -186,17 +187,19 @@ La misma que el MVP (D-47).
 
 ---
 
-## 11. Plan hasta el 17 de noviembre
+## 11. Plan de la versión 1
 
-Plan actualizado el 29/10: el backend se termina primero y el front va después, de una vez.
+La fecha del 17/11/2026 (D-46) venció, y la versión 1 no tiene una fecha nueva (D-60). Lo que falta se ordena por prioridad y dependencia. El detalle, con el estado de cada parte, está en el doc 09.
 
-| Fechas | Objetivo | Estado al 29/10 |
+| Orden | Objetivo | Estado |
 | --- | --- | --- |
-| 5 al 25 de octubre | Repositorio y entorno (corte 0). Login, estudios, usuarios y aislamiento (corte 1). Backend del panel (corte 2). Ajustes a esta versión: tipo de publicación, texto de 2200 caracteres, permisos por página y «Mi página». | Listo. |
-| 26 de octubre al 2 de noviembre | Terminar el backend: fotos de cada página (R-16), endpoints públicos, preparación para producción, y vistas previas y SEO. | En curso: las fotos de cada página y los endpoints públicos, listos. |
-| 3 al 9 de noviembre | El panel, con su wireframe, y el primer despliegue (P-18). | — |
-| 10 al 16 de noviembre | El sitio público y las pruebas en celulares. | — |
-| 17 de noviembre | Online. | — |
+| — | Repositorio y entorno (corte 0). Login, estudios, usuarios y aislamiento (corte 1). Backend del panel (corte 2). Tipo de publicación, texto de 2200 caracteres, permisos por página y «Mi página» en la API. Fotos de cada página (R-16) y endpoints públicos. | Listo. |
+| — | Panel: inicio de sesión, «Mis publicaciones», y crear y editar publicaciones con fotos, consentimiento y publicar. | Listo. |
+| 1 | Hosting y dominio (P-18). | Abierto: bloquea el despliegue. |
+| 2 | Preparación para producción y primer despliegue de la API y el panel. | Pendiente. |
+| 3 | «Mi página» en el panel. | Pendiente. |
+| 4 | El sitio público y las pruebas en celulares. | Pendiente. |
+| 5 | Vistas previas y SEO. | Pendiente. |
 
 ### Riesgos y recortes
 
@@ -251,10 +254,11 @@ Salen del Instagram de cada uno. Se usan en la etapa de diseño, después de apr
 
 ## 14. Impacto en los demás documentos
 
-- **Doc 01:** el blog pasa de «fuera del MVP» a primera entrega, y se suman los permisos por página. Pendiente.
+- **Doc 01:** el blog pasa de «fuera del MVP» a primera entrega, y se suman los permisos por página. Actualizado a la versión 1.4.
 - **Doc 04:** actualizado a la versión 1.3, con las entidades de la versión 1 y la propuesta de Página pública.
 - **Doc 05:** actualizado a la versión 1.3, con las decisiones D-46 a D-56, los pendientes P-19 a P-30 y el glosario del blog.
-- **Doc 06:** sumar las páginas públicas, la dirección por página y la entrega del HTML con metadatos. Pendiente.
+- **Doc 06:** se suman las páginas públicas, la dirección por página y la entrega del HTML con metadatos. Actualizado a la versión 1.3.
+- **Doc 09:** nuevo. Estado del proyecto frente al plan y orden de lo que falta (D-60).
 
 ---
 
@@ -262,6 +266,7 @@ Salen del Instagram de cada uno. Se usan en la etapa de diseño, después de apr
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 2.7 | 11/12/2026 | La fecha del 17/11 venció: la versión 1 sigue sin fecha nueva (D-60), y la sección 11 pasa a ordenar lo que falta por prioridad. Los docs 01 y 06 suman el blog (sección 14). |
 | 2.6 | 23/11/2026 | El panel crea y edita publicaciones, con fotos, consentimiento y publicar (sección 8). Decisión D-59: las fotos se achican en el navegador, se suben de a una y se ordenan con botones. |
 | 2.5 | 17/11/2026 | El wireframe del sitio, en `docs/wireframes/sitio/` (sección 7), para revisarlo con los artistas. |
 | 2.4 | 29/10/2026 | Endpoints públicos implementados: RN-BLG-01, RN-BLG-02, RN-BLG-12 y RN-BLG-13. Decisión D-57: la caché del sitio. |

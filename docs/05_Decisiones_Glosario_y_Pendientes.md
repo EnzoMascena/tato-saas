@@ -4,7 +4,7 @@ Por qué se decidió cada cosa, vocabulario del dominio y temas abiertos.
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 1.6 | 23 de noviembre de 2026 | Documento vivo | Docs 01 a 04, 06 y 07 |
+| 1.7 | 11 de diciembre de 2026 | Documento vivo | Docs 01 a 04, 06, 07 y 09 |
 
 > **Novedades de la versión 1.3:** se cierran las preguntas del documento 07 (blog y portfolio). Se suman las decisiones D-46 a D-56 y los pendientes P-19 a P-30, y el glosario incorpora el vocabulario del blog. Pasa a Markdown, en `docs/` del repositorio.
 
@@ -61,7 +61,7 @@ Las reglas vigentes están en los documentos 02, 03 y 07. Este registro explica 
 | D-43 | Fechas guardadas en UTC; en pantalla, hora y formato argentinos; zona horaria por estudio con Argentina por defecto. | Evita que la regla de las 00:00 se dispare a las 21:00 si el servidor corre en UTC, y permite estudios de otros países. | Doc 06, 5 |
 | D-44 | Metas medibles iniciales de capacidad, rendimiento, disponibilidad y backups. | Convierten «escalable» en criterios que se verifican con pruebas de carga. Cierra P-14. | Doc 06, 8.1 |
 | D-45 | Se aprueban el resto del stack y la arquitectura del documento 06 tal como se propusieron. | Cierra la validación del documento 06 (P-17). | Doc 06 |
-| D-46 | El blog es la primera entrega, antes del 17/11/2026; el MVP de gestión continúa después. | Viaje de trabajo de la tatuadora a Bolivia: quiere un portfolio profesional para compartir. Modifica D-05. | Doc 07 |
+| D-46 | El blog es la primera entrega, antes del 17/11/2026 (fecha vencida: la reemplaza D-60); el MVP de gestión continúa después. | Viaje de trabajo de la tatuadora a Bolivia: quiere un portfolio profesional para compartir. Modifica D-05. | Doc 07 |
 | D-47 | El blog usa la misma tecnología que el MVP: React con TypeScript, ASP.NET Core y SQL Server. | Un solo stack para aprender y mantener. | Doc 07 |
 | D-48 | Alcance de la versión 1 del blog: un portfolio parecido a Instagram, con trabajos, blog y «Sobre». Diseños, fechas de viaje, filtros, botones de WhatsApp por trabajo y videos quedan para después. | Llegar al 17/11 con lo que el estudio va a usar. El formato de Instagram ya lo conocen el estudio y sus clientes. | Doc 07, 3 |
 | D-49 | Una página pública por estudio y una por cada artista, independientes y con la misma estructura. El diseño visual de cada una se configura por página. | Cada artista tiene su propia marca, y el estudio la suya. Una sola estructura se construye y se mantiene una vez. | Doc 07, 4 |
@@ -75,6 +75,7 @@ Las reglas vigentes están en los documentos 02, 03 y 07. Este registro explica 
 | D-57 | Caché del sitio público: la caché de salida de ASP.NET Core, en memoria, guarda las páginas y las publicaciones y se vacía entera con cualquier cambio desde el panel. Para el navegador, los datos se guardan un minuto (`public, max-age=60`) y las fotos una hora (`public, max-age=3600`), que también guarda Cloudflare. Algo que se oculta deja de verse en el sitio en hasta un minuto, y su foto, por link directo, hasta una hora. | Con una sola instancia alcanza la memoria: Redis queda para cuando haya varias (doc 06). A esta escala, vaciar todo es lo más simple y nunca deja nada viejo. Los tiempos equilibran lo que tarda en desaparecer algo oculto con no pedirle todo al servidor en cada visita. Se invalida en un filtro de la API, así Application no depende de ASP.NET. | Doc 07, 10 |
 | D-58 | El cliente de la API del front se genera con Orval desde una copia versionada del OpenAPI (`frontend/packages/api-client/openapi.json`), y el código generado también se versiona. Cada endpoint tiene su nombre (`[EndpointName]`), que es su `operationId`, y un test de arquitectura lo exige. Todos los pedidos pasan por un único fetch, que suma el token antiforgery y convierte los errores en `ErrorApi`. | Generar no depende de que la API esté levantada, y los cambios del contrato se ven en cada pull request. Con nombres propios, el cliente se lee en castellano (`useListarPublicaciones`) en lugar de los que Orval arma con la ruta (`getApiPublicacionesId`). Se descartó generar desde la API corriendo en cada build. | README, «Frontend» |
 | D-59 | Fotos en el panel: se achican en el navegador a 2048 px de lado, en JPEG, antes de subirlas; se suben de a una, cada una con la versión que devolvió la anterior; y se ordenan con botones ↑ y ↓ en lugar de arrastrar. Una foto que el navegador no puede leer (HEIC en algunos Android) se sube como está y la API la acepta o la rechaza con su mensaje. | Casi todo se carga desde el celular y con datos móviles, y la API guarda como máximo 2048 px de todos modos. De a una, porque cada subida usa la versión de la anterior (concurrencia optimista) y dos a la vez chocarían entre sí. Los botones andan mejor que arrastrar en una pantalla táctil. Se descartó una barra de porcentaje: `fetch` no informa cuánto se subió, y `XMLHttpRequest` sería un camino aparte del cliente de la API. | Doc 07, 8 |
+| D-60 | La versión 1 no tiene una fecha nueva: lo que falta se ordena por prioridad y dependencia, en el doc 09. Modifica D-46. | La fecha del 17/11/2026 venció. Comprometer otra no ayuda a terminar; ordenar lo que falta y destrabar lo que bloquea, sí. | Doc 09 |
 
 ---
 
@@ -148,7 +149,7 @@ Las reglas vigentes están en los documentos 02, 03 y 07. Este registro explica 
 | P-15 | Arquitectura y stack | Stack (D-33) y Clean Architecture como base (D-37). Detalle en el doc 06. | Resuelto |
 | P-16 | Aislamiento multi-tenant | Base compartida con EstudioId, filtros de EF Core y Row-Level Security (doc 06, sección 4). | Resuelto (D-42) |
 | P-17 | Puntos a confirmar del doc 06 | Validación completa: monolito modular, sesión, interfaz, doble factor, Row-Level Security, fechas y metas (doc 06, sección 11). | Resuelto (D-38 a D-45) |
-| P-18 | Hosting y dominio | Urgente: sin esto, el blog no está online el 17/11. Presupuesto: hasta 30.000 ARS por mes. Opciones: servidor alquilado (VPS) con SQL Server Express, más barato y con mantenimiento propio, o servicios gestionados, más cómodos y más caros. La cuota gratuita de Azure SQL no alcanza para el uso diario (ver planilla). El dominio es de la plataforma, con una ruta por página (D-52): falta elegir el nombre. | Abierto |
+| P-18 | Hosting y dominio | Bloquea el primer despliegue y, con él, la versión 1. Falta elegir el nombre de la plataforma, que define el dominio (D-52), y contratar el servidor. Presupuesto: hasta 30.000 ARS por mes. Opciones: servidor alquilado (VPS) con SQL Server Express, más barato y con mantenimiento propio, o servicios gestionados, más cómodos y más caros. La cuota gratuita de Azure SQL no alcanza para el uso diario (ver planilla). Las cotizaciones de la planilla son del 2/10/2026: hay que recotizar, porque la renovación pagada con tarjeta en pesos se pasaba del presupuesto. | Abierto |
 | P-19 | Alta de usuarios en la versión 1 | ¿Alcanza con que el desarrollador cree el estudio piloto y sus usuarios? | Resuelto (D-55) |
 | P-20 | Panel para el celular | El doc 07 1.0 lo citaba sin listarlo en sus preguntas. Queda confirmado: el panel se diseña primero para el celular. | Resuelto (doc 07, 8) |
 | P-21 | ¿Quién publica en el blog? | Solo los Dueños, o cada tatuador sus propios trabajos, directo o con aprobación. | Resuelto (D-51) |
@@ -166,12 +167,14 @@ Las reglas vigentes están en los documentos 02, 03 y 07. Este registro explica 
 
 ## 4. Próximos pasos sugeridos
 
-1. Ajustar el backend al alcance del doc 07, versión 2.0: tipo de publicación, texto de 2200 caracteres, permisos por página, páginas públicas y endpoints públicos.
-2. Armar un wireframe navegable del sitio y del panel. Con eso aprobado, hacer el diseño visual de cada página.
-3. Construir el panel y el sitio público.
-4. Definir el hosting y el dominio (P-18) y hacer el primer despliegue.
-5. Actualizar los documentos 01 y 06 con el alcance del blog.
-6. Después del 17/11: retomar el MVP. Con las respuestas del estudio piloto, cerrar P-02 a P-08 y P-13, revisar el modelo de datos (P-01) y completar la matriz de permisos (P-09).
+El orden detallado, con el estado de cada parte, está en el doc 09 (D-60). En resumen:
+
+1. Cerrar P-18: el nombre de la plataforma, el dominio y el servidor.
+2. Preparar el backend para producción y hacer el primer despliegue de la API y el panel.
+3. Terminar el panel con «Mi página».
+4. Construir el sitio público, con los recortes del doc 07 si hace falta.
+5. Sumar las vistas previas (Open Graph) y el sitemap.
+6. Después de la versión 1: retomar el MVP. Con las respuestas del estudio piloto, cerrar P-02 a P-08 y P-13, revisar el modelo de datos (P-01) y completar la matriz de permisos (P-09).
 
 ---
 
@@ -179,6 +182,7 @@ Las reglas vigentes están en los documentos 02, 03 y 07. Este registro explica 
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.7 | 11/12/2026 | Decisión D-60: la versión 1 no tiene fecha nueva, y lo que falta se ordena en el doc 09. P-18 y los próximos pasos, al día. Los docs 01, 02, 03 y 06 pasan a `docs/` del repositorio. |
 | 1.6 | 23/11/2026 | Decisión D-59: las fotos en el panel se achican en el navegador, se suben de a una y se ordenan con botones. |
 | 1.5 | 17/11/2026 | Decisión D-58: el cliente de la API del front, generado con Orval desde una copia versionada del OpenAPI, con un nombre para cada endpoint. |
 | 1.4 | 29/10/2026 | Decisión D-57: la caché del sitio público y cuánto puede seguir viéndose algo después de ocultarlo. |
