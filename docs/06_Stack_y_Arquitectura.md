@@ -4,7 +4,7 @@ Tecnologías, estilo arquitectónico, integraciones, seguridad, escalabilidad y 
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 1.4 | 11 de diciembre de 2026 | Aprobado (hosting en pausa, D-61) | Docs 01, 03, 04, 05, 07 y 09 · planilla del stack |
+| 1.5 | 11 de diciembre de 2026 | Aprobado (hosting en pausa, D-61) | Docs 01, 03, 04, 05, 07, 08 y 09 · planilla del stack |
 
 > **Novedades de la versión 1.3:** se suma lo que trae el blog (doc 07): el módulo Portfolio, el sitio público con su dirección por página y su HTML con metadatos para las vistas previas (sección 3.4), las fotos con NetVips y el cliente de la API con Orval (D-58).
 
@@ -233,11 +233,11 @@ flowchart LR
 
 - HTTPS obligatorio (HSTS) y cabeceras de seguridad.
 - Secretos (cadenas de conexión, credenciales de Mercado Pago y WhatsApp) fuera del repositorio: user-secrets en desarrollo; variables de entorno o un gestor de secretos en producción.
-- Claves de Data Protection, que cifran las cookies, guardadas en un almacenamiento compartido, para que las sesiones sobrevivan a los reinicios y funcionen con varias instancias.
+- Claves de Data Protection, que cifran las cookies, guardadas en un almacenamiento compartido, para que las sesiones sobrevivan a los reinicios y funcionen con varias instancias. Hoy, en una carpeta montada como volumen (D-62).
 - Fotos y comprobantes en almacenamiento privado, servidos con enlaces temporales firmados; nunca públicos.
 - Datos personales: la Ley 25.326 sigue vigente. El proyecto de nueva ley presentado en julio de 2026 todavía no genera obligaciones. La ley considera sensibles, entre otros, los datos de salud, y nadie puede ser obligado a proporcionarlos. Por eso los datos médicos de los clientes (alergias, medicación) serán opcionales, con consentimiento, acceso restringido y cifrado de columnas a evaluar (R-13, P-13).
 - Antes de comercializar el sistema a otros estudios, hacer una consulta legal (roles de responsable y encargado del tratamiento, registro de bases de datos, consentimiento). Este documento no es asesoramiento legal.
-- Backups automáticos con pruebas de restauración periódicas.
+- Backups automáticos con pruebas de restauración periódicas: completo por día y del registro por hora, con copia fuera de los volúmenes (D-64, doc 08).
 
 ### 7.4 Auditoría y monitoreo
 
@@ -342,7 +342,7 @@ public sealed class Turno
 | Row-Level Security | Sí, como segunda línea de defensa (D-42). |
 | Fechas | UTC por dentro; hora y formato argentinos en pantalla; Argentina por defecto (D-43). |
 | Metas medibles | Sección 8.1 (D-44). |
-| Hosting del piloto | En pausa (D-61): hasta que el producto esté terminado, todo corre en local con Docker Compose (SQL Server Express, API y Caddy), y el estudio piloto prueba con un túnel temporal. Al reabrir P-18, la propuesta es un servidor alquilado (VPS) con el mismo compose y Cloudflare adelante, con un presupuesto de hasta 30.000 ARS por mes. |
+| Hosting del piloto | En pausa (D-61): hasta que el producto esté terminado, todo corre en local con Docker Compose (SQL Server Express, API y Caddy), y el estudio piloto prueba con un túnel temporal. Al reabrir P-18, la propuesta es un servidor alquilado (VPS) con el mismo compose y Cloudflare adelante, con un presupuesto de hasta 30.000 ARS por mes. El compose está en `deploy/`, y cómo se usa, en el doc 08. |
 
 ---
 
@@ -359,6 +359,7 @@ public sealed class Turno
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.5 | 11/12/2026 | Las claves de Data Protection en un volumen (D-62), los backups (D-64) y el compose del doc 08. |
 | 1.4 | 11/12/2026 | Hosting del piloto en pausa: todo en local hasta que el producto esté terminado (D-61). |
 | 1.3 | 11/12/2026 | El blog: módulo Portfolio, sitio público (sección 3.4), fotos con NetVips, Orval (D-58) y Swagger UI en desarrollo. Propuesta de hosting en P-18. |
 | 1.2 | 16/10/2026 | Pasa a Markdown, en `docs/` del repositorio, sin cambios de contenido. Las figuras pasan a Mermaid. |

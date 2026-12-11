@@ -4,7 +4,7 @@ Requerimientos de la primera entrega: las páginas públicas del estudio y de su
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 2.8 | 11 de diciembre de 2026 | Aprobado para la versión 1 | Docs 01, 04, 05, 06 y 09 |
+| 2.9 | 11 de diciembre de 2026 | Aprobado para la versión 1 | Docs 01, 04, 05, 06, 08 y 09 |
 
 > **Prioridad (D-46, D-60):** el blog es la primera entrega, y el MVP de gestión sigue después. La fecha original, el **17 de noviembre de 2026**, venció. La versión 1 no tiene una fecha nueva: lo que falta se ordena por prioridad en la sección 11 y en el doc 09.
 
@@ -197,7 +197,7 @@ La fecha del 17/11/2026 (D-46) venció, y la versión 1 no tiene una fecha nueva
 | — | Repositorio y entorno (corte 0). Login, estudios, usuarios y aislamiento (corte 1). Backend del panel (corte 2). Tipo de publicación, texto de 2200 caracteres, permisos por página y «Mi página» en la API. Fotos de cada página (R-16) y endpoints públicos. | Listo. |
 | — | Panel: inicio de sesión, «Mis publicaciones», y crear y editar publicaciones con fotos, consentimiento y publicar. | Listo. |
 | 1 | «Mi página» en el panel. | Pendiente. |
-| 2 | Preparación para producción, con todo levantado en local con Docker Compose (D-61). | Pendiente. |
+| 2 | Preparación para producción, con todo levantado en local con Docker Compose (D-61). | Listo (doc 08): Docker Compose, backups y túnel para el estudio piloto. |
 | 3 | El sitio público y las pruebas en celulares. | Pendiente. |
 | 4 | Vistas previas y SEO. | Pendiente. |
 | 5 | Prueba del estudio piloto con un túnel temporal. | Pendiente. |
@@ -268,6 +268,7 @@ Salen del Instagram de cada uno. Se usan en la etapa de diseño, después de apr
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 2.9 | 11/12/2026 | La preparación para producción, lista en local (sección 11, doc 08). |
 | 2.8 | 11/12/2026 | Hosting en pausa (D-61): hasta que el producto esté terminado, todo corre en local. La sección 11 suma el orden nuevo. |
 | 2.7 | 11/12/2026 | La fecha del 17/11 venció: la versión 1 sigue sin fecha nueva (D-60), y la sección 11 pasa a ordenar lo que falta por prioridad. Los docs 01 y 06 suman el blog (sección 14). |
 | 2.6 | 23/11/2026 | El panel crea y edita publicaciones, con fotos, consentimiento y publicar (sección 8). Decisión D-59: las fotos se achican en el navegador, se suben de a una y se ordenan con botones. |

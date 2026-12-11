@@ -5,7 +5,7 @@ Plataforma SaaS multi-tenant para la gestión de estudios de tatuajes.
 La primera entrega es el **blog y portfolio público**: una página parecida a un perfil de Instagram para cada estudio y para cada artista. Sobre la misma base llega después el **MVP de gestión**: agenda, señas, clientes, tatuajes y sesiones.
 
 > **Estado:** en desarrollo. La versión 1 (blog) tenía que estar online el **17 de noviembre de 2026** (D-46). Esa fecha venció, y no hay una nueva (D-60): lo que falta se ordena por prioridad en la [hoja de ruta](#hoja-de-ruta-de-la-versión-1) y en el [doc 09](docs/09_Estado_y_Rumbo.md). Hasta que el producto esté terminado, todo corre en local con Docker y no se contrata hosting (D-61).
-> Listo: login, estudios, usuarios, aislamiento por estudio y el backend del panel: publicaciones con fotos, tipo Trabajo o Blog, permisos por página y «Mi página», con la foto o logo y la foto de «Sobre». También los endpoints del sitio público, con caché, y en el panel, el inicio de sesión, «Mis publicaciones» y crear y editar publicaciones, con fotos, consentimiento y publicar. Para producción, la API ya toma la IP real detrás del proxy, tiene `/api/salud` y guarda las claves de sesión en una carpeta persistente (D-62). Sigue: «Mi página» y la preparación para producción en local. Después, el sitio.
+> Listo: login, estudios, usuarios, aislamiento por estudio y el backend del panel: publicaciones con fotos, tipo Trabajo o Blog, permisos por página y «Mi página», con la foto o logo y la foto de «Sobre». También los endpoints del sitio público, con caché, y en el panel, el inicio de sesión, «Mis publicaciones» y crear y editar publicaciones, con fotos, consentimiento y publicar. También la preparación para producción, en local (D-61): Docker Compose con SQL Server Express, la API y Caddy, la IP real detrás del proxy, `/api/salud`, claves de sesión persistentes (D-62), migraciones con un bundle (D-63), backups con copia a otro disco (D-64) y un túnel para el estudio piloto. Sigue: «Mi página». Después, el sitio.
 
 ---
 
@@ -201,6 +201,7 @@ tato-saas/
 │   ├── Tato.slnx
 │   ├── global.json                  # fija el SDK de .NET 10
 │   ├── .config/dotnet-tools.json    # dotnet-ef como herramienta local
+│   ├── Dockerfile                   # la API y el bundle de migraciones (D-63)
 │   ├── src/
 │   │   ├── Tato.Domain/
 │   │   ├── Tato.Application/
@@ -219,7 +220,8 @@ tato-saas/
 │   └── packages/
 │       ├── ui/                      # pendiente: componentes compartidos (Tailwind + shadcn/ui)
 │       └── api-client/              # cliente de la API, generado con Orval desde openapi.json (D-58)
-├── docs/                            # requerimientos en Markdown (docs 01 a 07 y 09) y wireframes
+├── deploy/                          # Docker Compose, Caddy y backups (doc 08)
+├── docs/                            # requerimientos en Markdown (docs 01 a 09) y wireframes
 ├── .github/                         # pendiente: CI y Dependabot
 ├── .gitattributes                   # finales de línea LF en cualquier PC
 ├── .gitignore                       # los .env: los secretos del despliegue nunca entran al repositorio
@@ -346,7 +348,7 @@ La fecha original, el 17/11/2026 (D-46), venció, y la versión 1 no tiene una f
 - [x] Fotos de cada página (R-16) y endpoints públicos
 - [x] Panel: inicio de sesión, sesión y navegación; «Mis publicaciones», por página y con filtros; crear y editar publicaciones, con fotos, consentimiento y publicar
 - [ ] 1. «Mi página» en el panel
-- [ ] 2. Listo para producción, en local (D-61): configuración, Docker Compose, backups y guía de despliegue
+- [x] 2. Listo para producción, en local (D-61): configuración, Docker Compose, backups y guía de despliegue (doc 08)
 - [ ] 3. El sitio público y las pruebas en celulares
 - [ ] 4. Vistas previas y SEO
 - [ ] 5. Prueba del estudio piloto con un túnel temporal
@@ -359,6 +361,8 @@ El primer recorte ya está aplicado: las tres páginas arrancan con un tema visu
 ## Despliegue
 
 **Por ahora, todo en local (D-61).** Hasta que la app sea vendible y el estudio piloto la haya probado, no se contrata hosting ni dominio: todo corre con Docker Compose en la PC del desarrollador, y el estudio piloto prueba desde el celular con un túnel temporal de Cloudflare. P-18 queda en pausa.
+
+Cómo se levanta, el túnel para el estudio piloto, los backups y cómo restaurar: [doc 08](docs/08_Despliegue.md). Todo está en `deploy/`.
 
 Para después (P-18, ver `docs/`): un servidor virtual con SQL Server Express y Cloudflare adelante para DNS, CDN y HTTPS, con un presupuesto de hasta 30.000 ARS por mes. El dominio es de la plataforma, con una ruta por página (D-52), y el panel va en el subdominio `panel`. El mismo Docker Compose de local es el que se lleva al servidor.
 
@@ -375,10 +379,11 @@ Para después (P-18, ver `docs/`): un servidor virtual con SQL Server Express y 
 | 05 · Decisiones, glosario y pendientes | Por qué se decidió cada cosa y temas abiertos | [docs/](docs/05_Decisiones_Glosario_y_Pendientes.md) |
 | 06 · Stack y arquitectura | Tecnologías, arquitectura, seguridad, escalabilidad y patrones | [docs/](docs/06_Stack_y_Arquitectura.md) |
 | 07 · Blog y portfolio público | Alcance, pantallas y reglas de la primera entrega | [docs/](docs/07_Blog_y_Portfolio_Publico.md) |
+| 08 · Despliegue | Docker Compose en la PC (D-61), el túnel del estudio piloto, backups y restauración, y qué cambia con un servidor | [docs/](docs/08_Despliegue.md) |
 | 09 · Estado y rumbo | Estado del proyecto frente al plan, riesgos, deuda técnica y orden de lo que falta | [docs/](docs/09_Estado_y_Rumbo.md) |
 | Wireframe del sitio | Las pantallas del sitio público, para revisar con los artistas del estudio piloto | [docs/wireframes/sitio/](docs/wireframes/sitio/README.md) |
 
-Todos los documentos están en Markdown, dentro de `docs/`, versionados junto al código. El 08 queda reservado para la guía de despliegue.
+Todos los documentos están en Markdown, dentro de `docs/`, versionados junto al código.
 
 Los documentos 02, 03 y 07 son la fuente de verdad de las reglas de negocio. Si el código y la documentación no coinciden, se corrige uno de los dos en el mismo pull request.
 

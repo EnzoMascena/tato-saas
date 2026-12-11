@@ -1,0 +1,206 @@
+# Documento 08 · Despliegue
+
+Cómo se levanta Tato con Docker Compose, cómo se hacen y se restauran los backups, y qué cambia cuando haya un servidor.
+
+| Versión | Fecha | Estado | Relacionados |
+| --- | --- | --- | --- |
+| 1.0 | 11 de diciembre de 2026 | Vigente mientras dure D-61 | Docs 05, 06, 07 y 09 |
+
+> **Por ahora, todo en la PC (D-61).** Hasta que la app sea vendible y el estudio piloto la haya probado, no hay servidor ni dominio: el compose corre en la PC del desarrollador y el estudio piloto prueba con un túnel temporal. La sección 10 dice qué cambia al reabrir P-18.
+
+---
+
+## 1. Qué hay
+
+Todo está en `deploy/` y se corre desde esa carpeta.
+
+| Servicio | Qué hace |
+| --- | --- |
+| `sql` | SQL Server 2025 Express, con la base `Tato`. No expone el puerto 1433 |
+| `api` | La API, con el login `tato`, dueño solo de su base: nunca entra como `sa` |
+| `caddy` | HTTPS, HSTS y cabeceras de seguridad. Sirve el panel en `panel.<DOMINIO>` y le pasa `/api` a la API |
+| `tunel` | El túnel del estudio piloto (D-61). Solo arranca con `--profile tunel` |
+| `migraciones`, `sqlcmd`, `rclone` | Herramientas: no arrancan con `up`, se corren con `docker compose run --rm` |
+
+| Volumen | Qué guarda |
+| --- | --- |
+| `tato_sql` | La base y sus backups, en `/var/opt/mssql/backup` |
+| `tato_fotos` | Las fotos |
+| `tato_claves` | Las claves que cifran la cookie de sesión (D-62): si se pierden, se cierran todas las sesiones |
+| `tato_caddy` | Los certificados de Caddy |
+
+Los secretos van en `deploy/.env`, que git ignora. La referencia es `deploy/.env.example`.
+
+---
+
+## 2. Requisitos
+
+- Docker Desktop abierto. El compose necesita unos 2 GB de RAM más, por el segundo SQL Server.
+- Git Bash. Al abrirlo, antes de los comandos de esta guía, corré `export MSYS_NO_PATHCONV=1`: si no, convierte rutas como `/sql/inicial.sql` en rutas de Windows. `backup.sh` y `restaurar.sh` ya lo hacen solos.
+- El contenedor `tato-sql` de desarrollo es otra cosa: el compose no lo toca.
+
+---
+
+## 3. La primera vez
+
+1. Copiá `.env.example` a `.env` y completá las dos contraseñas y `CARPETA_COPIA`: una carpeta en otro disco, por ejemplo `E:/tato-copia`.
+2. Levantá SQL Server y creá la base y el login. Si `sqlcmd` dice que no se puede conectar, SQL todavía está arrancando: esperá unos segundos y repetí.
+
+   ```bash
+   cd /c/dev/tato-saas/deploy
+   docker compose up -d sql
+   docker compose run --rm sqlcmd -i /sql/inicial.sql
+   ```
+
+3. Aplicá las migraciones (D-63) y levantá el resto:
+
+   ```bash
+   docker compose run --rm --build migraciones
+   docker compose up -d --build
+   ```
+
+4. Comprobá que `https://panel.localhost/api/salud` responda `Healthy`. La primera vez, el navegador avisa del certificado: es el de Caddy para la PC. Entrá igual, desde «Configuración avanzada».
+5. Creá el estudio y las cuentas. **Antes, confirmá con el estudio cómo se escribe su nombre:** de ahí sale la dirección de su página, que después no conviene cambiar (RN-BLG-07). `alta-usuario` pide la contraseña: si dice «the input device is not a TTY», anteponé `winpty`.
+
+   ```bash
+   docker compose exec api dotnet Tato.Api.dll alta-estudio
+   docker compose exec api dotnet Tato.Api.dll alta-usuario
+   ```
+
+6. Hacé el primer backup completo: con él empieza la cadena de los del registro.
+
+   ```bash
+   ./backup.sh completo
+   ```
+
+7. Programá los backups (sección 6).
+
+---
+
+## 4. Usarlo en la PC
+
+- El panel: `https://panel.localhost`.
+- Levantar y apagar: `docker compose up -d` y `docker compose stop`. `docker compose down` borra los contenedores pero no los volúmenes. **Nunca uses `down -v`:** borra la base, las fotos y las claves.
+- Ver qué pasa: `docker compose ps` y `docker compose logs api --tail 100`.
+
+---
+
+## 5. El túnel para el estudio piloto (D-61)
+
+```bash
+docker compose --profile tunel up -d tunel
+docker compose logs tunel | grep trycloudflare.com
+```
+
+La segunda línea muestra la dirección, `https://<palabras-al-azar>.trycloudflare.com`, que es la que se le pasa al estudio. Tené en cuenta que:
+
+- Cambia cada vez que se levanta el túnel, y solo anda con la PC prendida y Docker abierto.
+- Es pública, aunque difícil de adivinar. El panel pide iniciar sesión, igual que siempre. Un Quick Tunnel no permite restringir el acceso por mail.
+- Se apaga con `docker compose --profile tunel stop tunel`. Conviene apagarlo cuando no se usa.
+- Si los logs dicen `status 429`, Cloudflare está limitando la creación de túneles sin cuenta: esperá unos minutos y corré `docker compose --profile tunel restart tunel`.
+
+---
+
+## 6. Backups (D-64)
+
+- **Completo:** una vez por día. **Del registro:** cada hora. La base está en modelo de recuperación completo, así que como máximo se pierde una hora de datos (D-44).
+- Quedan en el volumen de SQL Server, que guarda los de los últimos 7 días. Además, `backup.sh` copia los backups, las fotos y las claves a `CARPETA_COPIA`, donde nunca se borra nada.
+- Las claves de la copia permiten abrir sesiones: `CARPETA_COPIA` es tan privada como el `.env`.
+
+Para programarlos en el Programador de tareas de Windows, corré esto una vez en PowerShell, con tu usuario:
+
+```powershell
+$bash = "C:\Program Files\Git\bin\bash.exe"
+Register-ScheduledTask -TaskName "Tato - backup completo" `
+  -Trigger (New-ScheduledTaskTrigger -Daily -At 1am) `
+  -Action (New-ScheduledTaskAction -Execute $bash -Argument "/c/dev/tato-saas/deploy/backup.sh completo")
+Register-ScheduledTask -TaskName "Tato - backup del registro" `
+  -Trigger (New-ScheduledTaskTrigger -Once -At (Get-Date).Date -RepetitionInterval (New-TimeSpan -Hours 1)) `
+  -Action (New-ScheduledTaskAction -Execute $bash -Argument "/c/dev/tato-saas/deploy/backup.sh registro")
+```
+
+Corren solo con la PC prendida, tu sesión iniciada y Docker abierto, y cada vez abren una ventana unos segundos. Si la PC estuvo apagada, el backup siguiente se pone al día.
+
+---
+
+## 7. Restaurar
+
+Desde los backups del volumen:
+
+```bash
+docker compose stop api
+docker compose exec sql ls /var/opt/mssql/backup     # elegí el completo
+./restaurar.sh Tato-AAAAMMDD-HHMMSS-completo.bak
+docker compose start api
+```
+
+`restaurar.sh` aplica el completo y todos los del registro que le siguen, en orden, y vuelve a asociar el login `tato`. Pisa la base actual.
+
+Si se perdieron los volúmenes, primero hay que traer los archivos desde la copia. Las fotos y las claves se copian con el usuario de la API (1654), para que pueda seguir escribiendo:
+
+```bash
+docker compose up -d sql
+docker compose run --rm -v tato_sql:/destino rclone copy /copia/sql /destino/backup
+docker compose run --rm --user 1654 -v tato_fotos:/destino rclone copy /copia/fotos /destino
+docker compose run --rm --user 1654 -v tato_claves:/destino rclone copy /copia/claves /destino
+```
+
+Después, `restaurar.sh` como arriba. Si en la base todavía no existe el login `tato`, corré antes `inicial.sql` (sección 3). La restauración desde el volumen se probó el 11/12/2026, con un completo y uno del registro. Conviene repetir la prueba cada tanto.
+
+---
+
+## 8. Actualizar a una versión nueva
+
+```bash
+git pull
+./backup.sh completo
+docker compose build
+docker compose run --rm migraciones
+docker compose up -d
+```
+
+Después, `/api/salud` tiene que responder `Healthy`. Si la versión nueva falla:
+- Volvé a la anterior con `git checkout <commit>`, `docker compose build` y `docker compose up -d`.
+- Si fue la migración la que dejó mal los datos, restaurá el backup que hiciste antes (sección 7).
+
+---
+
+## 9. Si algo falla
+
+| Qué pasa | Dónde mirar |
+| --- | --- |
+| `/api/salud` responde `503` | La API no llega a la base: `docker compose logs sql`. ¿Arrancó SQL Server? ¿La contraseña de `tato` coincide con la del `.env`? |
+| El panel da `502` | La API está caída: `docker compose logs api --tail 100` |
+| El panel abre, pero todo pedido a `/api` da `400` | Un host que la API no acepta (`AllowedHosts`): revisá `DOMINIO` en el `.env` |
+| El login no anda | La sesión solo viaja por HTTPS: entrá por `https://` |
+| `sqlcmd` no se conecta al principio | SQL Server todavía está arrancando: esperá unos segundos |
+| Se llena el disco | `docker system df`. Los backups del volumen se borran a los 7 días; los de `CARPETA_COPIA`, nunca |
+
+---
+
+## 10. Cuando se reabra P-18
+
+El compose es el mismo. Esto es lo que cambia:
+
+1. **El servidor:** actualizaciones automáticas, un usuario que no sea root, SSH solo con clave, y Docker con `curl -fsSL https://get.docker.com | sh`.
+2. **El firewall del proveedor, fuera del servidor:** SSH, y el 443 solo desde los rangos de Cloudflare (los mismos del `Caddyfile`). Tiene que ser el del proveedor, porque Docker abre los puertos publicados por encima de `ufw`.
+3. **Cloudflare:**
+   - DNS del dominio y de `panel`, con proxy.
+   - SSL «Full (strict)» con un certificado de origen para el dominio y `*.<dominio>`. Va en `deploy/certs/origen.pem` y `origen.key`, que git ignora, con permisos solo para el dueño.
+   - «Always Use HTTPS».
+   - Que la protección contra bots no bloquee a `facebookexternalhit`, `Facebot` y `WhatsApp`, que arman las vistas previas: en el plan gratis, «Bot Fight Mode» apagado.
+4. **El `.env`:**
+   - `DOMINIO`, con el dominio;
+   - `TLS=/certs/origen.pem /certs/origen.key`;
+   - una copia fuera del servidor: un bucket S3 en lugar de `CARPETA_COPIA`, que rclone ya soporta pero el compose todavía no.
+5. **Los backups, con cron, en UTC:** `0 4 * * * …/backup.sh completo` y `15 * * * * …/backup.sh registro`.
+6. **Un monitor externo**, por ejemplo cada 5 minutos, a `https://<dominio>/api/salud` (D-44).
+7. **Fin del túnel:** sacar `*.trycloudflare.com` de `AllowedHosts`, el servicio `tunel` y el sitio del túnel del `Caddyfile`.
+
+---
+
+## Historial de versiones
+
+| Versión | Fecha | Cambios |
+| --- | --- | --- |
+| 1.0 | 11/12/2026 | Primera versión: el compose en la PC (D-61), la primera vez, el túnel del estudio piloto, los backups programados en Windows (D-64), cómo restaurar y actualizar, y qué cambia al reabrir P-18. |
