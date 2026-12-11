@@ -6,14 +6,17 @@ import { Button } from '@/components/ui/button'
  */
 export type Aviso = { tipo: 'conflicto' } | { tipo: 'error'; mensaje: string }
 
-export function AvisoDeError({ aviso, recargar }: { aviso: Aviso; recargar: () => void }) {
+/**
+ * que: lo que se está editando, para el aviso del conflicto («esta publicación», «esta página»).
+ */
+export function AvisoDeError({ aviso, que, recargar }: { aviso: Aviso; que: string; recargar: () => void }) {
   return (
     <div role="alert" className="flex flex-col items-start gap-3 rounded-lg border border-destructive p-3 text-sm">
       {aviso.tipo === 'conflicto' ? (
         <>
           <p>
-            Alguien cambió esta publicación mientras la editabas. Recargá para ver su cambio: lo que escribiste y no
-            guardaste se pierde.
+            Alguien cambió {que} mientras la editabas. Recargá para ver su cambio: lo que escribiste y no guardaste se
+            pierde.
           </p>
           <Button onClick={recargar}>Recargar</Button>
         </>

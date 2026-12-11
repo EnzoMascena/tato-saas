@@ -4,12 +4,12 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useSesion } from '@/features/sesion/sesion'
 import { elegido } from '@/lib/elegido'
 import { AccionesPublicacion } from './AccionesPublicacion'
-import { AvisoDeError } from './AvisoDeError'
-import { AvisoDeSalida } from './AvisoDeSalida'
+import { AvisoDeError } from '@/components/AvisoDeError'
+import { AvisoDeSalida } from '@/components/AvisoDeSalida'
 import { FormularioPublicacion, type ValoresPublicacion } from './FormularioPublicacion'
 import { FotosPublicacion } from './FotosPublicacion'
-import { Opciones } from './Opciones'
-import { useAvisos } from './useAvisos'
+import { Opciones } from '@/components/Opciones'
+import { useAvisos } from '@/components/useAvisos'
 import { useCacheDePublicacion, useDetallePublicacion } from './useDetallePublicacion'
 
 const volver = (
@@ -107,7 +107,7 @@ function Creacion() {
         mensaje="Tenés cambios sin guardar. Si salís, se pierden."
         salidaLibre={salidaLibre}
       />
-      {aviso && <AvisoDeError aviso={aviso} recargar={() => undefined} />}
+      {aviso && <AvisoDeError aviso={aviso} que="esta publicación" recargar={() => undefined} />}
 
       <FormularioPublicacion
         valores={{ titulo: '', descripcion: '', destacada: false }}
@@ -214,7 +214,7 @@ function Edicion({
             : 'Tenés cambios sin guardar. Si salís, se pierden.'
         }
       />
-      {aviso && <AvisoDeError aviso={aviso} recargar={() => void recargarTodo()} />}
+      {aviso && <AvisoDeError aviso={aviso} que="esta publicación" recargar={() => void recargarTodo()} />}
 
       <FormularioPublicacion
         key={carga}
