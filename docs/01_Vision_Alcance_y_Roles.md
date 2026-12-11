@@ -4,9 +4,9 @@ Qué es el producto, para quién, qué entra en el MVP y quién puede hacer qué
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 1.3 | 16 de octubre de 2026 | Aprobado (salvo ítems «A definir») | Docs 02 a 06 |
+| 1.4 | 11 de diciembre de 2026 | Aprobado (salvo ítems «A definir») | Docs 02 a 07 y 09 |
 
-> **Novedades de la versión 1.3:** pasa a Markdown, en `docs/` del repositorio, sin cambios de contenido.
+> **Novedades de la versión 1.4:** el blog y portfolio público pasa a ser la primera entrega, antes del MVP (D-46). Se suman su alcance (sección 5.1), el Visitante como rol de la versión 1 y los permisos por página (sección 7.1). El detalle está en el doc 07, y el estado y el orden de lo que falta, en el doc 09.
 
 ---
 
@@ -62,7 +62,20 @@ Facturación por usuario (asiento). Un Dueño que además ejerce como Tatuador y
 
 ## 5. Alcance
 
-### 5.1 Incluido en el MVP
+El producto se entrega en dos etapas: primero el blog y portfolio público (versión 1, D-46) y después el MVP de gestión. Las dos comparten la misma base: login, estudios, usuarios y aislamiento por estudio.
+
+### 5.1 Primera entrega: blog y portfolio público
+
+Detalle en el doc 07.
+
+- **Páginas públicas** del estudio y de cada artista, con la misma estructura y una dirección propia dentro del dominio de la plataforma (D-49, D-52).
+- **Tres pestañas:** Trabajos, Blog y «Sobre».
+- **Publicaciones** de tipo Trabajo o Blog, con hasta 10 fotos y 2200 caracteres (D-50).
+- **Panel privado**, pensado primero para el celular, con permisos por página (D-51).
+- **Vistas previas** para WhatsApp e Instagram (Open Graph) y sitemap.
+- **Alta de estudios y usuarios por consola**: no hay registro (D-55).
+
+### 5.2 Incluido en el MVP
 
 - **Agenda y Turnos**, incluido el registro de señas (doc 03).
 - **Administración de Clientes** (detalle pendiente, P-13).
@@ -71,16 +84,16 @@ Facturación por usuario (asiento). Un Dueño que además ejerce como Tatuador y
 - **Roles y permisos** (sección 6 y 7 de este documento).
 - **Notificaciones in-app**: campanita con contador.
 
-### 5.2 Fuera del MVP (planificado)
+### 5.3 Fuera del MVP (planificado)
 
-- **Blog / Portfolio público**, visible para visitantes. Se precargará con los tatuajes finalizados y tendrá la opción «Publicar en blog».
+- **«Publicar en blog»** desde un tatuaje finalizado, que precarga el blog con su trabajo (RN-TAT-11, RN-BLG-10).
 - **Módulo de Finanzas**: ingresos por tatuador, liquidación de porcentajes y reportes (solo Dueño).
 - **Notificaciones por email y WhatsApp.**
 - **Integración con Mercado Pago.**
 - **Reserva online** por parte de los clientes.
 - **Doble factor de autenticación**, empezando por los Dueños (D-41).
 
-### 5.3 Ideas sin priorizar
+### 5.4 Ideas sin priorizar
 
 Surgidas en la exploración inicial: cotizador, inventario de insumos, acciones de marketing (cumpleaños, referidos), soporte multi-sucursal e integración de LLMs locales.
 
@@ -102,11 +115,24 @@ Rol exclusivo: un usuario Administrativo no puede ser Tatuador. Existe porque lo
 
 ### 6.4 Visitante
 
-Fuera del MVP. Podrá navegar el blog público del estudio sin registrarse.
+Llega con la versión 1: navega las páginas públicas del estudio y de sus artistas sin registrarse. Nunca ve datos de clientes (RN-BLG-02).
 
 ---
 
-## 7. Matriz de permisos (MVP)
+## 7. Matriz de permisos
+
+### 7.1 Versión 1: permisos por página (D-51)
+
+Cada artista gestiona su propia página, y nadie más la edita, ni siquiera un Dueño. En la página del estudio:
+
+| Acción | Dueño | Administrativo | Tatuador |
+| --- | --- | --- | --- |
+| Crear publicaciones | Sí | Sí | Sí |
+| Editar publicaciones | Todas | Todas | Solo las que creó |
+| Publicar y ocultar | Sí | Sí | No |
+| Editar los datos de la página | Sí | No | No |
+
+### 7.2 MVP
 
 Todos los permisos se limitan al estudio del usuario. **Propios** = turnos o tatuajes en los que el tatuador participa (como principal, responsable o co-tatuador). Las celdas «A definir» se cierran en P-09.
 
@@ -134,6 +160,7 @@ Todos los permisos se limitan al estudio del usuario. **Propios** = turnos o tat
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.4 | 11/12/2026 | El blog pasa a ser la primera entrega (D-46): su alcance en la sección 5.1, el Visitante en la versión 1 y los permisos por página (D-51) en la sección 7.1. «Publicar en blog» queda fuera del MVP. |
 | 1.3 | 16/10/2026 | Pasa a Markdown, en `docs/` del repositorio, sin cambios de contenido. |
 | 1.1 y 1.2 | 4/10/2026 | Se suma el documento 06 (stack y arquitectura), se confirma el desarrollo propio con el stack elegido y el doble factor de autenticación queda fuera del MVP (D-41). |
 | 1.0 | 3/10/2026 | Versión inicial. |

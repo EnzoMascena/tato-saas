@@ -4,9 +4,9 @@ Tecnologías, estilo arquitectónico, integraciones, seguridad, escalabilidad y 
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 1.2 | 16 de octubre de 2026 | Aprobado (hosting pendiente, P-18) | Docs 01, 03, 04 y 05 · planilla del stack |
+| 1.3 | 11 de diciembre de 2026 | Aprobado (hosting pendiente, P-18) | Docs 01, 03, 04, 05, 07 y 09 · planilla del stack |
 
-> **Novedades de la versión 1.2:** pasa a Markdown, en `docs/` del repositorio, sin cambios de contenido. Las figuras pasan a Mermaid, dentro del documento.
+> **Novedades de la versión 1.3:** se suma lo que trae el blog (doc 07): el módulo Portfolio, el sitio público con su dirección por página y su HTML con metadatos para las vistas previas (sección 3.4), las fotos con NetVips y el cliente de la API con Orval (D-58).
 
 Define cómo se construye el sistema. Las reglas de negocio de los documentos 02 y 03 no dependen de nada de lo que está acá: la arquitectura está al servicio de esas reglas, no al revés.
 
@@ -36,8 +36,10 @@ Define cómo se construye el sistema. Las reglas de negocio de los documentos 02
 | Front: ruteo, datos y formularios | React Router · TanStack Query · React Hook Form + Zod | — | Decidido |
 | Interfaz | Tailwind CSS + shadcn/ui | — | Decidido |
 | Calendario | FullCalendar, vista mensual | — | Decidido |
-| Cliente de la API | Generado desde OpenAPI (por ejemplo, con Orval) | — | Decidido |
-| Archivos | Almacenamiento de objetos (Azure Blob o compatible con S3) | — | Decidido |
+| Cliente de la API | Generado con Orval desde una copia versionada del OpenAPI (D-58) | — | Implementado |
+| Documentación de la API | OpenAPI nativo, con Swagger UI solo en desarrollo | — | Implementado |
+| Fotos | NetVips (libvips): WebP en miniatura, galería y detalle, sin metadatos (RN-BLG-05) | — | Implementado |
+| Archivos | Puerto de almacenamiento: disco local en desarrollo; disco del servidor o almacenamiento de objetos (Azure Blob o compatible con S3) en producción | — | Decidido |
 | Tests | xUnit + Testcontainers · Vitest + Testing Library · tests de arquitectura | — | Decidido |
 
 Versiones, fechas de soporte y fuentes: planilla Stack_Tecnologico_SaaS_Tatuajes.xlsx. No se usan MediatR, AutoMapper ni Fluent Assertions: cambiaron a licencias comerciales y no hacen falta.
@@ -107,6 +109,7 @@ flowchart TB
 | Módulo | Contenido |
 | --- | --- |
 | Estudios e identidad | Estudios (tenants), usuarios, roles, perfiles y configuración del estudio. |
+| Portfolio | Publicaciones (trabajos y blog), fotos y páginas públicas (doc 07). Primera entrega. |
 | Clientes | Fichas de clientes (detalle en P-13). |
 | Agenda | Señas, turnos, calendario, reagendamientos y automatizaciones (doc 03). |
 | Tatuajes | Tatuajes, sesiones, walk-ins, co-tatuadores y fotos (doc 02). |
@@ -118,6 +121,16 @@ Cada módulo es una carpeta dentro de cada proyecto. Un módulo no accede a las 
 ### 3.3 Escrituras y lecturas
 
 Las escrituras pasan por el modelo de dominio, que es donde viven las reglas. Las lecturas pesadas, como el calendario mensual o los listados, usan consultas de solo lectura que devuelven directamente los datos que necesita la pantalla. Es una separación liviana entre comandos y consultas: mejora el rendimiento sin duplicar bases ni sumar infraestructura.
+
+### 3.4 Sitio público
+
+Llega con el blog (doc 07).
+
+- **Dos aplicaciones de front** en el mismo repositorio (D-56): el sitio, liviano y sin login, y el panel, que crece hasta ser la app del MVP.
+- **Dirección por página** (D-52): un dominio de la plataforma con una ruta por página, que sale del nombre que elige cada uno y no cambia sola (RN-BLG-07). El panel va en el subdominio `panel`.
+- **Endpoints públicos** sin sesión y de solo lectura: solo sale lo visible y lo Publicado, y nunca datos de clientes (RN-BLG-01, RN-BLG-02). Son la única excepción al filtro por estudio de la sesión: el estudio sale de la dirección de la página.
+- **Caché** (D-57): la caché de salida de ASP.NET Core, en memoria, que se vacía con cualquier cambio desde el panel. Cloudflare guarda las fotos.
+- **Vistas previas:** WhatsApp, Instagram y Facebook no ejecutan JavaScript. Por eso la API entrega el HTML de cada página y de cada publicación con su título, descripción y foto (Open Graph), más el sitemap. La foto de la vista previa va en un JPEG liviano, porque WhatsApp descarta las imágenes pesadas.
 
 ---
 
@@ -329,7 +342,7 @@ public sealed class Turno
 | Row-Level Security | Sí, como segunda línea de defensa (D-42). |
 | Fechas | UTC por dentro; hora y formato argentinos en pantalla; Argentina por defecto (D-43). |
 | Metas medibles | Sección 8.1 (D-44). |
-| Hosting del piloto | Pendiente (P-18): servidor alquilado con SQL Server Express o servicios gestionados. |
+| Hosting del piloto | Pendiente (P-18). Propuesta: un servidor alquilado (VPS) con SQL Server Express, Caddy y Cloudflare adelante, con un presupuesto de hasta 30.000 ARS por mes. Lo que falta para el primer despliegue está en el doc 09. |
 
 ---
 
@@ -346,6 +359,7 @@ public sealed class Turno
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.3 | 11/12/2026 | El blog: módulo Portfolio, sitio público (sección 3.4), fotos con NetVips, Orval (D-58) y Swagger UI en desarrollo. Propuesta de hosting en P-18. |
 | 1.2 | 16/10/2026 | Pasa a Markdown, en `docs/` del repositorio, sin cambios de contenido. Las figuras pasan a Mermaid. |
 | 1.1 | 4/10/2026 | Se validan todos los puntos que estaban a confirmar: monolito modular, sesión con cookie, Tailwind con shadcn/ui, doble factor fuera del MVP, Row-Level Security, fechas en UTC con hora argentina y metas medibles (nueva sección 8.1). Solo queda pendiente el hosting del piloto (P-18). |
 | 1.0 | 4/10/2026 | Versión inicial. |
