@@ -4,7 +4,7 @@ Dónde está el proyecto, qué falta para la versión 1 y en qué orden se sigue
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 1.3 | 11 de diciembre de 2026 | Propuesta | Docs 01 a 08 |
+| 1.4 | 11 de diciembre de 2026 | Propuesta | Docs 01 a 08 |
 
 > **Sin fechas comprometidas (D-60).** La fecha de la versión 1 (D-46, 17/11/2026) venció. Este documento ordena lo que falta por prioridad y dependencia, sin fechas nuevas. Las fechas que aparecen en la sección 7 son historia, no compromisos.
 
@@ -117,6 +117,7 @@ Están postergadas RN-BLG-08 y RN-BLG-10.
 | Bloque 2 del panel | «Mis publicaciones», con el filtro por página en el backend y en el front | #17 | Hecho |
 | Bloque 3 del panel | Crear y editar publicaciones: fotos achicadas en el navegador (D-59), consentimiento, publicar y ocultar, y aviso al salir sin guardar | #18 | Hecho |
 | **Bloque 4** | **Listo para producción:** Dockerfile, compose (SQL Server Express, API y Caddy), encabezados del proxy, Data Protection, health check, HSTS, migraciones, backups y `docs/08_Despliegue.md` | — | **Hecho, en local (D-61).** Docker Compose con SQL Server Express, la API y Caddy; IP real, health check y claves persistentes (D-62); migraciones con un bundle (D-63); backups con restauración probada (D-64); túnel para el estudio piloto; guía en el doc 08 |
+| CI y seguridad | CI en cada PR (build, format, lint, tests y dependencias vulnerables), Identity, EF Core y ASP.NET Core en 10.0.16 por GHSA-47j5-f64q-w7xc y GHSA-fq9x-gv3c-8fxr, y el CLI de shadcn como dependencia de desarrollo | — | Hecho |
 | **Bloque 5** | **«Mi página» en el panel** | — | **Sin empezar.** `MiPagina.tsx` es un marcador de lugar |
 | **Sitio público** | Encabezado, Trabajos, Blog, detalle, «Sobre» y tema común | — | **Sin empezar.** Es la plantilla de Vite |
 | **Vistas previas y SEO** | HTML con Open Graph desde la API, imagen JPEG liviana para WhatsApp, sitemap y portada de la raíz | — | **Sin empezar** |
@@ -263,8 +264,7 @@ Todas las decisiones están en el doc 05. Las principales:
 
 | Ítem | Detalle |
 | --- | --- |
-| Sin CI | No hay `.github/`. Nada corre el build, los tests ni `dotnet format` en los pull requests, y los tests de arquitectura no frenan nada. |
-| `main` sin protección | El README dice que está protegida, pero GitHub no tiene la regla configurada. |
+| `main` sin protección | La CI ya existe; falta activar la regla en GitHub, como dice el README («Convenciones»). |
 | Túnel | Mientras dure D-61, la API acepta el host `*.trycloudflare.com` y Caddy tiene un sitio para el túnel. Se sacan al reabrir P-18 (doc 08, sección 10). |
 | Backups | Programados y con la restauración probada (D-64), pero mientras dure D-61 la copia está en otro disco de la misma PC: si se pierde la PC, se pierde todo. |
 | Row-Level Security | Pendiente: es la segunda línea de defensa de D-42. Con un solo estudio no urge. |
@@ -272,6 +272,7 @@ Todas las decisiones están en el doc 05. Las principales:
 | Planillas | Las hojas Decisiones y Dominios de la planilla de hosting contradicen D-51 y D-52: todavía dicen que el estudio tiene dominio propio y que los tatuadores mandan a aprobación. |
 | Wireframe de computadora | Está fuera del repositorio. |
 | Tests | Hay 332 de backend y 82 de front, y pasan todos (11/12/2026). |
+| Dependencias de desarrollo | Tienen vulnerabilidades conocidas (por ejemplo, el CLI de shadcn). No llegan al navegador y la CI no las frena: se revisan al actualizarlas. |
 
 ---
 
@@ -321,7 +322,7 @@ Opción A, en orden de prioridad. Cada paso depende de los anteriores, salvo don
 | 5 | **Sitio mínimo:** tema común, encabezado con contacto, Trabajos y detalle. Después, Blog y «Sobre» | Desarrollador | 4 a 6 sesiones |
 | 6 | **Vistas previas y SEO:** HTML con Open Graph desde la API, imagen JPEG liviana y sitemap. Se prueba con WhatsApp e Instagram a través del túnel, que es público: sus robots llegan sin iniciar sesión | Desarrollador | 2 sesiones |
 | 7 | **Prueba del estudio piloto** desde el celular, con un túnel temporal de Cloudflare (Quick Tunnel): una dirección al azar que se les pasa cada vez que se levanta, y el panel pide iniciar sesión | Desarrollador y estudio piloto | Continuo |
-| 8 | CI mínima (build, tests y format) y protección de `main` | Desarrollador | 1 sesión, junto con el paso 3 o el 5 |
+| 8 | CI mínima (build, tests y format) y protección de `main` | Desarrollador | **Hecha** la CI; la protección de `main` se activa en GitHub |
 | 9 | Sumar al repositorio el wireframe de computadora y poner al día la planilla de hosting | Desarrollador | 1 sesión, antes del paso 5 |
 | 10 | **Reabrir P-18** cuando la app sea vendible y esté probada: nombre de la plataforma, dominio, recotizar y contratar el servidor, y llevar el mismo compose | Desarrollador y estudio piloto | 1 a 2 días, más el despliegue |
 | 11 | Después de la versión 1: retomar el MVP, cerrando P-01 a P-13 con el estudio piloto | Desarrollador y estudio piloto | — |
@@ -352,6 +353,7 @@ Opción A, en orden de prioridad. Cada paso depende de los anteriores, salvo don
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.4 | 11/12/2026 | La CI, las dependencias vulnerables al día y lo que falta para proteger `main`. |
 | 1.3 | 11/12/2026 | El bloque 4, hecho en local (D-61 a D-64): compose, backups, túnel y doc 08. |
 | 1.2 | 11/12/2026 | El bloque 4 en curso: la API, lista para correr detrás del proxy (D-62). |
 | 1.1 | 11/12/2026 | Todo en local hasta que el producto esté terminado (D-61): P-18 en pausa, «Mi página» pasa primero y el bloque 4 se hace con Docker Compose en la PC. |

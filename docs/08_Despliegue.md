@@ -154,8 +154,8 @@ Después, `restaurar.sh` como arriba. Si en la base todavía no existe el login 
 ```bash
 git pull
 ./backup.sh completo
-docker compose build
-docker compose run --rm migraciones
+docker compose build --pull
+docker compose run --rm --build migraciones    # build no construye los servicios con perfil, como este
 docker compose up -d
 ```
 
