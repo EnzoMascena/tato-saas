@@ -4,7 +4,7 @@ Por qué se decidió cada cosa, vocabulario del dominio y temas abiertos.
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 1.9 | 11 de diciembre de 2026 | Documento vivo | Docs 01 a 04, 06, 07 y 09 |
+| 1.10 | 11 de diciembre de 2026 | Documento vivo | Docs 01 a 04 y 06 a 09 |
 
 > **Novedades de la versión 1.3:** se cierran las preguntas del documento 07 (blog y portfolio). Se suman las decisiones D-46 a D-56 y los pendientes P-19 a P-30, y el glosario incorpora el vocabulario del blog. Pasa a Markdown, en `docs/` del repositorio.
 
@@ -78,6 +78,8 @@ Las reglas vigentes están en los documentos 02, 03 y 07. Este registro explica 
 | D-60 | La versión 1 no tiene una fecha nueva: lo que falta se ordena por prioridad y dependencia, en el doc 09. Modifica D-46. | La fecha del 17/11/2026 venció. Comprometer otra no ayuda a terminar; ordenar lo que falta y destrabar lo que bloquea, sí. | Doc 09 |
 | D-61 | Hasta que el producto esté terminado, todo corre en local, en la PC del desarrollador, con Docker Compose (SQL Server Express, API y Caddy). No se contrata hosting ni dominio, ni se usan servicios en la nube, tampoco sus capas gratuitas. El estudio piloto prueba desde el celular con un túnel temporal gratuito (Cloudflare Quick Tunnel, sin cuenta ni dominio: la dirección es pública pero al azar, y el panel pide iniciar sesión. No admite restringir el acceso por mail, que exige un túnel con nombre y un dominio). P-18 queda en pausa y se reabre cuando la app sea vendible y el estudio piloto la haya probado. | No pagar mientras no haya un producto para vender. El bloque 4 se hace igual, así que el mismo compose sirve para el servidor que se elija después y no se pierde trabajo. Se descartaron por ahora un VPS, Azure (App Service y Azure SQL, también con el crédito para estudiantes) y Vercel para el front: Vercel no corre la API .NET ni SQL Server, y las ofertas gratuitas de la nube vencen o pausan la base. Consecuencias: el sitio no está abierto al público hasta reabrir P-18, y el túnel solo anda con la PC prendida y cambia de dirección cada vez. Modifica el «cuanto antes» del primer despliegue (doc 07, sección 11). | Doc 09 |
 | D-62 | Las claves de Data Protection, que cifran la cookie de sesión, se guardan en una carpeta montada como volumen (`DataProtection:CarpetaClaves`), que entra en los backups. En producción es obligatoria: si falta, la API no arranca. | Sin claves persistentes, cada despliegue cierra todas las sesiones. Guardarlas en la base suma un paquete y una migración, y con un solo servidor no gana nada. Quedan sin cifrar en el disco: las protegen los permisos del equipo. | README, «Configuración» |
+| D-63 | Las migraciones se aplican con un bundle de EF Core (`efbundle`), que sale de la misma imagen que la API y se corre a mano antes de levantar una versión nueva: `docker compose run --rm migraciones`. La API nunca migra al arrancar. | Un solo comando, sin instalar .NET ni `dotnet-ef` donde corre. Si la API migrara al arrancar, un error de migración la dejaría caída, y dos instancias competirían. Se descartó el script idempotente: hay que regenerarlo en cada versión y correrlo con `sqlcmd`. | Doc 08 |
+| D-64 | Backups: completo una vez por día y del registro cada hora, con la base en modelo de recuperación completo. Se programan fuera de SQL Server, que en Express no trae SQL Server Agent: con el Programador de tareas mientras todo corre en la PC (D-61) y con cron en un servidor. `sqlcmd` corre en un contenedor aparte, porque la imagen de SQL Server no lo trae. Quedan 7 días en el volumen, y rclone copia los backups, las fotos y las claves de Data Protection fuera de los volúmenes, sin borrar nunca nada: por ahora, a una carpeta de otro disco; al reabrir P-18, a un bucket fuera del servidor. `restaurar.sh` aplica el completo y los del registro, en orden. | Cumple D-44: perder como máximo una hora de datos y restaurar en menos de cuatro horas. La carpeta de otro disco es lo que permite D-61, sin servicios en la nube: protege de perder los volúmenes de Docker, pero no de perder la PC entera. | Doc 08 |
 
 ---
 
@@ -185,6 +187,7 @@ El orden detallado, con el estado de cada parte, está en el doc 09 (D-60). En r
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.10 | 11/12/2026 | Decisiones D-63 (migraciones con un bundle, a mano antes de cada versión) y D-64 (backups por día y por hora, con copia fuera de los volúmenes). |
 | 1.9 | 11/12/2026 | Decisión D-62: las claves de Data Protection, en una carpeta persistente. |
 | 1.8 | 11/12/2026 | Decisión D-61: hasta que el producto esté terminado, todo corre en local con Docker y P-18 queda en pausa. Los próximos pasos, al día. |
 | 1.7 | 11/12/2026 | Decisión D-60: la versión 1 no tiene fecha nueva, y lo que falta se ordena en el doc 09. P-18 y los próximos pasos, al día. Los docs 01, 02, 03 y 06 pasan a `docs/` del repositorio. |

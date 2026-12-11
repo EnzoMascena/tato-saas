@@ -4,7 +4,7 @@ Dónde está el proyecto, qué falta para la versión 1 y en qué orden se sigue
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 1.2 | 11 de diciembre de 2026 | Propuesta | Docs 01 a 07 |
+| 1.3 | 11 de diciembre de 2026 | Propuesta | Docs 01 a 08 |
 
 > **Sin fechas comprometidas (D-60).** La fecha de la versión 1 (D-46, 17/11/2026) venció. Este documento ordena lo que falta por prioridad y dependencia, sin fechas nuevas. Las fechas que aparecen en la sección 7 son historia, no compromisos.
 
@@ -17,12 +17,11 @@ Dónde está el proyecto, qué falta para la versión 1 y en qué orden se sigue
 ## 1. Resumen
 
 - **Qué es:** un SaaS multi-tenant para estudios de tatuajes. La primera entrega es el **blog y portfolio público**, parecido a Instagram, con un **panel** para cargar el contenido. Después llega el **MVP de gestión**: agenda, señas, clientes, tatuajes y sesiones.
-- **Qué está hecho:** todo el backend de la versión 1, salvo la preparación para producción y las vistas previas. En el panel: inicio de sesión, «Mis publicaciones» y crear y editar publicaciones con fotos. 288 tests de backend y 82 de front.
+- **Qué está hecho:** todo el backend de la versión 1, salvo las vistas previas, y la preparación para producción, en local (D-61). En el panel: inicio de sesión, «Mis publicaciones» y crear y editar publicaciones con fotos. 332 tests de backend y 82 de front.
 - **Qué falta para terminar la versión 1:**
   1. «Mi página» en el panel.
-  2. Preparación para producción, con todo levantado en local con Docker Compose (D-61).
-  3. El sitio público, que todavía es la plantilla de Vite.
-  4. Las vistas previas (Open Graph) y el sitemap.
+  2. El sitio público, que todavía es la plantilla de Vite.
+  3. Las vistas previas (Open Graph) y el sitemap.
 - **Qué bloquea:** nada externo por ahora. El hosting y el dominio (P-18) quedan en pausa por D-61 y se retoman cuando la app sea vendible y el estudio piloto la haya probado.
 - **Rumbo propuesto:** terminar la versión 1 con los recortes del doc 07, en el orden de la sección 10. El MVP de gestión se retoma después.
 
@@ -117,7 +116,7 @@ Están postergadas RN-BLG-08 y RN-BLG-10.
 | Wireframe del sitio | Las 8 pantallas del celular, en `docs/wireframes/sitio/` | #16 | Hecho. Falta sumar la versión de computadora |
 | Bloque 2 del panel | «Mis publicaciones», con el filtro por página en el backend y en el front | #17 | Hecho |
 | Bloque 3 del panel | Crear y editar publicaciones: fotos achicadas en el navegador (D-59), consentimiento, publicar y ocultar, y aviso al salir sin guardar | #18 | Hecho |
-| **Bloque 4** | **Listo para producción:** Dockerfile, compose (SQL Server Express, API y Caddy), encabezados del proxy, Data Protection, health check, HSTS, migraciones, backups y `docs/08_Despliegue.md` | — | **En curso.** Listo en la API: encabezados del proxy, health check (`/api/salud`) y claves de Data Protection persistentes (D-62). Falta el resto |
+| **Bloque 4** | **Listo para producción:** Dockerfile, compose (SQL Server Express, API y Caddy), encabezados del proxy, Data Protection, health check, HSTS, migraciones, backups y `docs/08_Despliegue.md` | — | **Hecho, en local (D-61).** Docker Compose con SQL Server Express, la API y Caddy; IP real, health check y claves persistentes (D-62); migraciones con un bundle (D-63); backups con restauración probada (D-64); túnel para el estudio piloto; guía en el doc 08 |
 | **Bloque 5** | **«Mi página» en el panel** | — | **Sin empezar.** `MiPagina.tsx` es un marcador de lugar |
 | **Sitio público** | Encabezado, Trabajos, Blog, detalle, «Sobre» y tema común | — | **Sin empezar.** Es la plantilla de Vite |
 | **Vistas previas y SEO** | HTML con Open Graph desde la API, imagen JPEG liviana para WhatsApp, sitemap y portada de la raíz | — | **Sin empezar** |
@@ -140,10 +139,10 @@ Es una estimación por esfuerzo:
 
 | Parte | Avance | Qué le falta |
 | --- | --- | --- |
-| Backend | ~85 % | Producción y Open Graph |
+| Backend | ~90 % | Open Graph |
 | Panel | ~75 % | «Mi página» |
 | Sitio | 0 % | Todo |
-| Infraestructura | 0 % | Todo |
+| Infraestructura | Lista en local (D-61) | El servidor, al reabrir P-18 |
 
 En conjunto, la versión 1 va por los dos tercios.
 
@@ -254,7 +253,7 @@ Todas las decisiones están en el doc 05. Las principales:
 ### Riesgos
 
 1. **Producción es terreno nuevo** (Docker, proxy, backups y, más adelante, Cloudflare y el servidor), y es donde más se puede trabar. Por eso conviene hacer el bloque 4 en local temprano (D-61), aunque el servidor llegue después.
-2. **El repositorio es público y no tiene `.gitignore` en la raíz.** El bloque 4 va a crear un `.env` con secretos, así que hay que ignorarlo antes de crearlo.
+2. **El repositorio es público.** Los secretos van en `deploy/.env` y el certificado en `deploy/certs/`, que el `.gitignore` de la raíz ignora: hay que mantenerlo así.
 3. **Un solo desarrollador y pausas largas:** el ritmo depende de su disponibilidad.
 4. **El contenido:** aunque el software esté listo, sin fotos y textos no hay portfolio para mostrar.
 5. **Todo depende de la PC del desarrollador** mientras dure D-61: las pruebas del estudio piloto solo andan con ella prendida, y los datos de prueba se pierden si se rompe el disco y no hay backups fuera de ella. Al reabrir P-18, la renovación del VPS puede pasarse del presupuesto si se paga con tarjeta en pesos.
@@ -266,13 +265,13 @@ Todas las decisiones están en el doc 05. Las principales:
 | --- | --- |
 | Sin CI | No hay `.github/`. Nada corre el build, los tests ni `dotnet format` en los pull requests, y los tests de arquitectura no frenan nada. |
 | `main` sin protección | El README dice que está protegida, pero GitHub no tiene la regla configurada. |
-| Producción | La API ya toma la IP real detrás del proxy, tiene health check y guarda las claves de Data Protection en una carpeta persistente (D-62). Falta HSTS, y las fotos y las claves necesitan un volumen: sin él, se pierden. |
-| Backups | No existen. D-44 pide perder como máximo una hora de datos y restaurar en menos de cuatro horas. SQL Server Express no trae SQL Server Agent. |
+| Túnel | Mientras dure D-61, la API acepta el host `*.trycloudflare.com` y Caddy tiene un sitio para el túnel. Se sacan al reabrir P-18 (doc 08, sección 10). |
+| Backups | Programados y con la restauración probada (D-64), pero mientras dure D-61 la copia está en otro disco de la misma PC: si se pierde la PC, se pierde todo. |
 | Row-Level Security | Pendiente: es la segunda línea de defensa de D-42. Con un solo estudio no urge. |
 | `packages/ui` | Pendiente. Hace falta cuando el sitio comparta componentes con el panel. |
 | Planillas | Las hojas Decisiones y Dominios de la planilla de hosting contradicen D-51 y D-52: todavía dicen que el estudio tiene dominio propio y que los tatuadores mandan a aprobación. |
 | Wireframe de computadora | Está fuera del repositorio. |
-| Tests | Hay 288 de backend y 82 de front. Los de front pasaron en esta revisión. Los de backend no se corrieron en esta revisión: necesitan .NET y Docker. |
+| Tests | Hay 332 de backend y 82 de front, y pasan todos (11/12/2026). |
 
 ---
 
@@ -317,7 +316,7 @@ Opción A, en orden de prioridad. Cada paso depende de los anteriores, salvo don
 | --- | --- | --- | --- |
 | 1 | **Bloque 5:** «Mi página» en el panel | Desarrollador | 2 a 3 sesiones |
 | 2 | En paralelo: el estudio piloto **junta el contenido**, confirma cómo se escribe su nombre y responde sobre el wireframe, P-25 y P-26 | Estudio piloto | Continuo |
-| 3 | **Bloque 4 en local (D-61):** `.gitignore` de la raíz antes del `.env`, Dockerfile, Docker Compose (SQL Server Express, API y Caddy con el panel), volúmenes para datos, fotos y claves de Data Protection, encabezados del proxy, health check, HSTS, migraciones, backups con prueba de restauración y `docs/08_Despliegue.md` | Desarrollador | 3 a 5 sesiones |
+| 3 | **Bloque 4 en local (D-61):** `.gitignore` de la raíz antes del `.env`, Dockerfile, Docker Compose (SQL Server Express, API y Caddy con el panel), volúmenes para datos, fotos y claves de Data Protection, encabezados del proxy, health check, HSTS, migraciones, backups con prueba de restauración y `docs/08_Despliegue.md` | Desarrollador | **Hecho** (doc 08) |
 | 4 | Crear el estudio y las cuentas del piloto en el entorno local | Desarrollador | 1 sesión |
 | 5 | **Sitio mínimo:** tema común, encabezado con contacto, Trabajos y detalle. Después, Blog y «Sobre» | Desarrollador | 4 a 6 sesiones |
 | 6 | **Vistas previas y SEO:** HTML con Open Graph desde la API, imagen JPEG liviana y sitemap. Se prueba con WhatsApp e Instagram a través del túnel, que es público: sus robots llegan sin iniciar sesión | Desarrollador | 2 sesiones |
@@ -353,6 +352,7 @@ Opción A, en orden de prioridad. Cada paso depende de los anteriores, salvo don
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.3 | 11/12/2026 | El bloque 4, hecho en local (D-61 a D-64): compose, backups, túnel y doc 08. |
 | 1.2 | 11/12/2026 | El bloque 4 en curso: la API, lista para correr detrás del proxy (D-62). |
 | 1.1 | 11/12/2026 | Todo en local hasta que el producto esté terminado (D-61): P-18 en pausa, «Mi página» pasa primero y el bloque 4 se hace con Docker Compose en la PC. |
 | 1.0 | 11/12/2026 | Primera versión: estado de la versión 1 frente al plan, riesgos, deuda técnica, opciones de rumbo y próximos pasos por prioridad, sin fechas comprometidas (D-60). |
