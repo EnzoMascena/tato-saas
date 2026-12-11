@@ -7,6 +7,9 @@
 set -eu
 cd "$(dirname "$0")"
 
+# En Windows (Git Bash o MSYS2), que no convierta /var/opt/... en rutas de Windows al llamar a docker.
+export MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*'
+
 completo=${1:?Uso: restaurar.sh <backup completo .bak>}
 carpeta=/var/opt/mssql/backup
 

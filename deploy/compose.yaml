@@ -1,9 +1,9 @@
-# Producción: SQL Server Express, la API y Caddy, con el panel (doc 08). Se corre desde deploy/, y los secretos y el
-# dominio salen de deploy/.env, que no se versiona (ver .env.example).
+# Producción: SQL Server Express, la API y Caddy, con el panel (doc 08). Por ahora corre en la PC (D-61). Se corre
+# desde deploy/, y los secretos y el dominio salen de deploy/.env, que no se versiona (ver .env.example).
 #   docker compose up -d --build                     levanta todo
 #   docker compose run --rm migraciones              aplica las migraciones (D-63)
 #   docker compose run --rm sqlcmd -i /sql/...       corre un script de deploy/sql como sa
-#   ./backup.sh completo | registro                  backups (D-64), desde el cron del servidor
+#   ./backup.sh completo | registro                  backups (D-64), programados en la PC (doc 08)
 
 name: tato
 
@@ -77,22 +77,16 @@ services:
     networks: [interna]
     profiles: [herramientas]
 
-  # La copia fuera del servidor (D-64), a un bucket S3 compatible configurado en el .env.
+  # La copia de los backups, las fotos y las claves fuera de los volúmenes de Docker (D-64), en CARPETA_COPIA.
+  # shortcut: una carpeta de otro disco mientras todo corre en la PC (D-61); al reabrir P-18, un bucket S3, que
+  # rclone ya soporta.
   rclone:
     image: rclone/rclone:1
-    environment:
-      RCLONE_CONFIG_REMOTO_TYPE: s3
-      RCLONE_CONFIG_REMOTO_PROVIDER: ${BUCKET_PROVEEDOR:-}
-      RCLONE_CONFIG_REMOTO_ENDPOINT: ${BUCKET_ENDPOINT:-}
-      RCLONE_CONFIG_REMOTO_ACCESS_KEY_ID: ${BUCKET_CLAVE_ID:-}
-      RCLONE_CONFIG_REMOTO_SECRET_ACCESS_KEY: ${BUCKET_CLAVE_SECRETA:-}
-      # bucket: es el bucket de backups dentro de esa cuenta.
-      RCLONE_CONFIG_BUCKET_TYPE: alias
-      RCLONE_CONFIG_BUCKET_REMOTE: "remoto:${BUCKET_NOMBRE:-}"
     volumes:
       - sql:/sql:ro
       - fotos:/fotos:ro
       - claves:/claves:ro
+      - ${CARPETA_COPIA:?}:/copia
     profiles: [herramientas]
 
 networks:
