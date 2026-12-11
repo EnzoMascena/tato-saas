@@ -4,8 +4,8 @@ Plataforma SaaS multi-tenant para la gestión de estudios de tatuajes.
 
 La primera entrega es el **blog y portfolio público**: una página parecida a un perfil de Instagram para cada estudio y para cada artista. Sobre la misma base llega después el **MVP de gestión**: agenda, señas, clientes, tatuajes y sesiones.
 
-> **Estado:** en desarrollo. La versión 1 (blog) tenía que estar online el **17 de noviembre de 2026** (D-46): ahora lo urgente es poner online el panel, para que los artistas carguen su contenido mientras se termina el sitio.
-> Listo: login, estudios, usuarios, aislamiento por estudio y el backend del panel: publicaciones con fotos, tipo Trabajo o Blog, permisos por página y «Mi página», con la foto o logo y la foto de «Sobre». También los endpoints del sitio público, con caché, y en el panel, el inicio de sesión, «Mis publicaciones» y crear y editar publicaciones, con fotos, consentimiento y publicar. Sigue: el primer despliegue y «Mi página». Después, el sitio.
+> **Estado:** en desarrollo. La versión 1 (blog) tenía que estar online el **17 de noviembre de 2026** (D-46). Esa fecha venció, y no hay una nueva (D-60): lo que falta se ordena por prioridad en la [hoja de ruta](#hoja-de-ruta-de-la-versión-1) y en el [doc 09](docs/09_Estado_y_Rumbo.md). Lo primero es poner online el panel, para que los artistas carguen su contenido mientras se termina el sitio.
+> Listo: login, estudios, usuarios, aislamiento por estudio y el backend del panel: publicaciones con fotos, tipo Trabajo o Blog, permisos por página y «Mi página», con la foto o logo y la foto de «Sobre». También los endpoints del sitio público, con caché, y en el panel, el inicio de sesión, «Mis publicaciones» y crear y editar publicaciones, con fotos, consentimiento y publicar. Sigue: el hosting y el dominio (P-18), el primer despliegue y «Mi página». Después, el sitio.
 
 ---
 
@@ -217,7 +217,7 @@ tato-saas/
 │   └── packages/
 │       ├── ui/                      # pendiente: componentes compartidos (Tailwind + shadcn/ui)
 │       └── api-client/              # cliente de la API, generado con Orval desde openapi.json (D-58)
-├── docs/                            # requerimientos en Markdown (docs 04, 05 y 07 por ahora)
+├── docs/                            # requerimientos en Markdown (docs 01 a 07 y 09) y wireframes
 ├── .github/                         # pendiente: CI y Dependabot
 ├── .gitattributes                   # finales de línea LF en cualquier PC
 └── README.md
@@ -336,22 +336,18 @@ docs: cerrar P-18 con el hosting elegido
 
 ## Hoja de ruta de la versión 1
 
-- [x] **5 al 25/10**: repositorio y entorno (corte 0); login, estudios, usuarios y aislamiento por estudio (corte 1); backend del panel (corte 2); tipo de publicación, texto de 2200 caracteres, permisos por página y «Mi página»
-- [ ] **26/10 al 2/11**: terminar el backend
-  - [x] Fotos de cada página (R-16)
-  - [x] Endpoints públicos
-  - [ ] Listo para producción: configuración, Docker, backups y guía de despliegue
-  - [ ] Vistas previas y SEO
-- [ ] **3 al 9/11**: el panel, con su wireframe, y el primer despliegue (P-18)
-  - [x] Base del panel: inicio de sesión, sesión y navegación
-  - [x] «Mis publicaciones», por página y con filtros
-  - [x] Crear y editar publicaciones, con fotos, consentimiento y publicar
-  - [ ] «Mi página»
-  - [ ] Primer despliegue
-- [ ] **10 al 16/11**: el sitio público y las pruebas en celulares
-- [ ] **17/11**: online
+La fecha original, el 17/11/2026 (D-46), venció, y la versión 1 no tiene una fecha nueva (D-60). Lo que falta va en este orden. El detalle está en el [doc 09](docs/09_Estado_y_Rumbo.md).
 
-El primer recorte ya está aplicado: las tres páginas arrancan con un tema visual común, y el diseño propio de cada una (D-49) queda para después. Si el plan se sigue atrasando, se recortan la pestaña Blog y después la pestaña «Sobre». Lo indispensable es el encabezado con contacto, la pestaña Trabajos, el detalle y el panel de carga.
+- [x] Repositorio y entorno (corte 0); login, estudios, usuarios y aislamiento por estudio (corte 1); backend del panel (corte 2); tipo de publicación, texto de 2200 caracteres, permisos por página y «Mi página»
+- [x] Fotos de cada página (R-16) y endpoints públicos
+- [x] Panel: inicio de sesión, sesión y navegación; «Mis publicaciones», por página y con filtros; crear y editar publicaciones, con fotos, consentimiento y publicar
+- [ ] 1. Hosting y dominio (P-18)
+- [ ] 2. Listo para producción: configuración, Docker, backups y guía de despliegue; primer despliegue de la API y el panel
+- [ ] 3. «Mi página» en el panel
+- [ ] 4. El sitio público y las pruebas en celulares
+- [ ] 5. Vistas previas y SEO
+
+El primer recorte ya está aplicado: las tres páginas arrancan con un tema visual común, y el diseño propio de cada una (D-49) queda para después. Si hace falta, se recortan la pestaña Blog y después la pestaña «Sobre». Lo indispensable es el encabezado con contacto, la pestaña Trabajos, el detalle y el panel de carga.
 
 ---
 
@@ -365,16 +361,17 @@ Propuesta por defecto (P-18, ver `docs/`): un servidor virtual con SQL Server Ex
 
 | Documento | Contenido | Dónde |
 | --- | --- | --- |
-| 01 · Visión, alcance y roles | Qué es el producto, alcance, roles y matriz de permisos | Proyecto (PDF) |
-| 02 · Reglas de negocio generales | Tatuajes, co-tatuadores, sesiones, visibilidad, clientes y notificaciones | Proyecto (PDF) |
-| 03 · Módulo Agenda y Turnos | Calendario, señas, turnos, estados, reagendamientos y montos | Proyecto (PDF) |
+| 01 · Visión, alcance y roles | Qué es el producto, alcance, roles y matriz de permisos | [docs/](docs/01_Vision_Alcance_y_Roles.md) |
+| 02 · Reglas de negocio generales | Tatuajes, co-tatuadores, sesiones, visibilidad, clientes y notificaciones | [docs/](docs/02_Reglas_de_Negocio_Generales.md) |
+| 03 · Módulo Agenda y Turnos | Calendario, señas, turnos, estados, reagendamientos y montos | [docs/](docs/03_Modulo_Agenda_y_Turnos.md) |
 | 04 · Modelo de datos | Entidades y relaciones: la versión 1 implementada y el MVP en borrador | [docs/](docs/04_Modelo_de_Datos_BORRADOR.md) |
 | 05 · Decisiones, glosario y pendientes | Por qué se decidió cada cosa y temas abiertos | [docs/](docs/05_Decisiones_Glosario_y_Pendientes.md) |
-| 06 · Stack y arquitectura | Tecnologías, arquitectura, seguridad, escalabilidad y patrones | Proyecto (PDF) |
+| 06 · Stack y arquitectura | Tecnologías, arquitectura, seguridad, escalabilidad y patrones | [docs/](docs/06_Stack_y_Arquitectura.md) |
 | 07 · Blog y portfolio público | Alcance, pantallas y reglas de la primera entrega | [docs/](docs/07_Blog_y_Portfolio_Publico.md) |
+| 09 · Estado y rumbo | Estado del proyecto frente al plan, riesgos, deuda técnica y orden de lo que falta | [docs/](docs/09_Estado_y_Rumbo.md) |
 | Wireframe del sitio | Las pantallas del sitio público, para revisar con los artistas del estudio piloto | [docs/wireframes/sitio/](docs/wireframes/sitio/README.md) |
 
-Los documentos pasan a Markdown, dentro de `docs/`, a medida que se actualizan: así quedan versionados junto al código. Los que todavía no se pasaron siguen como PDF en el proyecto.
+Todos los documentos están en Markdown, dentro de `docs/`, versionados junto al código. El 08 queda reservado para la guía de despliegue.
 
 Los documentos 02, 03 y 07 son la fuente de verdad de las reglas de negocio. Si el código y la documentación no coinciden, se corrige uno de los dos en el mismo pull request.
 
