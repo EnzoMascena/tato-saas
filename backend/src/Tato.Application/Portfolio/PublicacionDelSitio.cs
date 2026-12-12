@@ -4,10 +4,12 @@ namespace Tato.Application.Portfolio;
 /// Una publicación en la grilla de Trabajos o en la lista del Blog (doc 07, 7.2).
 /// </summary>
 /// <param name="Titulo">También sirve de texto alternativo de la portada.</param>
+/// <param name="Destacada">Fijada: va primero (RN-BLG-13) y el sitio le pone el alfiler.</param>
 /// <param name="Extracto">El comienzo del texto, solo en las del Blog.</param>
 public sealed record PublicacionDelSitio(
     Guid Id,
     string Titulo,
     DateTimeOffset PublicadaEn,
+    bool Destacada,
     string? Extracto,
     FotoConMedidas Portada);

@@ -129,6 +129,7 @@ export interface PublicacionDelSitio {
   id: string;
   titulo: string;
   publicadaEn: string;
+  destacada: boolean;
   /** @nullable */
   extracto: string | null;
   portada: FotoConMedidas;

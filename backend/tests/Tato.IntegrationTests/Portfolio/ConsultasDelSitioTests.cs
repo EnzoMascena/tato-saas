@@ -149,6 +149,7 @@ public sealed class ConsultasDelSitioTests : IClassFixture<BaseDeDatosFixture>
 
         // Assert (RN-BLG-13)
         Assert.Equal([fijadaVieja, nueva, vieja], lista!.Items.Select(p => p.Id));
+        Assert.Equal([true, false, false], lista.Items.Select(p => p.Destacada));
     }
 
     [Fact]
