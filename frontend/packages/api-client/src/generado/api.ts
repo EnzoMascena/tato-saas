@@ -830,6 +830,75 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       return useMutation(getOcultarPublicacionMutationOptions(options), queryClient);
     }
 
+export const getEliminarPublicacionUrl = (id: string,) => {
+
+
+
+
+  return `/api/publicaciones/${id}/eliminar`
+}
+
+export const eliminarPublicacion = async (id: string,
+    solicitudVersion: SolicitudVersion, options?: Parameters<typeof pedirApi>[1]): Promise<void> => {
+
+  return pedirApi<void>(getEliminarPublicacionUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(solicitudVersion)
+  }
+);}
+
+
+
+
+
+export const getEliminarPublicacionMutationKey = () => ['eliminarPublicacion'] as const;
+
+export const getEliminarPublicacionMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof eliminarPublicacion>>, TError,EliminarPublicacionMutationVariables, TContext>, request?: SecondParameter<typeof pedirApi>}
+): UseMutationOptions<Awaited<ReturnType<typeof eliminarPublicacion>>, TError,EliminarPublicacionMutationVariables, TContext> => {
+
+const mutationKey = getEliminarPublicacionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof eliminarPublicacion>>, EliminarPublicacionMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  eliminarPublicacion(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type EliminarPublicacionMutationResult = NonNullable<Awaited<ReturnType<typeof eliminarPublicacion>>>
+    export type EliminarPublicacionMutationBody = SolicitudVersion
+    export type EliminarPublicacionMutationError = ErrorType<unknown>
+    export type EliminarPublicacionMutationVariables = {id: string;data: SolicitudVersion}
+
+    export const useEliminarPublicacion = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof eliminarPublicacion>>, TError,EliminarPublicacionMutationVariables, TContext>, request?: SecondParameter<typeof pedirApi>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof eliminarPublicacion>>,
+        TError,
+        EliminarPublicacionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getEliminarPublicacionMutationOptions(options), queryClient);
+    }
+
 export const getSubirFotoUrl = (id: string,) => {
 
 
