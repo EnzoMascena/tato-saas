@@ -17,17 +17,19 @@ Todo en `frontend/apps/panel/src/features/paginas/`:
   - **Mostrar en el sitio** y **Ocultar**.
 
   Un solo cambio a la vez, cada uno con la versión que dejó el anterior.
-- **`FotosPagina.tsx`:** la foto o logo y la foto de «Sobre» (R-16). Se achican en el navegador (D-59). Subir otra la reemplaza, y quitar pide confirmar.
+- **`FotosPagina.tsx`:** la foto o logo y la foto de «Sobre mí» o «Sobre nosotros» (R-16). Se achican en el navegador (D-59). Subir otra la reemplaza, y quitar pide confirmar.
 - **`DireccionPagina.tsx`:** muestra el link y lo cambia solo a propósito, avisando que los links compartidos dejan de andar. La base sale de `VITE_URL_SITIO`; sin ella (D-61), se muestra solo la ruta.
-- **`FormularioPagina.tsx` y `datosPagina.ts`:** los límites del dominio (nombre, bio con contador, «Sobre» con contador, ubicación y horarios). Instagram, WhatsApp y el formato de la dirección los valida la API, y se muestra su mensaje.
+- **`FormularioPagina.tsx` y `datosPagina.ts`:** los límites del dominio (nombre, bio con contador, «Sobre» con contador, ubicación y horarios). Instagram, WhatsApp y el formato de la dirección los valida la API, y se muestra su mensaje. El «Sobre» se llama «Sobre mí» en la página de un artista y «Sobre nosotros» en la del estudio (doc 07, 7.2).
 - El aviso de error, el aviso de salida, `useAvisos` y `Opciones` pasaron de `features/publicaciones` a `src/components`, porque ahora los usan las dos pantallas. El aviso del 409 dice qué se estaba editando.
+- **`main.tsx`:** Zod sin JIT. Zod prueba si puede usar `new Function`; la CSP de Caddy se lo bloquea y el navegador anotaba esa prueba como un error en la consola.
+- **Doc 08, sección 3:** la primera vez, Windows tiene que confiar en la autoridad de Caddy. Entrar igual desde el aviso servía hasta que Caddy renovaba el certificado, cada 12 horas: desde ahí, el panel no llegaba a la API y no guardaba (`ERR_CERT_AUTHORITY_INVALID`).
 - **`backend/tests/.../Api/PaginasApiTests.cs`:** la ruta de las fotos de una página acepta el lugar como lo manda el cliente generado (`Encabezado`) y como lo escribe el README (`sobre`).
 
 ## Cómo probarlo
 
 - `cd frontend && pnpm test`: los tests de `features/paginas` cubren elegir y crear, editar, el 409, mostrar y ocultar, las fotos y la dirección.
 - `cd backend && dotnet test`, con Docker.
-- A mano: `pnpm dev:panel` con la API levantada, o el compose de `deploy/` (doc 08), y en el modo celular de las herramientas de desarrollo:
+- A mano: `pnpm dev:panel` con la API levantada, o el compose de `deploy/` (doc 08, con la autoridad de Caddy instalada), y en el modo celular de las herramientas de desarrollo:
   1. Con un artista, crear la página, cambiar la bio, subir la foto o logo y mostrarla.
   2. Con un Dueño que también es artista, elegir «Estudio» y cargar la ubicación y los horarios.
   3. Cambiar la dirección y ver el aviso.
