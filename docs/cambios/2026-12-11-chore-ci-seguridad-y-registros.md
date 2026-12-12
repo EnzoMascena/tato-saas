@@ -1,6 +1,6 @@
 # CI en cada PR, dependencias sin vulnerabilidades y los registros de #21 a #23
 
-11/12/2026 · rama `chore/ci-seguridad-y-registros` · PR: — · Sin decisiones nuevas: implementa el doc 06, 7.5
+11/12/2026 · rama `chore/ci-seguridad-y-registros` · PR: #24 · Sin decisiones nuevas: implementa el doc 06, 7.5
 
 ## Por qué
 
