@@ -101,7 +101,7 @@ Cada módulo es una carpeta dentro de cada proyecto (`Tato.Domain/Portfolio`, `T
 
 ### Sitio público y vistas previas
 
-WhatsApp, Instagram y Facebook no ejecutan JavaScript para armar la vista previa de un link. Por eso la API va a entregar el HTML de cada página pública con su título, descripción y foto ya cargados (Open Graph) y a generar el sitemap: es el paso 4 de la [hoja de ruta](#hoja-de-ruta-de-la-versión-1), todavía pendiente. Los endpoints públicos son de solo lectura y con caché; los del panel usan la cookie de sesión.
+WhatsApp, Instagram y Facebook no ejecutan JavaScript para armar la vista previa de un link. Por eso Caddy reconoce a esos robots por su User-Agent y les pasa el HTML que arma la API, con el título, la descripción y la foto de cada página y de cada publicación ya cargados (Open Graph, D-67). La foto va en JPEG, porque WhatsApp no muestra bien WebP (D-68). Las personas reciben el sitio de siempre. Falta el sitemap, en el paso 4 de la [hoja de ruta](#hoja-de-ruta-de-la-versión-1). Los endpoints públicos son de solo lectura y con caché; los del panel usan la cookie de sesión.
 
 ---
 
@@ -187,6 +187,8 @@ Lo que lee el sitio: sin sesión, de solo lectura y con caché. Solo sale lo vis
 | `GET` | `/api/publico/paginas/{direccion}/publicaciones?tipo=&pagina=&tamanio=` | Las de un tipo (`Trabajo` por defecto, o `Blog`), primero las fijadas y después de la más nueva a la más vieja (RN-BLG-13). Cada una con su portada, título, fecha y si está fijada; las del Blog, con el comienzo del texto |
 | `GET` | `/api/publico/paginas/{direccion}/publicaciones/{id}` | El detalle: fotos en orden, título, texto y fecha |
 | `GET` | `/api/publico/fotos/{fotoId}/{tamanio}.webp` | Una foto de una publicación Publicada de una página visible, o de una página visible. La extensión va en la ruta porque Cloudflare cachea por extensión |
+| `GET` | `/api/publico/vista-previa/{direccion}` y `…/publicaciones/{id}` | El HTML con Open Graph de una página o de una publicación, para los robots de las vistas previas (D-67). No está en el OpenAPI: el front no lo usa |
+| `GET` | `/api/publico/fotos/{fotoId}/vista-previa.jpg` | La foto de la vista previa, en JPEG (D-68) |
 
 **Caché (D-57).** Las páginas y las publicaciones se guardan en la caché de salida del servidor, en memoria, que se vacía entera con cualquier cambio desde el panel. Para el navegador: los datos, `public, max-age=60`; las fotos, `public, max-age=3600`, que también guarda Cloudflare. Algo que se oculta deja de verse en el sitio en hasta un minuto, y su foto, por link directo, hasta una hora. Los tiempos se configuran en la sección `Sitio` de `appsettings.json`.
 
@@ -314,7 +316,7 @@ Los tests de integración levantan un solo SQL Server 2025 en Docker para toda l
 Nada hardcodeado (D-34):
 
 - **Parámetros de negocio**: viven en la configuración de cada estudio, en la base, con valores por defecto (por ejemplo, el máximo de fotos por publicación, 10 por defecto). Nunca en el código.
-- **Parámetros técnicos**: `appsettings.json` tipados con el patrón Options y validados al arrancar: con una configuración imposible, la API no levanta. Por ejemplo, `Fotos` (peso y píxeles máximos, lado de cada tamaño, calidad de WebP), `Sitio` (tiempos de caché y largo del comienzo del texto del Blog) y `Almacenamiento:Disco:CarpetaRaiz`.
+- **Parámetros técnicos**: `appsettings.json` tipados con el patrón Options y validados al arrancar: con una configuración imposible, la API no levanta. Por ejemplo, `Fotos` (peso y píxeles máximos, lado de cada tamaño, calidad de WebP y de JPEG), `Sitio` (tiempos de caché y largo del comienzo del texto del Blog) y `Almacenamiento:Disco:CarpetaRaiz`.
 - **Producción**: `Proxy:RedesConocidas`, las redes de los proxies a los que la API les cree la IP y el esquema reales (`X-Forwarded-For` y `X-Forwarded-Proto`); sin esto, todos los visitantes compartirían el límite de intentos del login. Y `DataProtection:CarpetaClaves`, la carpeta persistente de las claves que cifran la cookie de sesión (D-62): en producción es obligatoria, y si falta la API no arranca. Como variables de entorno: `Proxy__RedesConocidas__0` (una por red) y `DataProtection__CarpetaClaves`.
 - **Secretos**: nunca en el repositorio. `dotnet user-secrets` en desarrollo; variables de entorno en producción.
 - **Front**: llama siempre a `/api`, en el mismo origen, así que no necesita la URL de la API. La única variable es `VITE_URL_SITIO` en el panel, la dirección base del sitio público, para el botón «Verla en el sitio» que llega con el sitio (`apps/panel/.env.example`). Las variables van en `.env.local` (ignorado por git), con un `.env.example` versionado como referencia. Todo lo que llega al front es público: ahí no van secretos.
@@ -351,7 +353,7 @@ La fecha original, el 17/11/2026 (D-46), venció, y la versión 1 no tiene una f
 - [x] 1. «Mi página» en el panel
 - [x] 2. Listo para producción, en local (D-61): configuración, Docker Compose, backups y guía de despliegue (doc 08)
 - [ ] 3. El sitio público y las pruebas en celulares (el sitio está; faltan las pruebas)
-- [ ] 4. Vistas previas y SEO
+- [ ] 4. Vistas previas y SEO (las vistas previas están; faltan el sitemap y la portada de la raíz)
 - [ ] 5. Prueba del estudio piloto con un túnel temporal
 - [ ] 6. Hosting y dominio (P-18), cuando la app sea vendible y esté probada
 
