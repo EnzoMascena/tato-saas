@@ -57,16 +57,27 @@ services:
     networks: [interna]
     restart: unless-stopped
 
-  # El túnel para que el estudio piloto pruebe desde el celular (D-61). Solo arranca con --profile tunel. Le da al
-  # panel una dirección https://….trycloudflare.com al azar, que cambia cada vez y aparece en docker compose logs tunel.
+  # Los túneles para que el estudio piloto pruebe desde el celular (D-61). Solo arrancan con --profile tunel. Cada uno
+  # da una dirección https://….trycloudflare.com al azar, que cambia cada vez y aparece en sus logs: tunel, la del
+  # panel, y tunel-sitio, la del sitio. Son dos porque las rutas del sitio y las del panel se pisarían en una sola.
   tunel:
     image: cloudflare/cloudflared:latest
     command: tunnel --no-autoupdate --url http://caddy:80
     depends_on: [caddy]
     networks:
       interna:
-        # Fija: Caddy le cree la IP real del visitante solo a este contenedor (Caddyfile).
+        # Fija: Caddy le cree la IP real del visitante solo a los túneles (Caddyfile).
         ipv4_address: 172.30.0.200
+    profiles: [tunel]
+
+  tunel-sitio:
+    image: cloudflare/cloudflared:latest
+    # Otro puerto de Caddy: así distingue el sitio del panel, porque los dos llegan como *.trycloudflare.com.
+    command: tunnel --no-autoupdate --url http://caddy:8081
+    depends_on: [caddy]
+    networks:
+      interna:
+        ipv4_address: 172.30.0.201
     profiles: [tunel]
 
   # Herramientas: no arrancan con up, se corren con docker compose run --rm.

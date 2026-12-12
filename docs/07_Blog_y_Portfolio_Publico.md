@@ -4,7 +4,7 @@ Requerimientos de la primera entrega: las páginas públicas del estudio y de su
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 2.13 | 12 de diciembre de 2026 | Aprobado para la versión 1 | Docs 01, 04, 05, 06, 08 y 09 |
+| 2.14 | 12 de diciembre de 2026 | Aprobado para la versión 1 | Docs 01, 04, 05, 06, 08 y 09 |
 
 > **Prioridad (D-46, D-60):** el blog es la primera entrega, y el MVP de gestión sigue después. La fecha original, el **17 de noviembre de 2026**, venció. La versión 1 no tiene una fecha nueva: lo que falta se ordena por prioridad en la sección 11 y en el doc 09.
 
@@ -119,7 +119,7 @@ Igual en todas las páginas, como un perfil de Instagram: foto o logo, nombre, b
 | Blog | Una lista de las publicaciones del blog, con portada, título, fecha y el comienzo del texto, en el mismo orden. |
 | Sobre mí / Sobre nosotros | «Sobre mí» en la página de un artista y «Sobre nosotros» en la del estudio (sección 7.4). |
 
-Al tocar una publicación, se abre su detalle.
+En el celular, también se pasa de una pestaña a otra deslizando el dedo. Al tocar una publicación, se abre su detalle.
 
 ### 7.3 Detalle de una publicación
 
@@ -270,6 +270,7 @@ Salen del Instagram de cada uno. Se usan en la etapa de diseño, después de apr
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 2.14 | 12/12/2026 | En el celular, las pestañas también se pasan deslizando el dedo (sección 7.2). |
 | 2.13 | 12/12/2026 | Decisión D-65: eliminar una publicación (RN-BLG-06, sección 8). |
 | 2.12 | 12/12/2026 | Decisión D-66: el consentimiento del cliente, solo para los trabajos (RN-BLG-03). |
 | 2.11 | 12/12/2026 | El sitio público, implementado según el wireframe (sección 11). |
