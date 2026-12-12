@@ -4,7 +4,7 @@ Dónde está el proyecto, qué falta para la versión 1 y en qué orden se sigue
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 1.6 | 12 de diciembre de 2026 | Propuesta | Docs 01 a 08 |
+| 1.7 | 12 de diciembre de 2026 | Propuesta | Docs 01 a 08 |
 
 > **Sin fechas comprometidas (D-60).** La fecha de la versión 1 (D-46, 17/11/2026) venció. Este documento ordena lo que falta por prioridad y dependencia, sin fechas nuevas. Las fechas que aparecen en la sección 7 son historia, no compromisos.
 
@@ -17,9 +17,9 @@ Dónde está el proyecto, qué falta para la versión 1 y en qué orden se sigue
 ## 1. Resumen
 
 - **Qué es:** un SaaS multi-tenant para estudios de tatuajes. La primera entrega es el **blog y portfolio público**, parecido a Instagram, con un **panel** para cargar el contenido. Después llega el **MVP de gestión**: agenda, señas, clientes, tatuajes y sesiones.
-- **Qué está hecho:** todo el backend de la versión 1, salvo las vistas previas, y la preparación para producción, en local (D-61). En el panel: inicio de sesión, «Mis publicaciones», crear y editar publicaciones con fotos, y «Mi página». 334 tests de backend y 102 de front.
+- **Qué está hecho:** todo el backend de la versión 1, salvo las vistas previas, y la preparación para producción, en local (D-61). En el panel: inicio de sesión, «Mis publicaciones», crear y editar publicaciones con fotos, y «Mi página». El sitio público, para el celular y el escritorio, sin diseño visual.
 - **Qué falta para terminar la versión 1:**
-  1. El sitio público, que todavía es la plantilla de Vite.
+  1. Las pruebas del sitio público en celulares, y su diseño visual.
   2. Las vistas previas (Open Graph) y el sitemap.
 - **Qué bloquea:** nada externo por ahora. El hosting y el dominio (P-18) quedan en pausa por D-61 y se retoman cuando la app sea vendible y el estudio piloto la haya probado.
 - **Rumbo propuesto:** terminar la versión 1 con los recortes del doc 07, en el orden de la sección 10. El MVP de gestión se retoma después.
@@ -118,7 +118,7 @@ Están postergadas RN-BLG-08 y RN-BLG-10.
 | **Bloque 4** | **Listo para producción:** Dockerfile, compose (SQL Server Express, API y Caddy), encabezados del proxy, Data Protection, health check, HSTS, migraciones, backups y `docs/08_Despliegue.md` | — | **Hecho, en local (D-61).** Docker Compose con SQL Server Express, la API y Caddy; IP real, health check y claves persistentes (D-62); migraciones con un bundle (D-63); backups con restauración probada (D-64); túnel para el estudio piloto; guía en el doc 08 |
 | CI y seguridad | CI en cada PR (build, format, lint, tests y dependencias vulnerables), Identity, EF Core y ASP.NET Core en 10.0.16 por GHSA-47j5-f64q-w7xc y GHSA-fq9x-gv3c-8fxr, y el CLI de shadcn como dependencia de desarrollo | — | Hecho |
 | **Bloque 5** | **«Mi página» en el panel** | — | **Hecho.** Elegir y crear la página, editar los datos, mostrarla u ocultarla, sus dos fotos y la dirección |
-| **Sitio público** | Encabezado, Trabajos, Blog, detalle, «Sobre» y tema común | — | **Sin empezar.** Es la plantilla de Vite |
+| **Sitio público** | Encabezado, Trabajos, Blog, detalle, «Sobre» y tema común | — | **Hecho** según el wireframe, en grises. Faltan el diseño visual y las pruebas en celulares |
 | **Vistas previas y SEO** | HTML con Open Graph desde la API, imagen JPEG liviana para WhatsApp, sitemap y portada de la raíz | — | **Sin empezar** |
 
 Todas las ramas están mergeadas en `main`. No hay pull requests ni issues abiertos.
@@ -128,9 +128,9 @@ Todas las ramas están mergeadas en `main`. No hay pull requests ni issues abier
 | Módulo | Domain | Application | Infrastructure | Api | Panel | Sitio |
 | --- | --- | --- | --- | --- | --- | --- |
 | Estudios: login, usuarios y configuración | Sí | Sí | Sí | Sí | Inicio de sesión | — |
-| Portfolio: publicaciones y fotos | Sí | Sí | Sí | Sí | Sí | No |
-| Portfolio: páginas («Mi página») | Sí | Sí | Sí | Sí | No | No |
-| Portfolio: API pública | — | Sí | Sí | Sí | — | No |
+| Portfolio: publicaciones y fotos | Sí | Sí | Sí | Sí | Sí | Sí |
+| Portfolio: páginas («Mi página») | Sí | Sí | Sí | Sí | Sí | Sí |
+| Portfolio: API pública | — | Sí | Sí | Sí | — | Sí |
 | Clientes, Agenda, Tatuajes y Notificaciones | No | No | No | No | No | — |
 
 ### Avance de la versión 1
@@ -141,10 +141,10 @@ Es una estimación por esfuerzo:
 | --- | --- | --- |
 | Backend | ~90 % | Open Graph |
 | Panel | Listo | Nada, para la versión 1 |
-| Sitio | 0 % | Todo |
+| Sitio | Funciona | Diseño visual y pruebas en celulares |
 | Infraestructura | Lista en local (D-61) | El servidor, al reabrir P-18 |
 
-En conjunto, la versión 1 va por los dos tercios.
+En conjunto, lo que más falta son las vistas previas, el diseño visual y la prueba con el estudio.
 
 ### Tamaño
 
@@ -318,7 +318,7 @@ Opción A, en orden de prioridad. Cada paso depende de los anteriores, salvo don
 | 2 | En paralelo: el estudio piloto **junta el contenido**, confirma cómo se escribe su nombre y responde sobre el wireframe, P-25 y P-26 | Estudio piloto | Continuo |
 | 3 | **Bloque 4 en local (D-61):** `.gitignore` de la raíz antes del `.env`, Dockerfile, Docker Compose (SQL Server Express, API y Caddy con el panel), volúmenes para datos, fotos y claves de Data Protection, encabezados del proxy, health check, HSTS, migraciones, backups con prueba de restauración y `docs/08_Despliegue.md` | Desarrollador | **Hecho** (doc 08) |
 | 4 | Crear el estudio y las cuentas del piloto en el entorno local | Desarrollador | 1 sesión |
-| 5 | **Sitio mínimo:** tema común, encabezado con contacto, Trabajos y detalle. Después, Blog y «Sobre» | Desarrollador | 4 a 6 sesiones |
+| 5 | **Sitio mínimo:** tema común, encabezado con contacto, Trabajos y detalle. Después, Blog y «Sobre» | Desarrollador | **Hecho**, sin diseño visual |
 | 6 | **Vistas previas y SEO:** HTML con Open Graph desde la API, imagen JPEG liviana y sitemap. Se prueba con WhatsApp e Instagram a través del túnel, que es público: sus robots llegan sin iniciar sesión | Desarrollador | 2 sesiones |
 | 7 | **Prueba del estudio piloto** desde el celular, con un túnel temporal de Cloudflare (Quick Tunnel): una dirección al azar que se les pasa cada vez que se levanta, y el panel pide iniciar sesión | Desarrollador y estudio piloto | Continuo |
 | 8 | CI mínima (build, tests y format) y protección de `main` | Desarrollador | **Hecha** la CI; la protección de `main` se activa en GitHub |
@@ -352,6 +352,7 @@ Opción A, en orden de prioridad. Cada paso depende de los anteriores, salvo don
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.7 | 12/12/2026 | El sitio público, hecho según el wireframe. |
 | 1.6 | 12/12/2026 | El wireframe del sitio, también para el escritorio: `docs/wireframes/sitio/` se separa en `celular/` y `escritorio/`. |
 | 1.5 | 11/12/2026 | El bloque 5, «Mi página», hecho: el panel queda completo para la versión 1. |
 | 1.4 | 11/12/2026 | La CI, las dependencias vulnerables al día y lo que falta para proteger `main`. |

@@ -1,6 +1,6 @@
 # «Mi página» en el panel
 
-11/12/2026 · rama `feat/mi-pagina` · PR: — · Usa [D-51, D-59 y D-61](../05_Decisiones_Glosario_y_Pendientes.md), RN-BLG-07 y R-16
+11/12/2026 · rama `feat/mi-pagina` · PR: #25 · Usa [D-51, D-59 y D-61](../05_Decisiones_Glosario_y_Pendientes.md), RN-BLG-07 y R-16
 
 ## Por qué
 

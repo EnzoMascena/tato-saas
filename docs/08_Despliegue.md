@@ -4,7 +4,7 @@ Cómo se levanta Tato con Docker Compose, cómo se hacen y se restauran los back
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 1.1 | 12 de diciembre de 2026 | Vigente mientras dure D-61 | Docs 05, 06, 07 y 09 |
+| 1.2 | 12 de diciembre de 2026 | Vigente mientras dure D-61 | Docs 05, 06, 07 y 09 |
 
 > **Por ahora, todo en la PC (D-61).** Hasta que la app sea vendible y el estudio piloto la haya probado, no hay servidor ni dominio: el compose corre en la PC del desarrollador y el estudio piloto prueba con un túnel temporal. La sección 10 dice qué cambia al reabrir P-18.
 
@@ -89,6 +89,7 @@ Los secretos van en `deploy/.env`, que git ignora. La referencia es `deploy/.env
 ## 4. Usarlo en la PC
 
 - El panel: `https://panel.localhost`.
+- El sitio: `https://localhost/<dirección de la página>`. El túnel, por ahora, muestra solo el panel.
 - Levantar y apagar: `docker compose up -d` y `docker compose stop`. `docker compose down` borra los contenedores pero no los volúmenes. **Nunca uses `down -v`:** borra la base, las fotos y las claves.
 - Ver qué pasa: `docker compose ps` y `docker compose logs api --tail 100`.
 
@@ -214,3 +215,4 @@ El compose es el mismo. Esto es lo que cambia:
 | --- | --- | --- |
 | 1.0 | 11/12/2026 | Primera versión: el compose en la PC (D-61), la primera vez, el túnel del estudio piloto, los backups programados en Windows (D-64), cómo restaurar y actualizar, y qué cambia al reabrir P-18. |
 | 1.1 | 12/12/2026 | La primera vez: Windows tiene que confiar en la autoridad de Caddy. Entrar igual desde el aviso deja de servir cuando Caddy renueva el certificado, cada 12 horas. |
+| 1.2 | 12/12/2026 | Caddy sirve también el sitio público, en `https://localhost`. |

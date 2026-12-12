@@ -5,7 +5,7 @@ Plataforma SaaS multi-tenant para la gestión de estudios de tatuajes.
 La primera entrega es el **blog y portfolio público**: una página parecida a un perfil de Instagram para cada estudio y para cada artista. Sobre la misma base llega después el **MVP de gestión**: agenda, señas, clientes, tatuajes y sesiones.
 
 > **Estado:** en desarrollo. La versión 1 (blog) tenía que estar online el **17 de noviembre de 2026** (D-46). Esa fecha venció, y no hay una nueva (D-60): lo que falta se ordena por prioridad en la [hoja de ruta](#hoja-de-ruta-de-la-versión-1) y en el [doc 09](docs/09_Estado_y_Rumbo.md). Hasta que el producto esté terminado, todo corre en local con Docker y no se contrata hosting (D-61).
-> Listo: login, estudios, usuarios, aislamiento por estudio y el backend del panel: publicaciones con fotos, tipo Trabajo o Blog, permisos por página y «Mi página», con la foto o logo y la foto de «Sobre». También los endpoints del sitio público, con caché, y en el panel, el inicio de sesión, «Mis publicaciones», crear y editar publicaciones, con fotos, consentimiento y publicar, y «Mi página»: los datos, las dos fotos, la dirección y mostrarla u ocultarla. También la preparación para producción, en local (D-61): Docker Compose con SQL Server Express, la API y Caddy, la IP real detrás del proxy, `/api/salud`, claves de sesión persistentes (D-62), migraciones con un bundle (D-63), backups con copia a otro disco (D-64) y un túnel para el estudio piloto. Sigue: el sitio público.
+> Listo: login, estudios, usuarios, aislamiento por estudio y el backend del panel: publicaciones con fotos, tipo Trabajo o Blog, permisos por página y «Mi página», con la foto o logo y la foto de «Sobre». También los endpoints del sitio público, con caché, y en el panel, el inicio de sesión, «Mis publicaciones», crear y editar publicaciones, con fotos, consentimiento y publicar, y «Mi página»: los datos, las dos fotos, la dirección y mostrarla u ocultarla. También la preparación para producción, en local (D-61): Docker Compose con SQL Server Express, la API y Caddy, la IP real detrás del proxy, `/api/salud`, claves de sesión persistentes (D-62), migraciones con un bundle (D-63), backups con copia a otro disco (D-64) y un túnel para el estudio piloto. Y el sitio público, para el celular y el escritorio: las páginas con Trabajos, Blog y «Sobre», y el detalle, todavía sin diseño visual. Sigue: probarlo en celulares y las vistas previas.
 
 ---
 
@@ -183,7 +183,7 @@ Lo que lee el sitio: sin sesión, de solo lectura y con caché. Solo sale lo vis
 | Método | Ruta | Qué devuelve |
 | --- | --- | --- |
 | `GET` | `/api/publico/paginas/{direccion}` | Encabezado (nombre, bio, foto o logo, Instagram y WhatsApp), «Sobre» (texto y foto; en la del estudio, también ubicación y horarios) y relacionadas: la del estudio trae a sus artistas visibles, y la de un artista, su estudio si está visible |
-| `GET` | `/api/publico/paginas/{direccion}/publicaciones?tipo=&pagina=&tamanio=` | Las de un tipo (`Trabajo` por defecto, o `Blog`), primero las fijadas y después de la más nueva a la más vieja (RN-BLG-13). Cada una con su portada, título y fecha; las del Blog, con el comienzo del texto |
+| `GET` | `/api/publico/paginas/{direccion}/publicaciones?tipo=&pagina=&tamanio=` | Las de un tipo (`Trabajo` por defecto, o `Blog`), primero las fijadas y después de la más nueva a la más vieja (RN-BLG-13). Cada una con su portada, título, fecha y si está fijada; las del Blog, con el comienzo del texto |
 | `GET` | `/api/publico/paginas/{direccion}/publicaciones/{id}` | El detalle: fotos en orden, título, texto y fecha |
 | `GET` | `/api/publico/fotos/{fotoId}/{tamanio}.webp` | Una foto de una publicación Publicada de una página visible, o de una página visible. La extensión va en la ruta porque Cloudflare cachea por extensión |
 
@@ -282,7 +282,7 @@ cd frontend
 pnpm install
 
 pnpm dev:panel               # panel privado, en https://localhost:5173 (con la API levantada)
-pnpm dev:sitio               # sitio público
+pnpm dev:sitio               # sitio público: abrí /<dirección de la página>
 pnpm test                    # tests de todos los paquetes
 pnpm api:descargar           # con la API levantada: actualiza openapi.json y regenera el cliente
 pnpm api:generate            # regenera el cliente desde openapi.json, sin la API
@@ -349,7 +349,7 @@ La fecha original, el 17/11/2026 (D-46), venció, y la versión 1 no tiene una f
 - [x] Panel: inicio de sesión, sesión y navegación; «Mis publicaciones», por página y con filtros; crear y editar publicaciones, con fotos, consentimiento y publicar
 - [x] 1. «Mi página» en el panel
 - [x] 2. Listo para producción, en local (D-61): configuración, Docker Compose, backups y guía de despliegue (doc 08)
-- [ ] 3. El sitio público y las pruebas en celulares
+- [ ] 3. El sitio público y las pruebas en celulares (el sitio está; faltan las pruebas)
 - [ ] 4. Vistas previas y SEO
 - [ ] 5. Prueba del estudio piloto con un túnel temporal
 - [ ] 6. Hosting y dominio (P-18), cuando la app sea vendible y esté probada
