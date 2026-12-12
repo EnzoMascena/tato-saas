@@ -29,4 +29,11 @@ public interface IRepositorioPublicaciones
         Publicacion publicacion,
         string versionEsperada,
         CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Borra de la base una publicación obtenida con <see cref="ObtenerAsync"/>, con sus fotos (D-65). Controla la
+    /// versión igual que <see cref="GuardarCambiosAsync"/>: si alguien la modificó, lanza ConflictoDeVersionException
+    /// y no borra nada.
+    /// </summary>
+    Task EliminarAsync(Publicacion publicacion, string versionEsperada, CancellationToken cancellationToken);
 }

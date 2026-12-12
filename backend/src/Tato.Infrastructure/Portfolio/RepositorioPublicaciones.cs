@@ -66,6 +66,27 @@ internal sealed class RepositorioPublicaciones : IRepositorioPublicaciones
         return Convert.ToBase64String(version.CurrentValue);
     }
 
+    public async Task EliminarAsync(
+        Publicacion publicacion,
+        string versionEsperada,
+        CancellationToken cancellationToken)
+    {
+        // Como al guardar: el DELETE compara la versión que tenía el panel. Las fotos se borran con la publicación.
+        _db.Entry(publicacion).Property<byte[]>(PublicacionConfiguration.ColumnaVersion).OriginalValue =
+            DesdeBase64(versionEsperada);
+        _db.Publicaciones.Remove(publicacion);
+
+        try
+        {
+            await _db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            throw new ConflictoDeVersionException(
+                "La publicación cambió desde que la abriste. Recargala para ver los cambios y volvé a intentar.");
+        }
+    }
+
     private static byte[] DesdeBase64(string version)
     {
         var bytes = new byte[BytesVersion];

@@ -140,6 +140,13 @@ internal sealed partial class Panel
         return await acciones.OcultarAsync(id, version);
     }
 
+    public async Task EliminarAsync(Guid id, string version)
+    {
+        await using var db = Contexto();
+        var eliminar = new EliminarPublicacion(new RepositorioPublicaciones(db), Almacenamiento, Usuario);
+        await eliminar.EjecutarAsync(id, version);
+    }
+
     public async Task<FotoSubida> SubirFotoAsync(Guid id, string version)
     {
         await using var db = Contexto();

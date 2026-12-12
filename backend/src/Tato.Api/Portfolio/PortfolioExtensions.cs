@@ -14,6 +14,7 @@ public static class PortfolioExtensions
         services.AddScoped<CrearPublicacion>();
         services.AddScoped<EditarPublicacion>();
         services.AddScoped<AccionesPublicacion>();
+        services.AddScoped<EliminarPublicacion>();
         services.AddScoped<SubirFoto>();
         services.AddScoped<LeerFoto>();
         services.AddScoped<AccionesFotos>();
