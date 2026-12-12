@@ -1,6 +1,7 @@
 import { TamanioFoto, type PaginaDelSitio } from '@tato/api-client'
 import { buttonVariants } from '@/components/ui/button'
 import { urlFoto } from '@/lib/fotos'
+import { cn } from '@/lib/utils'
 
 const boton = 'min-w-40 rounded-lg px-6 font-semibold'
 
@@ -26,7 +27,7 @@ export function Encabezado({ pagina }: { pagina: PaginaDelSitio }) {
           {instagram && (
             <a
               href={`https://www.instagram.com/${instagram}/`}
-              className={buttonVariants({ variant: 'outline', className: `${boton} flex-1 sm:flex-none` })}
+              className={cn(buttonVariants({ variant: 'outline' }), boton, 'flex-1 sm:flex-none')}
             >
               Instagram
             </a>
@@ -34,7 +35,7 @@ export function Encabezado({ pagina }: { pagina: PaginaDelSitio }) {
           {whatsApp && (
             <a
               href={`https://wa.me/${whatsApp.replace(/\D/g, '')}`}
-              className={buttonVariants({ className: `${boton} flex-1 sm:flex-none` })}
+              className={cn(buttonVariants(), boton, 'flex-1 sm:flex-none')}
             >
               WhatsApp
             </a>
