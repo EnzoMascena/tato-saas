@@ -1,0 +1,16 @@
+export const pagina = (cambios: object = {}) => ({
+  direccion: 'ink',
+  esDelEstudio: false,
+  nombre: 'Ink',
+  bio: 'Black & grey',
+  foto: null,
+  instagram: 'ink.tattoo',
+  whatsApp: '+5492215550000',
+  sobre: 'Tatúo desde 2015.',
+  fotoSobre: null,
+  ubicacion: null,
+  horarios: null,
+  estudio: null,
+  artistas: [],
+  ...cambios,
+})
