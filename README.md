@@ -127,7 +127,7 @@ Todo exige sesión, y todo es del estudio de la sesión. Los pedidos que modific
 | `POST` | `/api/publicaciones` | Crea en Borrador (`201`) |
 | `PUT` | `/api/publicaciones/{id}` | Reemplaza los datos (manda el formulario completo y la `version`) |
 | `POST` | `/api/publicaciones/{id}/consentimiento` | Confirma el consentimiento del cliente (RN-BLG-03) |
-| `POST` | `/api/publicaciones/{id}/publicar` | La publica: necesita fotos y consentimiento. En la página de un artista, solo su artista; en la del estudio, un Dueño o un Administrativo (D-51) |
+| `POST` | `/api/publicaciones/{id}/publicar` | La publica: necesita fotos y, si es un trabajo, el consentimiento (D-66). En la página de un artista, solo su artista; en la del estudio, un Dueño o un Administrativo (D-51) |
 | `POST` | `/api/publicaciones/{id}/ocultar` | La saca del sitio sin borrarla (RN-BLG-06). Los mismos permisos que para publicar |
 | `POST` | `/api/publicaciones/{id}/fotos` | Sube una foto (`multipart/form-data`: `archivo` y `version`) |
 | `POST` | `/api/publicaciones/{id}/fotos/{fotoId}/quitar` | Quita la foto y borra sus archivos |

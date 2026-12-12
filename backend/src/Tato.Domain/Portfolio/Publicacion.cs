@@ -142,10 +142,18 @@ public sealed class Publicacion : IPerteneceAEstudio
 
     /// <summary>
     /// Cambia los datos. Se puede en cualquier estado: corregir un trabajo publicado no obliga a ocultarlo.
+    /// Una entrada publicada sin consentimiento no puede pasar a ser un trabajo: quedaría un trabajo publicado sin él
+    /// (RN-BLG-03, D-66).
     /// </summary>
     public void Editar(DatosPublicacion datos, DateTimeOffset ahora)
     {
+        ArgumentNullException.ThrowIfNull(datos);
         FechaUtc.Validar(ahora, nameof(ahora));
+
+        if (Estado == EstadoPublicacion.Publicada && datos.Tipo == TipoPublicacion.Trabajo && !TieneConsentimiento)
+            throw new ReglaDeNegocioException(
+                "RN-BLG-03",
+                "Para que una entrada publicada pase a ser un trabajo, primero confirmá que el cliente dio su consentimiento.");
 
         AplicarDatos(datos);
         ActualizadaEn = ahora;
@@ -255,8 +263,8 @@ public sealed class Publicacion : IPerteneceAEstudio
     }
 
     /// <summary>
-    /// La muestra en el sitio público. Necesita al menos una foto (RN-BLG-04) y el consentimiento del cliente
-    /// (RN-BLG-03). Si ya está publicada no cambia nada, así un doble toque en el celular no da error.
+    /// La muestra en el sitio público. Necesita al menos una foto (RN-BLG-04) y, si es un trabajo, el consentimiento
+    /// del cliente (RN-BLG-03, D-66). Si ya está publicada no cambia nada, así un doble toque en el celular no da error.
     /// </summary>
     public void Publicar(DateTimeOffset ahora)
     {
@@ -268,10 +276,11 @@ public sealed class Publicacion : IPerteneceAEstudio
         if (_fotos.Count == 0)
             throw new ReglaDeNegocioException("RN-BLG-04", "Para publicar hace falta al menos una foto.");
 
-        if (!TieneConsentimiento)
+        // Una entrada del blog no muestra necesariamente el trabajo de un cliente (D-66).
+        if (Tipo == TipoPublicacion.Trabajo && !TieneConsentimiento)
             throw new ReglaDeNegocioException(
                 "RN-BLG-03",
-                "Para publicar hay que confirmar que el cliente dio su consentimiento para difundir las fotos.");
+                "Para publicar un trabajo hay que confirmar que el cliente dio su consentimiento para difundir las fotos.");
 
         Estado = EstadoPublicacion.Publicada;
         PublicadaEn ??= ahora;

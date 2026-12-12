@@ -84,6 +84,21 @@ describe('publicar y ocultar (RN-BLG-06)', () => {
     expect(publicar().hasAttribute('disabled')).toBe(true)
   })
 
+  it('una entrada del blog no pide el consentimiento: con una foto, ya se puede publicar (D-66)', async () => {
+    const pedidos = abrir('/publicaciones/p1', artista, {
+      'GET /api/publicaciones/p1': () => json(detalle({ tipo: 'Blog', fotos: [foto(1)] })),
+      'POST /api/publicaciones/p1/publicar': () => json({ version: 'v2' }),
+    })
+    await screen.findByRole('heading', { name: 'Publicar' })
+
+    expect(screen.queryByRole('checkbox', { name: 'El cliente aceptó que se publiquen las fotos' })).toBeNull()
+    expect(screen.queryByText('Para publicar falta:')).toBeNull()
+    fireEvent.click(publicar())
+
+    await screen.findByText('Mi página · Publicada')
+    expect(cambios(pedidos).map((p) => p.ruta)).toEqual(['/api/publicaciones/p1/publicar'])
+  })
+
   it('con foto y consentimiento publica, y después se puede ocultar sin borrar', async () => {
     const pedidos = abrir('/publicaciones/p1', artista, {
       'GET /api/publicaciones/p1': () => json(detalle(lista)),

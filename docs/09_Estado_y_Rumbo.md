@@ -4,7 +4,7 @@ Dónde está el proyecto, qué falta para la versión 1 y en qué orden se sigue
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 1.8 | 12 de diciembre de 2026 | Propuesta | Docs 01 a 08 |
+| 1.9 | 12 de diciembre de 2026 | Propuesta | Docs 01 a 08 |
 
 > **Sin fechas comprometidas (D-60).** La fecha de la versión 1 (D-46, 17/11/2026) venció. Este documento ordena lo que falta por prioridad y dependencia, sin fechas nuevas. Las fechas que aparecen en la sección 7 son historia, no compromisos.
 
@@ -73,7 +73,7 @@ Todas están implementadas en el backend:
 
 - RN-BLG-01: solo se muestra lo Publicado.
 - RN-BLG-02: nunca salen datos de clientes.
-- RN-BLG-03: el consentimiento es obligatorio (D-54).
+- RN-BLG-03: el consentimiento es obligatorio para publicar un trabajo, no una entrada del blog (D-66).
 - RN-BLG-04: de 1 a 10 fotos, y la primera es la portada.
 - RN-BLG-05: las fotos se guardan en WebP, en tres tamaños y sin metadatos.
 - RN-BLG-06: ocultar no borra.
@@ -196,7 +196,7 @@ Todas las decisiones están en el doc 05. Las principales:
 | D-48 a D-50 | Alcance parecido a Instagram, una página por estudio y por artista, y una sola entidad Publicación |
 | D-51 | Permisos por página |
 | D-52 | Un dominio de la plataforma con una ruta por página |
-| D-53, D-54 | Contacto con links a Instagram y WhatsApp. Consentimiento para cualquier publicación |
+| D-53, D-66 | Contacto con links a Instagram y WhatsApp. Consentimiento para publicar un trabajo; el blog no lo pide |
 | D-55, D-56 | Altas por consola y dos apps de front |
 | D-57 | Caché de salida en memoria. `max-age` de 60 segundos para los datos y de 3600 para las fotos |
 | D-58 | Cliente de la API con Orval, desde `openapi.json` versionado |
@@ -354,6 +354,7 @@ Opción A, en orden de prioridad. Cada paso depende de los anteriores, salvo don
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.9 | 12/12/2026 | D-66: el consentimiento, solo para los trabajos. |
 | 1.8 | 12/12/2026 | El panel en la computadora, con sus capturas en `docs/wireframes/panel/`. |
 | 1.7 | 12/12/2026 | El sitio público, hecho según el wireframe. |
 | 1.6 | 12/12/2026 | El wireframe del sitio, también para el escritorio: `docs/wireframes/sitio/` se separa en `celular/` y `escritorio/`. |

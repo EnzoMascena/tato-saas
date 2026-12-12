@@ -3,6 +3,7 @@ import {
   EstadoPublicacion,
   ocultarPublicacion,
   publicarPublicacion,
+  TipoPublicacion,
   type PublicacionDetalle,
   type UsuarioActualRespuesta,
 } from '@tato/api-client'
@@ -14,8 +15,9 @@ import type { CacheDePublicacion } from './useDetallePublicacion'
  * El consentimiento del cliente (RN-BLG-03) y publicar u ocultar (RN-BLG-06). Ocultar no borra: la publicación cambia de
  * estado. Los botones de publicar y ocultar los ve solo quien puede usarlos (D-51).
  *
- * Publicar necesita al menos una foto y el consentimiento, y que lo escrito esté guardado: si falta algo, la pantalla
- * dice qué. La API lo controla igual.
+ * Publicar necesita al menos una foto y que lo escrito esté guardado; un trabajo, además, el consentimiento. Una entrada
+ * del blog no lo pide, porque no muestra necesariamente el trabajo de un cliente (D-66). Si falta algo, la pantalla dice
+ * qué. La API lo controla igual.
  */
 export function AccionesPublicacion({
   detalle,
@@ -34,10 +36,11 @@ export function AccionesPublicacion({
 }) {
   const publicada = detalle.estado === EstadoPublicacion.Publicada
   const puede = puedePublicarOcultar(usuario, detalle)
+  const pideConsentimiento = detalle.tipo === TipoPublicacion.Trabajo
 
   const faltan = [
     detalle.fotos.length === 0 && 'Agregá al menos una foto.',
-    !detalle.tieneConsentimiento && 'Confirmá que el cliente aceptó que se publiquen las fotos.',
+    pideConsentimiento && !detalle.tieneConsentimiento && 'Confirmá que el cliente aceptó que se publiquen las fotos.',
     haySinGuardar && 'Guardá los cambios antes de publicar.',
   ].filter((falta) => falta !== false)
 
@@ -63,22 +66,26 @@ export function AccionesPublicacion({
         Publicar
       </h2>
 
-      <label className="flex min-h-11 items-start gap-3">
-        <input
-          type="checkbox"
-          className="mt-2 size-6"
-          checked={detalle.tieneConsentimiento}
-          // Una vez confirmado queda registrado, y no se desmarca.
-          disabled={detalle.tieneConsentimiento || ocupado}
-          onChange={() => void confirmar()}
-        />
-        <span className="py-2">El cliente aceptó que se publiquen las fotos</span>
-      </label>
-      <p className="text-sm text-muted-foreground">
-        {detalle.tieneConsentimiento
-          ? 'Confirmado. Queda registrado quién lo confirmó y cuándo, y no se puede desmarcar.'
-          : 'Al confirmarlo queda registrado quién lo hizo y cuándo, y no se puede desmarcar.'}
-      </p>
+      {pideConsentimiento && (
+        <>
+          <label className="flex min-h-11 items-start gap-3">
+            <input
+              type="checkbox"
+              className="mt-2 size-6"
+              checked={detalle.tieneConsentimiento}
+              // Una vez confirmado queda registrado, y no se desmarca.
+              disabled={detalle.tieneConsentimiento || ocupado}
+              onChange={() => void confirmar()}
+            />
+            <span className="py-2">El cliente aceptó que se publiquen las fotos</span>
+          </label>
+          <p className="text-sm text-muted-foreground">
+            {detalle.tieneConsentimiento
+              ? 'Confirmado. Queda registrado quién lo confirmó y cuándo, y no se puede desmarcar.'
+              : 'Al confirmarlo queda registrado quién lo hizo y cuándo, y no se puede desmarcar.'}
+          </p>
+        </>
+      )}
 
       {!puede ? (
         <p className="text-sm text-muted-foreground">

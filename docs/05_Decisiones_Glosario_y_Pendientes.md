@@ -4,7 +4,7 @@ Por qué se decidió cada cosa, vocabulario del dominio y temas abiertos.
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 1.10 | 11 de diciembre de 2026 | Documento vivo | Docs 01 a 04 y 06 a 09 |
+| 1.11 | 12 de diciembre de 2026 | Documento vivo | Docs 01 a 04 y 06 a 09 |
 
 > **Novedades de la versión 1.3:** se cierran las preguntas del documento 07 (blog y portfolio). Se suman las decisiones D-46 a D-56 y los pendientes P-19 a P-30, y el glosario incorpora el vocabulario del blog. Pasa a Markdown, en `docs/` del repositorio.
 
@@ -69,7 +69,7 @@ Las reglas vigentes están en los documentos 02, 03 y 07. Este registro explica 
 | D-51 | Permisos por página: cada artista gestiona la suya y nadie más la edita; en la página del estudio, Dueño y Administrativo gestionan todo, y el Tatuador crea y edita lo suyo sin publicar. | Cada página es de quien la representa. Cierra P-21. | Doc 07, 5 |
 | D-52 | Un dominio de la plataforma con una ruta por página, que sale del nombre que elige cada uno. | Es lo más simple para empezar y no impide dominios propios después. Cierra P-24. | RN-BLG-07 |
 | D-53 | El contacto son links a Instagram y WhatsApp en el encabezado de cada página. | Es como los contactan hoy. Cierra P-27. | Doc 07, 7.1 |
-| D-54 | El consentimiento del cliente se pide para cualquier publicación, sea trabajo o blog. | Ya está implementado, es una sola casilla en el panel y protege al estudio. | RN-BLG-03 |
+| D-54 | El consentimiento del cliente se pide para cualquier publicación, sea trabajo o blog. **Modificada por D-66:** solo para los trabajos. | Ya está implementado, es una sola casilla en el panel y protege al estudio. | RN-BLG-03 |
 | D-55 | En la versión 1, los estudios y los usuarios los da de alta el desarrollador por consola. | Para un solo estudio piloto no hace falta registro. Cierra P-19. Aplicada en el corte 1. | Doc 07 |
 | D-56 | Dos aplicaciones de front, el sitio y el panel, en el mismo repositorio. | El sitio queda liviano y sin login; el panel crece hasta ser la app del MVP. Cierra P-28. Aplicada en el corte 0. | Doc 07, 10 |
 | D-57 | Caché del sitio público: la caché de salida de ASP.NET Core, en memoria, guarda las páginas y las publicaciones y se vacía entera con cualquier cambio desde el panel. Para el navegador, los datos se guardan un minuto (`public, max-age=60`) y las fotos una hora (`public, max-age=3600`), que también guarda Cloudflare. Algo que se oculta deja de verse en el sitio en hasta un minuto, y su foto, por link directo, hasta una hora. | Con una sola instancia alcanza la memoria: Redis queda para cuando haya varias (doc 06). A esta escala, vaciar todo es lo más simple y nunca deja nada viejo. Los tiempos equilibran lo que tarda en desaparecer algo oculto con no pedirle todo al servidor en cada visita. Se invalida en un filtro de la API, así Application no depende de ASP.NET. | Doc 07, 10 |
@@ -80,6 +80,7 @@ Las reglas vigentes están en los documentos 02, 03 y 07. Este registro explica 
 | D-62 | Las claves de Data Protection, que cifran la cookie de sesión, se guardan en una carpeta montada como volumen (`DataProtection:CarpetaClaves`), que entra en los backups. En producción es obligatoria: si falta, la API no arranca. | Sin claves persistentes, cada despliegue cierra todas las sesiones. Guardarlas en la base suma un paquete y una migración, y con un solo servidor no gana nada. Quedan sin cifrar en el disco: las protegen los permisos del equipo. | README, «Configuración» |
 | D-63 | Las migraciones se aplican con un bundle de EF Core (`efbundle`), que sale de la misma imagen que la API y se corre a mano antes de levantar una versión nueva: `docker compose run --rm migraciones`. La API nunca migra al arrancar. | Un solo comando, sin instalar .NET ni `dotnet-ef` donde corre. Si la API migrara al arrancar, un error de migración la dejaría caída, y dos instancias competirían. Se descartó el script idempotente: hay que regenerarlo en cada versión y correrlo con `sqlcmd`. | Doc 08 |
 | D-64 | Backups: completo una vez por día y del registro cada hora, con la base en modelo de recuperación completo. Se programan fuera de SQL Server, que en Express no trae SQL Server Agent: con el Programador de tareas mientras todo corre en la PC (D-61) y con cron en un servidor. `sqlcmd` corre en un contenedor aparte, porque la imagen de SQL Server no lo trae. Quedan 7 días en el volumen, y rclone copia los backups, las fotos y las claves de Data Protection fuera de los volúmenes, sin borrar nunca nada: por ahora, a una carpeta de otro disco; al reabrir P-18, a un bucket fuera del servidor. `restaurar.sh` aplica el completo y los del registro, en orden. | Cumple D-44: perder como máximo una hora de datos y restaurar en menos de cuatro horas. La carpeta de otro disco es lo que permite D-61, sin servicios en la nube: protege de perder los volúmenes de Docker, pero no de perder la PC entera. | Doc 08 |
+| D-66 | El consentimiento del cliente (RN-BLG-03) se pide solo para publicar un trabajo. Una entrada del blog se publica sin él, y una entrada publicada sin consentimiento no puede pasar a ser un trabajo. Modifica D-54. | Una entrada del blog no muestra necesariamente el trabajo de un cliente: un aviso de dónde se va a tatuar no tiene a quién pedirle permiso. Riesgo aceptado: una entrada con la foto del tatuaje de un cliente queda sin ese resguardo. | RN-BLG-03 |
 
 ---
 
@@ -187,6 +188,7 @@ El orden detallado, con el estado de cada parte, está en el doc 09 (D-60). En r
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.11 | 12/12/2026 | Decisión D-66: el consentimiento del cliente, solo para los trabajos. Modifica D-54. D-65 queda tomada para borrar publicaciones y se registra con su cambio. |
 | 1.10 | 11/12/2026 | Decisiones D-63 (migraciones con un bundle, a mano antes de cada versión) y D-64 (backups por día y por hora, con copia fuera de los volúmenes). |
 | 1.9 | 11/12/2026 | Decisión D-62: las claves de Data Protection, en una carpeta persistente. |
 | 1.8 | 11/12/2026 | Decisión D-61: hasta que el producto esté terminado, todo corre en local con Docker y P-18 queda en pausa. Los próximos pasos, al día. |
