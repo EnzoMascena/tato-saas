@@ -1,4 +1,11 @@
-import { crearPublicacion, editarPublicacion, TipoPublicacion, type PublicacionDetalle } from '@tato/api-client'
+import { useQueryClient } from '@tanstack/react-query'
+import {
+  crearPublicacion,
+  editarPublicacion,
+  getListarPublicacionesQueryKey,
+  TipoPublicacion,
+  type PublicacionDetalle,
+} from '@tato/api-client'
 import { useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useSesion } from '@/features/sesion/sesion'
@@ -140,6 +147,10 @@ function Edicion({
   const [base, setBase] = useState(detalle)
   const [carga, setCarga] = useState(0)
   const [sucio, setSucio] = useState(false)
+  const navigate = useNavigate()
+  const cliente = useQueryClient()
+  // Al eliminarla, la pantalla se va a propósito: lo que no se guardó ya no importa.
+  const salidaLibre = useRef(false)
 
   async function trabajar<T>(accion: () => Promise<T>) {
     setTrabajando((n) => n + 1)
@@ -179,6 +190,13 @@ function Edicion({
     return true
   }
 
+  function alEliminar() {
+    salidaLibre.current = true
+    // Que la lista no la muestre ni por un instante: se vuelve a pedir entera.
+    cliente.removeQueries({ queryKey: getListarPublicacionesQueryKey() })
+    navigate('/publicaciones')
+  }
+
   async function recargarTodo() {
     const nueva = await recargar()
 
@@ -213,6 +231,7 @@ function Edicion({
             ? 'Todavía se están guardando cambios o subiendo fotos. Si salís ahora, se cortan.'
             : 'Tenés cambios sin guardar. Si salís, se pierden.'
         }
+        salidaLibre={salidaLibre}
       />
       {aviso && <AvisoDeError aviso={aviso} que="esta publicación" recargar={() => void recargarTodo()} />}
 
@@ -242,6 +261,7 @@ function Edicion({
           ocupado={trabajando > 0}
           haySinGuardar={sucio}
           trabajar={trabajar}
+          alEliminar={alEliminar}
         />
       )}
     </div>
