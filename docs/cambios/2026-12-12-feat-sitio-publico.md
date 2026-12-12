@@ -1,6 +1,6 @@
 # El sitio público, según el wireframe
 
-12/12/2026 · rama `feat/sitio-publico` · PR: — · Usa [D-43, D-52, D-53 y D-56](../05_Decisiones_Glosario_y_Pendientes.md), RN-BLG-01 y RN-BLG-13
+12/12/2026 · rama `feat/sitio-publico` · PR: #28 · Usa [D-43, D-52, D-53 y D-56](../05_Decisiones_Glosario_y_Pendientes.md), RN-BLG-01 y RN-BLG-13
 
 ## Por qué
 
