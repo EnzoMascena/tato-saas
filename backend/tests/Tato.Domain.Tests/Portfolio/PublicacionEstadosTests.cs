@@ -129,6 +129,23 @@ public class PublicacionEstadosTests
     }
 
     [Fact]
+    public void Ocultar_Fijada_QuedaOcultaYConservaElFijado()
+    {
+        // Arrange
+        var publicacion = new PublicacionBuilder()
+            .ConDatos(new DatosPublicacion("Rosa", Destacada: true))
+            .Publicada()
+            .Build();
+
+        // Act
+        publicacion.Ocultar(Ahora.AddDays(1));
+
+        // Assert: fijada o no, queda oculta. El fijado se conserva para cuando se vuelva a mostrar.
+        Assert.Equal(EstadoPublicacion.Oculta, publicacion.Estado);
+        Assert.True(publicacion.Destacada);
+    }
+
+    [Fact]
     public void Ocultar_Borrador_QuedaArchivado()
     {
         var publicacion = new PublicacionBuilder().Build();

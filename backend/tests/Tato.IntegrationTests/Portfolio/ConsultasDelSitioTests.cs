@@ -152,6 +152,27 @@ public sealed class ConsultasDelSitioTests : IClassFixture<BaseDeDatosFixture>
         Assert.Equal([true, false, false], lista.Items.Select(p => p.Destacada));
     }
 
+    [Theory]
+    [InlineData(TipoPublicacion.Trabajo)]
+    [InlineData(TipoPublicacion.Blog)]
+    public async Task ListarPublicaciones_UnaFijadaOculta_NoApareceNiTieneDetalle(TipoPublicacion tipo)
+    {
+        // Arrange: una fijada, que iría primera (RN-BLG-13), y otra publicada. Después se oculta la fijada.
+        var duenio = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Duenio());
+        var (_, direccion) = await duenio.CrearPaginaVisibleAsync(delEstudio: true, NombreUnico("Alkimya"));
+        var fijada = await duenio.PublicarNuevaAsync(new DatosPublicacion("Fijada", Destacada: true, Tipo: tipo));
+        var otra = await duenio.PublicarNuevaAsync(new DatosPublicacion("Otra", Tipo: tipo));
+        await duenio.OcultarAsync(fijada, (await duenio.ObtenerAsync(fijada)).Version);
+
+        // Act
+        var lista = await PublicacionesAsync(direccion, tipo);
+
+        // Assert (RN-BLG-01): estar fijada no la deja en el sitio.
+        Assert.Equal([otra], lista!.Items.Select(p => p.Id));
+        Assert.Equal(1, lista.Total);
+        Assert.Null(await PublicacionAsync(direccion, fijada));
+    }
+
     [Fact]
     public async Task ListarPublicaciones_DeAPartes_TraeElTotalYNoRepiteNinguna()
     {
