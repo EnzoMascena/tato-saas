@@ -4,7 +4,7 @@ Requerimientos de la primera entrega: las páginas públicas del estudio y de su
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 2.11 | 12 de diciembre de 2026 | Aprobado para la versión 1 | Docs 01, 04, 05, 06, 08 y 09 |
+| 2.12 | 12 de diciembre de 2026 | Aprobado para la versión 1 | Docs 01, 04, 05, 06, 08 y 09 |
 
 > **Prioridad (D-46, D-60):** el blog es la primera entrega, y el MVP de gestión sigue después. La fecha original, el **17 de noviembre de 2026**, venció. La versión 1 no tiene una fecha nueva: lo que falta se ordena por prioridad en la sección 11 y en el doc 09.
 
@@ -20,17 +20,18 @@ Requerimientos de la primera entrega: las páginas públicas del estudio y de su
 | D-47 | El blog usa la misma tecnología que el MVP: React con TypeScript, ASP.NET Core y SQL Server (doc 06). | Un solo stack para aprender y mantener. |
 | D-48 | Alcance de la versión 1: un portfolio parecido a Instagram, con trabajos, blog y «Sobre». | Llegar al 17/11 con lo que el estudio va a usar. El formato de Instagram ya lo conocen el estudio y sus clientes. |
 | D-49 | Una página pública por estudio y una por cada artista, independientes y con la misma estructura. El diseño visual de cada una se define después y se configura por página. | Cada artista tiene su propia marca, y el estudio la suya. Una sola estructura se construye y se mantiene una vez. |
-| D-50 | Una sola entidad Publicación, con tipo Trabajo o Blog. | Los dos tipos tienen las mismas reglas: fotos, texto, estados y consentimiento. Una entidad aparte para el blog repetiría todo. |
+| D-50 | Una sola entidad Publicación, con tipo Trabajo o Blog. | Los dos tipos tienen las mismas reglas: fotos, texto y estados. El consentimiento, solo los trabajos (D-66). Una entidad aparte para el blog repetiría todo. |
 | D-51 | Permisos por página (sección 5). Cierra P-21. | Cada página es de quien la representa. |
 | D-52 | Un dominio de la plataforma con una ruta por página. Cierra P-24. | Es lo más simple para empezar y no impide sumar dominios propios después. |
 | D-53 | El contacto son links a Instagram y WhatsApp en el encabezado de cada página. Cierra P-27. | Es como los contactan hoy. |
-| D-54 | El consentimiento del cliente (RN-BLG-03) se pide para publicar cualquier publicación, sea trabajo o blog. | Ya está implementado, en el panel es una sola casilla y protege al estudio. |
+| D-54 | El consentimiento del cliente (RN-BLG-03) se pide para publicar cualquier publicación, sea trabajo o blog. **Modificada por D-66.** | Ya está implementado, en el panel es una sola casilla y protege al estudio. |
 | D-55 | En la versión 1, los estudios y los usuarios los da de alta el desarrollador por consola. Cierra P-19. | Para un solo estudio piloto no hace falta registro. Aplicada en el corte 1. |
 | D-56 | Dos aplicaciones de front, el sitio y el panel, en el mismo repositorio. Cierra P-28. | El sitio queda liviano y sin login; el panel crece hasta ser la app del MVP. Aplicada en el corte 0. |
 | D-57 | Caché del sitio público: la caché de salida de ASP.NET Core, en memoria, guarda las páginas y las publicaciones y se vacía entera con cualquier cambio desde el panel. Para el navegador, los datos se guardan un minuto (`public, max-age=60`) y las fotos una hora (`public, max-age=3600`), que también guarda Cloudflare. Algo que se oculta deja de verse en el sitio en hasta un minuto, y su foto, por link directo, hasta una hora. | Con una sola instancia alcanza la memoria: Redis queda para cuando haya varias (doc 06). A esta escala, vaciar todo es lo más simple y nunca deja nada viejo. Los tiempos equilibran lo que tarda en desaparecer algo oculto con no pedirle todo al servidor en cada visita. Se invalida en un filtro de la API, así Application no depende de ASP.NET. |
 | D-59 | Fotos en el panel: se achican en el navegador a 2048 px de lado, en JPEG, antes de subirlas; se suben de a una, cada una con la versión que devolvió la anterior; y se ordenan con botones ↑ y ↓ en lugar de arrastrar. | Casi todo se carga desde el celular y con datos móviles, y la API guarda como máximo 2048 px de todos modos. De a una, porque cada subida usa la versión de la anterior y dos a la vez chocarían entre sí. Los botones andan mejor que arrastrar en una pantalla táctil. |
 | D-60 | La versión 1 no tiene una fecha nueva: lo que falta se ordena por prioridad y dependencia (doc 09). Modifica D-46. | La fecha del 17/11/2026 venció. Comprometer otra no ayuda a terminar; ordenar lo que falta y destrabar lo que bloquea, sí. |
 | D-61 | Hasta que el producto esté terminado, todo corre en local con Docker Compose, y el estudio piloto lo prueba con un túnel temporal. P-18 queda en pausa hasta que la app sea vendible y esté probada. | No pagar hosting mientras no haya un producto para vender. El mismo compose sirve después para el servidor. |
+| D-66 | El consentimiento del cliente (RN-BLG-03) se pide solo para publicar un trabajo. Una entrada del blog se publica sin él, y una entrada publicada sin consentimiento no puede pasar a ser un trabajo. Modifica D-54. | Una entrada del blog no muestra necesariamente el trabajo de un cliente: un aviso de dónde se va a tatuar no tiene a quién pedirle permiso. Riesgo aceptado: una entrada con la foto del tatuaje de un cliente queda sin ese resguardo. |
 
 ---
 
@@ -144,12 +145,12 @@ Todo el panel se diseña primero para el celular: es donde se sacan las fotos y 
 | --- | --- |
 | Inicio de sesión | Email y contraseña, con la sesión en cookie (D-39). En la versión 1 no hay «Olvidé mi contraseña»: se resuelve a mano. |
 | Mis publicaciones | Elegir la página, si la persona gestiona más de una; filtrar por estado (Todas, Borradores, Publicadas u Ocultas) y crear una publicación nueva, de tipo Trabajo o Blog. |
-| Crear o editar publicación | Agregar hasta 10 fotos desde la cámara o la galería, elegir la portada, ordenarlas y quitarlas. Completar el título y el texto, fijarla y confirmar el consentimiento. Guardar, publicar, ocultar y verla en el sitio. |
+| Crear o editar publicación | Agregar hasta 10 fotos desde la cámara o la galería, elegir la portada, ordenarlas y quitarlas. Completar el título y el texto, fijarla y, en un trabajo, confirmar el consentimiento. Guardar, publicar, ocultar y verla en el sitio. |
 | Mi página | Nombre (define la dirección), bio, foto o logo, Instagram, WhatsApp y el «Sobre». En la del estudio, además, la ubicación y los horarios. La dirección se puede cambiar a propósito. |
 
 Si otra persona modificó la publicación mientras se editaba, el panel muestra un aviso con el botón **Recargar**, en lugar de pisar sus cambios. Si la persona se va con cambios sin guardar, o con fotos todavía subiendo, el panel le pregunta antes.
 
-En la pantalla de una publicación, publicar y ocultar los ve solo quien puede usarlos (D-51), y publicar dice qué falta: al menos una foto, el consentimiento (RN-BLG-03) y guardar lo escrito. Las fotos se achican y se suben de a una, y se ordenan con botones (D-59). «Verla en el sitio» llega con el sitio: hasta entonces, la pantalla no tiene ese botón.
+En la pantalla de una publicación, publicar y ocultar los ve solo quien puede usarlos (D-51), y publicar dice qué falta: al menos una foto, el consentimiento si es un trabajo (RN-BLG-03) y guardar lo escrito. Las fotos se achican y se suben de a una, y se ordenan con botones (D-59). «Verla en el sitio» llega con el sitio: hasta entonces, la pantalla no tiene ese botón.
 
 ---
 
@@ -159,7 +160,7 @@ En la pantalla de una publicación, publicar y ocultar los ve solo quien puede u
 | --- | --- | --- |
 | RN-BLG-01 | El sitio público solo muestra publicaciones en estado Publicada. | Implementada |
 | RN-BLG-02 | Ninguna página pública muestra datos de clientes. | Implementada: los endpoints públicos no devuelven datos de clientes ni internos |
-| RN-BLG-03 | Para publicar hay que confirmar que el cliente dio su consentimiento para difundir las fotos. Se registra quién lo confirmó y cuándo. Vale para trabajos y para el blog (D-54). | Implementada |
+| RN-BLG-03 | Para publicar un trabajo hay que confirmar que el cliente dio su consentimiento para difundir las fotos. Se registra quién lo confirmó y cuándo. Una entrada del blog no lo necesita, y una entrada publicada sin él no puede pasar a ser un trabajo (D-66, que modifica D-54). | Implementada |
 | RN-BLG-04 | Para publicar hace falta al menos una foto, y la primera es la portada. Una publicación publicada no puede quedarse sin fotos. El máximo es configurable por estudio, con 10 por defecto. | Implementada |
 | RN-BLG-05 | Las fotos se optimizan al subirlas: miniatura, galería y detalle, en WebP y sin metadatos. El sitio nunca sirve los originales. | Implementada |
 | RN-BLG-06 | Ocultar no borra: la publicación cambia de estado, como en el resto del sistema (RN-VIS-06). | Implementada |
@@ -268,6 +269,7 @@ Salen del Instagram de cada uno. Se usan en la etapa de diseño, después de apr
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 2.12 | 12/12/2026 | Decisión D-66: el consentimiento del cliente, solo para los trabajos (RN-BLG-03). |
 | 2.11 | 12/12/2026 | El sitio público, implementado según el wireframe (sección 11). |
 | 2.10 | 11/12/2026 | «Mi página» en el panel, lista (sección 11). |
 | 2.9 | 11/12/2026 | La preparación para producción, lista en local (sección 11, doc 08). |
