@@ -4,7 +4,7 @@ Cómo se levanta Tato con Docker Compose, cómo se hacen y se restauran los back
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 1.2 | 12 de diciembre de 2026 | Vigente mientras dure D-61 | Docs 05, 06, 07 y 09 |
+| 1.3 | 12 de diciembre de 2026 | Vigente mientras dure D-61 | Docs 05, 06, 07 y 09 |
 
 > **Por ahora, todo en la PC (D-61).** Hasta que la app sea vendible y el estudio piloto la haya probado, no hay servidor ni dominio: el compose corre en la PC del desarrollador y el estudio piloto prueba con un túnel temporal. La sección 10 dice qué cambia al reabrir P-18.
 
@@ -18,8 +18,8 @@ Todo está en `deploy/` y se corre desde esa carpeta.
 | --- | --- |
 | `sql` | SQL Server 2025 Express, con la base `Tato`. No expone el puerto 1433 |
 | `api` | La API, con el login `tato`, dueño solo de su base: nunca entra como `sa` |
-| `caddy` | HTTPS, HSTS y cabeceras de seguridad. Sirve el panel en `panel.<DOMINIO>` y le pasa `/api` a la API |
-| `tunel` | El túnel del estudio piloto (D-61). Solo arranca con `--profile tunel` |
+| `caddy` | HTTPS, HSTS y cabeceras de seguridad. Sirve el panel en `panel.<DOMINIO>` y el sitio en `<DOMINIO>`, y a los dos les pasa `/api` a la API |
+| `tunel` y `tunel-sitio` | Los túneles del estudio piloto (D-61): uno para el panel y otro para el sitio. Solo arrancan con `--profile tunel` |
 | `migraciones`, `sqlcmd`, `rclone` | Herramientas: no arrancan con `up`, se corren con `docker compose run --rm` |
 
 | Volumen | Qué guarda |
@@ -89,25 +89,29 @@ Los secretos van en `deploy/.env`, que git ignora. La referencia es `deploy/.env
 ## 4. Usarlo en la PC
 
 - El panel: `https://panel.localhost`.
-- El sitio: `https://localhost/<dirección de la página>`. El túnel, por ahora, muestra solo el panel.
+- El sitio: `https://localhost/<dirección de la página>`.
 - Levantar y apagar: `docker compose up -d` y `docker compose stop`. `docker compose down` borra los contenedores pero no los volúmenes. **Nunca uses `down -v`:** borra la base, las fotos y las claves.
 - Ver qué pasa: `docker compose ps` y `docker compose logs api --tail 100`.
 
 ---
 
-## 5. El túnel para el estudio piloto (D-61)
+## 5. Los túneles para el estudio piloto (D-61)
+
+Son dos: uno para el panel y otro para el sitio. En una sola dirección, las rutas del sitio (`/<dirección de la página>`) y las del panel (`/publicaciones`, `/mi-pagina`) se pisarían.
 
 ```bash
-docker compose --profile tunel up -d tunel
+docker compose --profile tunel up -d tunel tunel-sitio
 docker compose logs tunel | grep trycloudflare.com
+docker compose logs tunel-sitio | grep trycloudflare.com
 ```
 
-La segunda línea muestra la dirección, `https://<palabras-al-azar>.trycloudflare.com`, que es la que se le pasa al estudio. Tené en cuenta que:
+Las dos últimas líneas muestran las direcciones, `https://<palabras-al-azar>.trycloudflare.com`: la de `tunel` es la del panel, y la de `tunel-sitio`, la del sitio. En el celular, el sitio se abre con la dirección del sitio más `/<dirección de la página>`. Tené en cuenta que:
 
-- Cambia cada vez que se levanta el túnel, y solo anda con la PC prendida y Docker abierto.
-- Es pública, aunque difícil de adivinar. El panel pide iniciar sesión, igual que siempre. Un Quick Tunnel no permite restringir el acceso por mail.
-- Se apaga con `docker compose --profile tunel stop tunel`. Conviene apagarlo cuando no se usa.
-- Si los logs dicen `status 429`, Cloudflare está limitando la creación de túneles sin cuenta: esperá unos minutos y corré `docker compose --profile tunel restart tunel`.
+- Cambian cada vez que se levantan los túneles, y solo andan con la PC prendida y Docker abierto.
+- Son públicas, aunque difíciles de adivinar. El panel pide iniciar sesión, igual que siempre. Un Quick Tunnel no permite restringir el acceso por mail.
+- En el panel, el link de «Dirección» apunta a `localhost`, no al túnel: para verla desde el celular, usá la dirección del sitio.
+- Se apagan con `docker compose --profile tunel stop tunel tunel-sitio`. Conviene apagarlos cuando no se usan.
+- Si los logs dicen `status 429`, Cloudflare está limitando la creación de túneles sin cuenta: esperá unos minutos y corré `docker compose --profile tunel restart tunel tunel-sitio`.
 
 ---
 
@@ -205,7 +209,7 @@ El compose es el mismo. Esto es lo que cambia:
    - una copia fuera del servidor: un bucket S3 en lugar de `CARPETA_COPIA`, que rclone ya soporta pero el compose todavía no.
 5. **Los backups, con cron, en UTC:** `0 4 * * * …/backup.sh completo` y `15 * * * * …/backup.sh registro`.
 6. **Un monitor externo**, por ejemplo cada 5 minutos, a `https://<dominio>/api/salud` (D-44).
-7. **Fin del túnel:** sacar `*.trycloudflare.com` de `AllowedHosts`, el servicio `tunel` y el sitio del túnel del `Caddyfile`.
+7. **Fin de los túneles:** sacar `*.trycloudflare.com` de `AllowedHosts`, los servicios `tunel` y `tunel-sitio`, y los dos sitios de los túneles del `Caddyfile`.
 
 ---
 
@@ -215,4 +219,5 @@ El compose es el mismo. Esto es lo que cambia:
 | --- | --- | --- |
 | 1.0 | 11/12/2026 | Primera versión: el compose en la PC (D-61), la primera vez, el túnel del estudio piloto, los backups programados en Windows (D-64), cómo restaurar y actualizar, y qué cambia al reabrir P-18. |
 | 1.1 | 12/12/2026 | La primera vez: Windows tiene que confiar en la autoridad de Caddy. Entrar igual desde el aviso deja de servir cuando Caddy renueva el certificado, cada 12 horas. |
+| 1.3 | 12/12/2026 | Un segundo túnel, para el sitio: el estudio piloto lo puede ver desde el celular. |
 | 1.2 | 12/12/2026 | Caddy sirve también el sitio público, en `https://localhost`. |

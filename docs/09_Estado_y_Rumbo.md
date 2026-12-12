@@ -4,7 +4,7 @@ Dónde está el proyecto, qué falta para la versión 1 y en qué orden se sigue
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 1.10 | 12 de diciembre de 2026 | Propuesta | Docs 01 a 08 |
+| 1.11 | 12 de diciembre de 2026 | Propuesta | Docs 01 a 08 |
 
 > **Sin fechas comprometidas (D-60).** La fecha de la versión 1 (D-46, 17/11/2026) venció. Este documento ordena lo que falta por prioridad y dependencia, sin fechas nuevas. Las fechas que aparecen en la sección 7 son historia, no compromisos.
 
@@ -265,7 +265,7 @@ Todas las decisiones están en el doc 05. Las principales:
 | Ítem | Detalle |
 | --- | --- |
 | `main` sin protección | La CI ya existe; falta activar la regla en GitHub, como dice el README («Convenciones»). |
-| Túnel | Mientras dure D-61, la API acepta el host `*.trycloudflare.com` y Caddy tiene un sitio para el túnel. Se sacan al reabrir P-18 (doc 08, sección 10). |
+| Túnel | Mientras dure D-61, la API acepta el host `*.trycloudflare.com` y Caddy tiene un sitio para cada túnel, el del panel y el del sitio. Se sacan al reabrir P-18 (doc 08, sección 10). |
 | Backups | Programados y con la restauración probada (D-64), pero mientras dure D-61 la copia está en otro disco de la misma PC: si se pierde la PC, se pierde todo. |
 | Row-Level Security | Pendiente: es la segunda línea de defensa de D-42. Con un solo estudio no urge. |
 | `packages/ui` | Pendiente. Hace falta cuando el sitio comparta componentes con el panel. |
@@ -354,6 +354,7 @@ Opción A, en orden de prioridad. Cada paso depende de los anteriores, salvo don
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.11 | 12/12/2026 | El sitio, también por el túnel, para probarlo en celulares. |
 | 1.10 | 12/12/2026 | D-65: eliminar una publicación. |
 | 1.9 | 12/12/2026 | D-66: el consentimiento, solo para los trabajos. |
 | 1.8 | 12/12/2026 | El panel en la computadora, con sus capturas en `docs/wireframes/panel/`. |

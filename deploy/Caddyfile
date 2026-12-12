@@ -5,8 +5,8 @@
 	servers {
 		# La IP real del visitante viene en CF-Connecting-IP, y solo se le cree a Cloudflare y al túnel.
 		# Rangos de https://www.cloudflare.com/ips/ (revisados el 11/12/2026): si cambian, se actualizan acá y en
-		# el firewall. 172.30.0.200 es el contenedor del túnel (compose.yaml).
-		trusted_proxies static 173.245.48.0/20 103.21.244.0/22 103.22.200.0/22 103.31.4.0/22 141.101.64.0/18 108.162.192.0/18 190.93.240.0/20 188.114.96.0/20 197.234.240.0/22 198.41.128.0/17 162.158.0.0/15 104.16.0.0/13 104.24.0.0/14 172.64.0.0/13 131.0.72.0/22 2400:cb00::/32 2606:4700::/32 2803:f800::/32 2405:b500::/32 2405:8100::/32 2a06:98c0::/29 2c0f:f248::/32 172.30.0.200/32
+		# el firewall. 172.30.0.200 y 172.30.0.201 son los contenedores de los túneles (compose.yaml).
+		trusted_proxies static 173.245.48.0/20 103.21.244.0/22 103.22.200.0/22 103.31.4.0/22 141.101.64.0/18 108.162.192.0/18 190.93.240.0/20 188.114.96.0/20 197.234.240.0/22 198.41.128.0/17 162.158.0.0/15 104.16.0.0/13 104.24.0.0/14 172.64.0.0/13 131.0.72.0/22 2400:cb00::/32 2606:4700::/32 2803:f800::/32 2405:b500::/32 2405:8100::/32 2a06:98c0::/29 2c0f:f248::/32 172.30.0.200/32 172.30.0.201/32
 		client_ip_headers CF-Connecting-IP
 	}
 }
@@ -53,9 +53,14 @@ panel.{$DOMINIO} {
 	import front /srv/panel
 }
 
-# El túnel temporal para el estudio piloto (D-61): Cloudflare pone el HTTPS y cloudflared llega por http.
+# Los túneles temporales del estudio piloto (D-61): Cloudflare pone el HTTPS y cloudflared llega por http. Los dos
+# llegan como *.trycloudflare.com, así que se distinguen por el puerto: el 80 es el panel y el 8081, el sitio.
 http://*.trycloudflare.com {
 	import front /srv/panel
+}
+
+http://*.trycloudflare.com:8081 {
+	import front /srv/sitio
 }
 
 # El dominio principal es el sitio público, con una ruta por página (D-52).
