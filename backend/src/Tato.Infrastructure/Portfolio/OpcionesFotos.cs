@@ -32,4 +32,9 @@ public sealed class OpcionesFotos
     /// Calidad de WebP, de 1 a 100. 80 se ve igual que la original y pesa mucho menos.
     /// </summary>
     public int CalidadWebp { get; set; } = 80;
+
+    /// <summary>
+    /// Calidad de JPEG de las vistas previas, de 1 a 100 (D-68).
+    /// </summary>
+    public int CalidadJpeg { get; set; } = 80;
 }

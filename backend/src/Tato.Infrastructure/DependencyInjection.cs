@@ -74,6 +74,7 @@ public static class DependencyInjection
                 o => o.LadoMiniatura > 0 && o.LadoMiniatura <= o.LadoGaleria && o.LadoGaleria <= o.LadoDetalle,
                 "Los lados de las fotos tienen que cumplir 0 < miniatura <= galería <= detalle.")
             .Validate(o => o.CalidadWebp is >= 1 and <= 100, "La calidad de WebP tiene que estar entre 1 y 100.")
+            .Validate(o => o.CalidadJpeg is >= 1 and <= 100, "La calidad de JPEG tiene que estar entre 1 y 100.")
             .ValidateOnStart();
 
         // Singleton: no guardan estado entre pedidos, así que una sola instancia sirve para todos.
