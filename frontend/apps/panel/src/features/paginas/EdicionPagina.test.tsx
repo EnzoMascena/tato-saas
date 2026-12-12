@@ -1,0 +1,112 @@
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { artista, escribir } from '@/features/publicaciones/pruebasPublicacion'
+import { json } from '@/pruebas'
+import { abrirMiPagina, pagina } from './pruebasPagina'
+
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+})
+
+const valor = (etiqueta: string) => (screen.getByLabelText(etiqueta) as HTMLInputElement).value
+
+describe('editar los datos', () => {
+  it('guarda todos los datos con su versión, y el cambio siguiente usa la que devolvió la API', async () => {
+    const versiones = ['v2', 'v3']
+    const pedidos = abrirMiPagina(artista, {
+      'GET /api/paginas': () => json([pagina()]),
+      'PUT /api/paginas/pg1': () => json({ version: versiones.shift() }),
+    })
+    await screen.findByRole('heading', { name: 'Ink' })
+    expect(valor('Bio')).toBe('Black & grey')
+
+    escribir('Nombre', 'Ink Studio')
+    escribir('Bio', 'Solo black')
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }))
+
+    await screen.findByRole('heading', { name: 'Ink Studio' })
+    // El PUT reemplaza todo: también van la ubicación y los horarios, que esta página no muestra.
+    expect(pedidos().find((p) => p.metodo === 'PUT')?.cuerpo).toEqual({
+      nombre: 'Ink Studio',
+      bio: 'Solo black',
+      instagram: 'ink.tattoo',
+      whatsApp: '+5492215550000',
+      sobre: 'Tatúo desde 2015.',
+      ubicacion: null,
+      horarios: null,
+      version: 'v1',
+    })
+
+    escribir('Sobre mí', '')
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }))
+
+    await waitFor(() => expect(pedidos().filter((p) => p.metodo === 'PUT')).toHaveLength(2))
+    expect(pedidos().filter((p) => p.metodo === 'PUT')[1].cuerpo).toMatchObject({ sobre: null, version: 'v2' })
+  })
+
+  it('si otra persona la cambió (409), lo avisa sin pisar su cambio, y Recargar trae lo último', async () => {
+    let actual = pagina()
+    abrirMiPagina(artista, {
+      'GET /api/paginas': () => json([actual]),
+      'PUT /api/paginas/pg1': () => json({ status: 409, detail: 'La página cambió.' }, 409),
+    })
+    await screen.findByRole('heading', { name: 'Ink' })
+
+    escribir('Bio', 'Mi cambio')
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }))
+
+    expect((await screen.findByRole('alert')).textContent).toContain('Alguien cambió esta página')
+
+    actual = pagina({ bio: 'El cambio del otro', version: 'v9' })
+    fireEvent.click(screen.getByRole('button', { name: 'Recargar' }))
+
+    await waitFor(() => expect(valor('Bio')).toBe('El cambio del otro'))
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('con cambios sin guardar, pregunta antes de irse', async () => {
+    abrirMiPagina(artista, { 'GET /api/paginas': () => json([pagina()]) })
+    await screen.findByRole('heading', { name: 'Ink' })
+
+    escribir('Bio', 'Un cambio sin guardar')
+    fireEvent.click(screen.getByRole('link', { name: 'Publicaciones' }))
+
+    expect((await screen.findByRole('alert')).textContent).toContain('Tenés cambios sin guardar')
+  })
+})
+
+describe('mostrar u ocultar', () => {
+  it('una página oculta se muestra con su versión, y después se oculta con la que devolvió la API', async () => {
+    const pedidos = abrirMiPagina(artista, {
+      'GET /api/paginas': () => json([pagina()]),
+      'POST /api/paginas/pg1/mostrar': () => json({ version: 'v2' }),
+      'POST /api/paginas/pg1/ocultar': () => json({ version: 'v3' }),
+    })
+    await screen.findByText('Oculta: todavía no aparece en el sitio')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Mostrar en el sitio' }))
+    await screen.findByText('Visible en el sitio')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ocultar' }))
+    await screen.findByText('Oculta: todavía no aparece en el sitio')
+
+    expect(pedidos().filter((p) => p.metodo === 'POST').map((p) => [p.ruta, p.cuerpo])).toEqual([
+      ['/api/paginas/pg1/mostrar', { version: 'v1' }],
+      ['/api/paginas/pg1/ocultar', { version: 'v2' }],
+    ])
+  })
+
+  it('si otra persona la cambió (409), lo avisa y no la muestra', async () => {
+    abrirMiPagina(artista, {
+      'GET /api/paginas': () => json([pagina()]),
+      'POST /api/paginas/pg1/mostrar': () => json({ status: 409, detail: 'La página cambió.' }, 409),
+    })
+    await screen.findByText('Oculta: todavía no aparece en el sitio')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Mostrar en el sitio' }))
+
+    expect((await screen.findByRole('alert')).textContent).toContain('Alguien cambió esta página')
+    screen.getByText('Oculta: todavía no aparece en el sitio')
+  })
+})

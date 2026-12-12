@@ -11,7 +11,7 @@ import { Link, useSearchParams } from 'react-router'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { useSesion } from '@/features/sesion/sesion'
 import { elegido } from '@/lib/elegido'
-import { Opciones } from './Opciones'
+import { Opciones } from '@/components/Opciones'
 
 const estados = [
   { nombre: 'Todas' },
