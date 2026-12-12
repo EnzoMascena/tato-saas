@@ -346,6 +346,7 @@ Opción A, en orden de prioridad. Cada paso depende de los anteriores, salvo don
 | Hosting, costos y dominios | Planilla `Blog_v1_Hosting_y_Dominio.xlsx`, en el proyecto |
 | Stack y metas | Planilla `Stack_Tecnologico_SaaS_Tatuajes.xlsx`, en el proyecto |
 | Wireframe del sitio (celular y escritorio) | `docs/wireframes/sitio/` |
+| Capturas del panel (celular y escritorio) | `docs/wireframes/panel/` |
 
 ---
 
@@ -353,7 +354,7 @@ Opción A, en orden de prioridad. Cada paso depende de los anteriores, salvo don
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
-| 1.8 | 12/12/2026 | El panel en la computadora. |
+| 1.8 | 12/12/2026 | El panel en la computadora, con sus capturas en `docs/wireframes/panel/`. |
 | 1.7 | 12/12/2026 | El sitio público, hecho según el wireframe. |
 | 1.6 | 12/12/2026 | El wireframe del sitio, también para el escritorio: `docs/wireframes/sitio/` se separa en `celular/` y `escritorio/`. |
 | 1.5 | 11/12/2026 | El bloque 5, «Mi página», hecho: el panel queda completo para la versión 1. |
