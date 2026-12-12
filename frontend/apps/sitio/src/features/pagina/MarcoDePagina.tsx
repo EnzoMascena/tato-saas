@@ -40,7 +40,7 @@ export function MarcoDePagina() {
   const pestanias = rutas.map((ruta, i) => ({ ruta, nombre: nombres[i] }))
 
   return (
-    <div className="mx-auto max-w-[960px] sm:px-6">
+    <div className="mx-auto flex min-h-dvh max-w-[960px] flex-col sm:px-6">
       <Encabezado pagina={pagina} />
 
       <nav aria-label="Pestañas" className="grid grid-cols-3 border-y sm:flex sm:justify-center sm:gap-14">
@@ -58,7 +58,9 @@ export function MarcoDePagina() {
         ))}
       </nav>
 
-      <main {...deslizar}>
+      {/* Ocupa todo el alto que queda: con pocas publicaciones, el gesto también anda en el blanco de abajo. pan-y: los
+          movimientos horizontales los maneja la página, así el navegador no los toma para sí y no corta el gesto. */}
+      <main className="flex-1 touch-pan-y touch-pinch-zoom" {...deslizar}>
         <Entrada key={pathname} sentido={cambio.sentido}>
           <Outlet context={pagina} />
         </Entrada>

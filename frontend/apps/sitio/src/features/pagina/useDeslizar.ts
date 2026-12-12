@@ -17,6 +17,10 @@ export function useDeslizar(alDeslizar: (sentido: 1 | -1) => void) {
       // Con dos dedos es hacer zoom, no deslizar.
       inicio.current = evento.touches.length === 1 && toque ? { x: toque.clientX, y: toque.clientY } : null
     },
+    // Si el sistema corta el gesto (una llamada, el gesto de volver), no cuenta.
+    onTouchCancel: () => {
+      inicio.current = null
+    },
     onTouchEnd: (evento: TouchEvent) => {
       const desde = inicio.current
       const hasta = evento.changedTouches[0]
