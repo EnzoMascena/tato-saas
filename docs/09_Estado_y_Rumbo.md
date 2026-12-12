@@ -4,7 +4,7 @@ Dónde está el proyecto, qué falta para la versión 1 y en qué orden se sigue
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 1.5 | 11 de diciembre de 2026 | Propuesta | Docs 01 a 08 |
+| 1.6 | 12 de diciembre de 2026 | Propuesta | Docs 01 a 08 |
 
 > **Sin fechas comprometidas (D-60).** La fecha de la versión 1 (D-46, 17/11/2026) venció. Este documento ordena lo que falta por prioridad y dependencia, sin fechas nuevas. Las fechas que aparecen en la sección 7 son historia, no compromisos.
 
@@ -112,7 +112,7 @@ Están postergadas RN-BLG-08 y RN-BLG-10.
 | Endpoints públicos | API del sitio, sin sesión y con caché de salida (D-57) | #12 | Hecho |
 | Puesta a punto de la PC | Finales de línea LF, pnpm con Corepack y un solo SQL Server para los tests | #13 | Hecho |
 | Bloque 1 del panel | Base del panel, HTTPS con el certificado de .NET, Orval, sesión, inicio de sesión y navegación para el celular | #15 | Hecho |
-| Wireframe del sitio | Las 8 pantallas del celular, en `docs/wireframes/sitio/` | #16 | Hecho. Falta sumar la versión de computadora |
+| Wireframe del sitio | Las 8 pantallas, para el celular y para el escritorio, en `docs/wireframes/sitio/` | #16 | Hecho |
 | Bloque 2 del panel | «Mis publicaciones», con el filtro por página en el backend y en el front | #17 | Hecho |
 | Bloque 3 del panel | Crear y editar publicaciones: fotos achicadas en el navegador (D-59), consentimiento, publicar y ocultar, y aviso al salir sin guardar | #18 | Hecho |
 | **Bloque 4** | **Listo para producción:** Dockerfile, compose (SQL Server Express, API y Caddy), encabezados del proxy, Data Protection, health check, HSTS, migraciones, backups y `docs/08_Despliegue.md` | — | **Hecho, en local (D-61).** Docker Compose con SQL Server Express, la API y Caddy; IP real, health check y claves persistentes (D-62); migraciones con un bundle (D-63); backups con restauración probada (D-64); túnel para el estudio piloto; guía en el doc 08 |
@@ -344,7 +344,7 @@ Opción A, en orden de prioridad. Cada paso depende de los anteriores, salvo don
 | Visión y roles, reglas generales, Agenda y stack | `docs/01_Vision_Alcance_y_Roles.md`, `docs/02_Reglas_de_Negocio_Generales.md`, `docs/03_Modulo_Agenda_y_Turnos.md` y `docs/06_Stack_y_Arquitectura.md` |
 | Hosting, costos y dominios | Planilla `Blog_v1_Hosting_y_Dominio.xlsx`, en el proyecto |
 | Stack y metas | Planilla `Stack_Tecnologico_SaaS_Tatuajes.xlsx`, en el proyecto |
-| Wireframe del sitio (celular) | `docs/wireframes/sitio/` |
+| Wireframe del sitio (celular y escritorio) | `docs/wireframes/sitio/` |
 
 ---
 
@@ -352,6 +352,7 @@ Opción A, en orden de prioridad. Cada paso depende de los anteriores, salvo don
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.6 | 12/12/2026 | El wireframe del sitio, también para el escritorio: `docs/wireframes/sitio/` se separa en `celular/` y `escritorio/`. |
 | 1.5 | 11/12/2026 | El bloque 5, «Mi página», hecho: el panel queda completo para la versión 1. |
 | 1.4 | 11/12/2026 | La CI, las dependencias vulnerables al día y lo que falta para proteger `main`. |
 | 1.3 | 11/12/2026 | El bloque 4, hecho en local (D-61 a D-64): compose, backups, túnel y doc 08. |
