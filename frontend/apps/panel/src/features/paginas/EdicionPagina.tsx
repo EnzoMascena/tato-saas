@@ -75,7 +75,8 @@ export function EdicionPagina({
 
   return (
     <section aria-labelledby="pagina-nombre" className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex min-w-0 flex-col gap-1">
         <h2 id="pagina-nombre" className="text-lg font-semibold">
           {pagina.nombre}
         </h2>
@@ -92,6 +93,7 @@ export function EdicionPagina({
       >
         {pagina.visible ? 'Ocultar' : 'Mostrar en el sitio'}
       </Button>
+      </div>
 
       <DireccionPagina direccion={pagina.direccion} cache={cache} ocupado={trabajando > 0} trabajar={trabajar} />
 

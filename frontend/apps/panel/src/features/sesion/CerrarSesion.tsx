@@ -11,7 +11,7 @@ export function CerrarSesion() {
   const logout = useCerrarSesion({ mutation: { onSuccess: () => cliente.resetQueries() } })
 
   return (
-    <Button variant="ghost" disabled={logout.isPending} onClick={() => logout.mutate()}>
+    <Button variant="outline" className="px-4" disabled={logout.isPending} onClick={() => logout.mutate()}>
       Cerrar sesión
     </Button>
   )

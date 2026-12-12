@@ -4,7 +4,7 @@ Dónde está el proyecto, qué falta para la versión 1 y en qué orden se sigue
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 1.7 | 12 de diciembre de 2026 | Propuesta | Docs 01 a 08 |
+| 1.8 | 12 de diciembre de 2026 | Propuesta | Docs 01 a 08 |
 
 > **Sin fechas comprometidas (D-60).** La fecha de la versión 1 (D-46, 17/11/2026) venció. Este documento ordena lo que falta por prioridad y dependencia, sin fechas nuevas. Las fechas que aparecen en la sección 7 son historia, no compromisos.
 
@@ -118,6 +118,7 @@ Están postergadas RN-BLG-08 y RN-BLG-10.
 | **Bloque 4** | **Listo para producción:** Dockerfile, compose (SQL Server Express, API y Caddy), encabezados del proxy, Data Protection, health check, HSTS, migraciones, backups y `docs/08_Despliegue.md` | — | **Hecho, en local (D-61).** Docker Compose con SQL Server Express, la API y Caddy; IP real, health check y claves persistentes (D-62); migraciones con un bundle (D-63); backups con restauración probada (D-64); túnel para el estudio piloto; guía en el doc 08 |
 | CI y seguridad | CI en cada PR (build, format, lint, tests y dependencias vulnerables), Identity, EF Core y ASP.NET Core en 10.0.16 por GHSA-47j5-f64q-w7xc y GHSA-fq9x-gv3c-8fxr, y el CLI de shadcn como dependencia de desarrollo | — | Hecho |
 | **Bloque 5** | **«Mi página» en el panel** | — | **Hecho.** Elegir y crear la página, editar los datos, mostrarla u ocultarla, sus dos fotos y la dirección |
+| Panel en la computadora | Barra fija con la foto y el nombre, secciones arriba, contenido centrado y publicaciones en grilla | — | Hecho |
 | **Sitio público** | Encabezado, Trabajos, Blog, detalle, «Sobre» y tema común | — | **Hecho** según el wireframe, en grises. Faltan el diseño visual y las pruebas en celulares |
 | **Vistas previas y SEO** | HTML con Open Graph desde la API, imagen JPEG liviana para WhatsApp, sitemap y portada de la raíz | — | **Sin empezar** |
 
@@ -345,6 +346,7 @@ Opción A, en orden de prioridad. Cada paso depende de los anteriores, salvo don
 | Hosting, costos y dominios | Planilla `Blog_v1_Hosting_y_Dominio.xlsx`, en el proyecto |
 | Stack y metas | Planilla `Stack_Tecnologico_SaaS_Tatuajes.xlsx`, en el proyecto |
 | Wireframe del sitio (celular y escritorio) | `docs/wireframes/sitio/` |
+| Capturas del panel (celular y escritorio) | `docs/wireframes/panel/` |
 
 ---
 
@@ -352,6 +354,7 @@ Opción A, en orden de prioridad. Cada paso depende de los anteriores, salvo don
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.8 | 12/12/2026 | El panel en la computadora, con sus capturas en `docs/wireframes/panel/`. |
 | 1.7 | 12/12/2026 | El sitio público, hecho según el wireframe. |
 | 1.6 | 12/12/2026 | El wireframe del sitio, también para el escritorio: `docs/wireframes/sitio/` se separa en `celular/` y `escritorio/`. |
 | 1.5 | 11/12/2026 | El bloque 5, «Mi página», hecho: el panel queda completo para la versión 1. |

@@ -48,7 +48,7 @@ export function Ingresar() {
   if (sesion.data) return <Navigate to="/publicaciones" replace />
 
   return (
-    <main className="mx-auto flex max-w-sm flex-col gap-6 p-4 pt-12">
+    <main className="mx-auto flex max-w-sm flex-col gap-6 p-4 pt-12 md:mt-16 md:rounded-xl md:border md:p-8">
       <h1 className="text-xl font-semibold">Iniciar sesión</h1>
 
       <form noValidate className="flex flex-col gap-4" onSubmit={handleSubmit((data) => login.mutate({ data }))}>

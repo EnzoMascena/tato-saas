@@ -63,4 +63,13 @@ Estas decisiones son del wireframe, no del doc 07:
 ## Fuera de este wireframe
 
 - La portada de la plataforma, en la raíz del dominio (doc 07, sección 4).
-- La página de error, cuando una página o una publicación no existe o no se ve.
+- La página de error, cuando una página o una publicación no existe o no se ve. En el sitio dice «Esta página no existe», sin más.
+
+## Diferencias con el sitio implementado
+
+El sitio (`frontend/apps/sitio`) sigue este wireframe, con dos diferencias:
+
+- En «Sobre nosotros», la tarjeta de cada artista muestra su foto y su nombre, como dice el doc 07 (7.4), sin el Instagram que dibuja el wireframe.
+- Mientras carga o si falla la conexión, muestra «Cargando…» o un aviso con **Reintentar**.
+
+Las capturas del panel, que no tiene wireframe, están en [`../panel/`](../panel/README.md).
