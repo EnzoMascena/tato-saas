@@ -4,7 +4,7 @@ Requerimientos de la primera entrega: las páginas públicas del estudio y de su
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 2.12 | 12 de diciembre de 2026 | Aprobado para la versión 1 | Docs 01, 04, 05, 06, 08 y 09 |
+| 2.13 | 12 de diciembre de 2026 | Aprobado para la versión 1 | Docs 01, 04, 05, 06, 08 y 09 |
 
 > **Prioridad (D-46, D-60):** el blog es la primera entrega, y el MVP de gestión sigue después. La fecha original, el **17 de noviembre de 2026**, venció. La versión 1 no tiene una fecha nueva: lo que falta se ordena por prioridad en la sección 11 y en el doc 09.
 
@@ -31,6 +31,7 @@ Requerimientos de la primera entrega: las páginas públicas del estudio y de su
 | D-59 | Fotos en el panel: se achican en el navegador a 2048 px de lado, en JPEG, antes de subirlas; se suben de a una, cada una con la versión que devolvió la anterior; y se ordenan con botones ↑ y ↓ en lugar de arrastrar. | Casi todo se carga desde el celular y con datos móviles, y la API guarda como máximo 2048 px de todos modos. De a una, porque cada subida usa la versión de la anterior y dos a la vez chocarían entre sí. Los botones andan mejor que arrastrar en una pantalla táctil. |
 | D-60 | La versión 1 no tiene una fecha nueva: lo que falta se ordena por prioridad y dependencia (doc 09). Modifica D-46. | La fecha del 17/11/2026 venció. Comprometer otra no ayuda a terminar; ordenar lo que falta y destrabar lo que bloquea, sí. |
 | D-61 | Hasta que el producto esté terminado, todo corre en local con Docker Compose, y el estudio piloto lo prueba con un túnel temporal. P-18 queda en pausa hasta que la app sea vendible y esté probada. | No pagar hosting mientras no haya un producto para vender. El mismo compose sirve después para el servidor. |
+| D-65 | Una publicación se puede eliminar, en cualquier estado: se borran la publicación, sus fotos y sus archivos, y no se puede deshacer. Pide confirmar, lleva la versión y lo puede hacer quien puede publicarla u ocultarla (D-51). Es la excepción a «sin borrados operativos»: Ocultar sigue siendo la forma de sacarla del sitio sin perderla (RN-BLG-06). | Si un cliente retira su permiso, una publicación oculta seguía guardando sus fotos. También sirve para borrar pruebas y errores de carga. |
 | D-66 | El consentimiento del cliente (RN-BLG-03) se pide solo para publicar un trabajo. Una entrada del blog se publica sin él, y una entrada publicada sin consentimiento no puede pasar a ser un trabajo. Modifica D-54. | Una entrada del blog no muestra necesariamente el trabajo de un cliente: un aviso de dónde se va a tatuar no tiene a quién pedirle permiso. Riesgo aceptado: una entrada con la foto del tatuaje de un cliente queda sin ese resguardo. |
 
 ---
@@ -145,7 +146,7 @@ Todo el panel se diseña primero para el celular: es donde se sacan las fotos y 
 | --- | --- |
 | Inicio de sesión | Email y contraseña, con la sesión en cookie (D-39). En la versión 1 no hay «Olvidé mi contraseña»: se resuelve a mano. |
 | Mis publicaciones | Elegir la página, si la persona gestiona más de una; filtrar por estado (Todas, Borradores, Publicadas u Ocultas) y crear una publicación nueva, de tipo Trabajo o Blog. |
-| Crear o editar publicación | Agregar hasta 10 fotos desde la cámara o la galería, elegir la portada, ordenarlas y quitarlas. Completar el título y el texto, fijarla y, en un trabajo, confirmar el consentimiento. Guardar, publicar, ocultar y verla en el sitio. |
+| Crear o editar publicación | Agregar hasta 10 fotos desde la cámara o la galería, elegir la portada, ordenarlas y quitarlas. Completar el título y el texto, fijarla y, en un trabajo, confirmar el consentimiento. Guardar, publicar, ocultar, eliminarla (con confirmación, D-65) y verla en el sitio. |
 | Mi página | Nombre (define la dirección), bio, foto o logo, Instagram, WhatsApp y el «Sobre». En la del estudio, además, la ubicación y los horarios. La dirección se puede cambiar a propósito. |
 
 Si otra persona modificó la publicación mientras se editaba, el panel muestra un aviso con el botón **Recargar**, en lugar de pisar sus cambios. Si la persona se va con cambios sin guardar, o con fotos todavía subiendo, el panel le pregunta antes.
@@ -163,7 +164,7 @@ En la pantalla de una publicación, publicar y ocultar los ve solo quien puede u
 | RN-BLG-03 | Para publicar un trabajo hay que confirmar que el cliente dio su consentimiento para difundir las fotos. Se registra quién lo confirmó y cuándo. Una entrada del blog no lo necesita, y una entrada publicada sin él no puede pasar a ser un trabajo (D-66, que modifica D-54). | Implementada |
 | RN-BLG-04 | Para publicar hace falta al menos una foto, y la primera es la portada. Una publicación publicada no puede quedarse sin fotos. El máximo es configurable por estudio, con 10 por defecto. | Implementada |
 | RN-BLG-05 | Las fotos se optimizan al subirlas: miniatura, galería y detalle, en WebP y sin metadatos. El sitio nunca sirve los originales. | Implementada |
-| RN-BLG-06 | Ocultar no borra: la publicación cambia de estado, como en el resto del sistema (RN-VIS-06). | Implementada |
+| RN-BLG-06 | Ocultar no borra: la publicación cambia de estado, como en el resto del sistema (RN-VIS-06). Para borrarla con sus fotos está Eliminar, que no se puede deshacer (D-65). | Implementada |
 | RN-BLG-07 | Cada página pública tiene una dirección única en toda la plataforma. Se arma con el nombre que elige cada uno, en minúsculas, sin tildes ni espacios. Si después cambia el nombre, la dirección no cambia sola, para no romper los links ya compartidos: se cambia a propósito desde el panel. | Ampliada en la 2.0 (antes era una por estudio) · Implementada |
 | RN-BLG-08 | Los botones de contacto abren WhatsApp con un mensaje que identifica el trabajo. | Postergada: después de la versión 1 |
 | RN-BLG-09 | Quién publica. | Reemplazada por los permisos por página (D-51) |
@@ -269,6 +270,7 @@ Salen del Instagram de cada uno. Se usan en la etapa de diseño, después de apr
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 2.13 | 12/12/2026 | Decisión D-65: eliminar una publicación (RN-BLG-06, sección 8). |
 | 2.12 | 12/12/2026 | Decisión D-66: el consentimiento del cliente, solo para los trabajos (RN-BLG-03). |
 | 2.11 | 12/12/2026 | El sitio público, implementado según el wireframe (sección 11). |
 | 2.10 | 11/12/2026 | «Mi página» en el panel, lista (sección 11). |

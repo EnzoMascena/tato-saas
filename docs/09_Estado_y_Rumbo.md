@@ -4,7 +4,7 @@ Dónde está el proyecto, qué falta para la versión 1 y en qué orden se sigue
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 1.9 | 12 de diciembre de 2026 | Propuesta | Docs 01 a 08 |
+| 1.10 | 12 de diciembre de 2026 | Propuesta | Docs 01 a 08 |
 
 > **Sin fechas comprometidas (D-60).** La fecha de la versión 1 (D-46, 17/11/2026) venció. Este documento ordena lo que falta por prioridad y dependencia, sin fechas nuevas. Las fechas que aparecen en la sección 7 son historia, no compromisos.
 
@@ -354,6 +354,7 @@ Opción A, en orden de prioridad. Cada paso depende de los anteriores, salvo don
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.10 | 12/12/2026 | D-65: eliminar una publicación. |
 | 1.9 | 12/12/2026 | D-66: el consentimiento, solo para los trabajos. |
 | 1.8 | 12/12/2026 | El panel en la computadora, con sus capturas en `docs/wireframes/panel/`. |
 | 1.7 | 12/12/2026 | El sitio público, hecho según el wireframe. |

@@ -86,7 +86,7 @@ flowchart LR
 - **Fechas en UTC** (D-43): se muestran en la zona horaria del estudio (`America/Argentina/Buenos_Aires` por defecto), en formato dd/mm/aaaa y 24 h. El reloj se obtiene siempre de `TimeProvider`, nunca de `DateTime.Now`.
 - **Concurrencia optimista**: las entidades que editan varios usuarios llevan `rowversion`, a nivel de agregado. El panel recibe la `version` al abrir, la devuelve al guardar y, si alguien guardó antes, recibe un 409 en lugar de pisar su cambio.
 - **Archivos y base de acuerdo**: al subir, primero los archivos y después la base; al quitar, al revés. Si algo falla en el medio, no quedan filas que apunten a archivos inexistentes.
-- **Sin borrados operativos**: el contenido cambia de estado (por ejemplo, Publicada → Oculta) y queda en el historial.
+- **Sin borrados operativos**: el contenido cambia de estado (por ejemplo, Publicada → Oculta) y queda en el historial. La excepción es eliminar una publicación, con sus fotos y sus archivos (D-65).
 
 ### Módulos
 
@@ -129,6 +129,7 @@ Todo exige sesión, y todo es del estudio de la sesión. Los pedidos que modific
 | `POST` | `/api/publicaciones/{id}/consentimiento` | Confirma el consentimiento del cliente (RN-BLG-03) |
 | `POST` | `/api/publicaciones/{id}/publicar` | La publica: necesita fotos y, si es un trabajo, el consentimiento (D-66). En la página de un artista, solo su artista; en la del estudio, un Dueño o un Administrativo (D-51) |
 | `POST` | `/api/publicaciones/{id}/ocultar` | La saca del sitio sin borrarla (RN-BLG-06). Los mismos permisos que para publicar |
+| `POST` | `/api/publicaciones/{id}/eliminar` | La borra con sus fotos y sus archivos, y no se puede deshacer (D-65). Lleva la versión, responde `204` y pide los mismos permisos que para publicar |
 | `POST` | `/api/publicaciones/{id}/fotos` | Sube una foto (`multipart/form-data`: `archivo` y `version`) |
 | `POST` | `/api/publicaciones/{id}/fotos/{fotoId}/quitar` | Quita la foto y borra sus archivos |
 | `PUT` | `/api/publicaciones/{id}/fotos/orden` | Reordena: la primera queda como portada |
