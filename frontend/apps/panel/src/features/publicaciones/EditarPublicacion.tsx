@@ -86,7 +86,7 @@ function Creacion() {
   }
 
   return (
-    <div className="flex flex-col gap-4 p-4">
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-4">
       {volver}
       <h1 className="text-xl font-semibold">{tipo === TipoPublicacion.Blog ? 'Nueva entrada de blog' : 'Nuevo trabajo'}</h1>
 
@@ -199,7 +199,7 @@ function Edicion({
         : 'Página de otro artista'
 
   return (
-    <div className="flex flex-col gap-4 p-4">
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-4">
       {volver}
       <h1 className="text-xl font-semibold">{esBlog ? 'Editar entrada de blog' : 'Editar trabajo'}</h1>
       <p className="text-sm text-muted-foreground">

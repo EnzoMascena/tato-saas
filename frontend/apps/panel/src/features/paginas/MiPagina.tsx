@@ -26,7 +26,7 @@ export function MiPagina() {
 
   if (!puedeLaPropia && !puedeLaDelEstudio)
     return (
-      <div className="flex flex-col gap-4 p-4">
+      <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-4">
         <h1 className="text-xl font-semibold">Mi página</h1>
         <p>No gestionás ninguna página: la del estudio la edita un Dueño, y cada artista la suya.</p>
       </div>
@@ -36,7 +36,7 @@ export function MiPagina() {
   const pagina = paginas.data?.find((p) => (delEstudio ? p.esDelEstudio : p.tatuadorId === usuario?.tatuadorId))
 
   return (
-    <div className="flex flex-col gap-4 p-4">
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-4">
       <h1 className="text-xl font-semibold">Mi página</h1>
 
       {puedeLaPropia && puedeLaDelEstudio && (

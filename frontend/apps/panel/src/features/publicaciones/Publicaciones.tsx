@@ -11,6 +11,7 @@ import { Link, useSearchParams } from 'react-router'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { useSesion } from '@/features/sesion/sesion'
 import { elegido } from '@/lib/elegido'
+import { cn } from '@/lib/utils'
 import { Opciones } from '@/components/Opciones'
 
 const estados = [
@@ -84,15 +85,17 @@ export function Publicaciones() {
 
   return (
     <div className="flex flex-col gap-4 p-4">
-      <h1 className="text-xl font-semibold">Publicaciones</h1>
+      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <h1 className="text-xl font-semibold md:text-2xl">Publicaciones</h1>
 
-      <div className="flex flex-wrap gap-2">
-        <Link className={buttonVariants()} to={nueva(TipoPublicacion.Trabajo)}>
-          Nuevo trabajo
-        </Link>
-        <Link className={buttonVariants({ variant: 'outline' })} to={nueva(TipoPublicacion.Blog)}>
-          Nueva entrada de blog
-        </Link>
+        <div className="grid grid-cols-2 gap-2 md:flex">
+          <Link className={cn(buttonVariants(), 'px-4')} to={nueva(TipoPublicacion.Trabajo)}>
+            Nuevo trabajo
+          </Link>
+          <Link className={cn(buttonVariants({ variant: 'outline' }), 'px-4')} to={nueva(TipoPublicacion.Blog)}>
+            Nueva entrada de blog
+          </Link>
+        </div>
       </div>
 
       {tatuadorId && (
@@ -103,8 +106,10 @@ export function Publicaciones() {
           alElegir={(valor) => elegir('de', valor)}
         />
       )}
-      <Opciones nombre="Estado" opciones={estados} elegida={estado} alElegir={(valor) => elegir('estado', valor)} />
-      <Opciones nombre="Tipo" opciones={tipos} elegida={tipo} alElegir={(valor) => elegir('tipo', valor)} />
+      <div className="flex flex-col gap-4 md:flex-row md:justify-between">
+        <Opciones nombre="Estado" opciones={estados} elegida={estado} alElegir={(valor) => elegir('estado', valor)} />
+        <Opciones nombre="Tipo" opciones={tipos} elegida={tipo} alElegir={(valor) => elegir('tipo', valor)} />
+      </div>
 
       {lista.isPending ? (
         <p>Cargando…</p>
@@ -116,10 +121,10 @@ export function Publicaciones() {
       ) : publicaciones.length === 0 ? (
         <p className="text-muted-foreground">No hay publicaciones para mostrar.</p>
       ) : (
-        <ul className="flex flex-col divide-y">
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 md:gap-4">
           {publicaciones.map((publicacion) => (
             <li key={publicacion.id}>
-              <Fila publicacion={publicacion} />
+              <Tarjeta publicacion={publicacion} />
             </li>
           ))}
         </ul>
@@ -135,35 +140,38 @@ export function Publicaciones() {
 }
 
 /**
- * Una publicación de la lista. La portada va en 4:5, como en la grilla del sitio (docs/wireframes/sitio).
+ * Una publicación de la grilla. La portada va en 4:5, como en la grilla del sitio (docs/wireframes/sitio).
  */
-function Fila({ publicacion }: { publicacion: PublicacionResumen }) {
+function Tarjeta({ publicacion }: { publicacion: PublicacionResumen }) {
   return (
-    <Link to={`/publicaciones/${publicacion.id}`} className="flex gap-3 py-3">
-      {publicacion.portadaFotoId ? (
-        <img
-          src={`/api/fotos/${publicacion.portadaFotoId}/miniatura`}
-          alt=""
-          loading="lazy"
-          className="aspect-4/5 w-16 shrink-0 rounded-md bg-muted object-cover"
-        />
-      ) : (
-        <span className="flex aspect-4/5 w-16 shrink-0 items-center justify-center rounded-md bg-muted text-center text-xs text-muted-foreground">
-          Sin fotos
-        </span>
-      )}
+    <Link
+      to={`/publicaciones/${publicacion.id}`}
+      className="flex h-full flex-col overflow-hidden rounded-xl border focus-visible:ring-3 focus-visible:ring-ring/50"
+    >
+      <span className="relative block aspect-4/5 bg-muted">
+        {publicacion.portadaFotoId ? (
+          <img
+            src={`/api/fotos/${publicacion.portadaFotoId}/miniatura`}
+            alt=""
+            loading="lazy"
+            className="size-full object-cover"
+          />
+        ) : (
+          <span className="flex size-full items-center justify-center text-sm text-muted-foreground">Sin fotos</span>
+        )}
+        {publicacion.destacada && (
+          <span className="absolute top-2 right-2 flex items-center gap-1 rounded-full bg-background px-2.5 py-1 text-xs font-medium">
+            <Pin aria-hidden className="size-3.5" />
+            Fijada
+          </span>
+        )}
+      </span>
 
-      <span className="flex min-w-0 flex-col gap-1">
+      <span className="flex min-w-0 flex-col gap-1 p-3">
         <span className="truncate font-medium">{publicacion.titulo}</span>
         <span className="text-sm text-muted-foreground">
           {publicacion.tipo} · {publicacion.estado}
         </span>
-        {publicacion.destacada && (
-          <span className="flex items-center gap-1 text-sm">
-            <Pin aria-hidden className="size-4" />
-            Fijada
-          </span>
-        )}
         <span className="text-xs text-muted-foreground">
           Modificada el {formatoFecha.format(new Date(publicacion.actualizadaEn)).replace(',', '')}
         </span>
