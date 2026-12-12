@@ -2,7 +2,7 @@ import { cleanup, fireEvent, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { administrativo, artista, escribir } from '@/features/publicaciones/pruebasPublicacion'
 import { json } from '@/pruebas'
-import { abrirMiPagina, duenioArtista, pagina } from './pruebasPagina'
+import { abrirMiPagina, delEstudio, duenioArtista, pagina } from './pruebasPagina'
 
 afterEach(() => {
   cleanup()
@@ -32,6 +32,19 @@ describe('elegir la página', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Estudio' }))
 
     await screen.findByText(/El estudio todavía no tiene su página/)
+  })
+
+  it('el «Sobre» es «Sobre mí» en la de un artista y «Sobre nosotros» en la del estudio (doc 07, 7)', async () => {
+    abrirMiPagina(duenioArtista, { 'GET /api/paginas': () => json([pagina(), delEstudio()]) })
+    await screen.findByRole('heading', { name: 'Ink' })
+    screen.getByLabelText('Sobre mí')
+    screen.getByText('Foto de «Sobre mí»')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Estudio' }))
+
+    await screen.findByRole('heading', { name: 'Estudio' })
+    screen.getByLabelText('Sobre nosotros')
+    screen.getByText('Foto de «Sobre nosotros»')
   })
 })
 

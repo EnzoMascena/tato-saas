@@ -30,8 +30,8 @@ describe('las fotos de la página', () => {
     elegir('Elegir la foto o logo', jpg('logo.jpg'))
     expect((await screen.findByAltText('Foto o logo')).getAttribute('src')).toBe('/api/fotos/fe1/miniatura')
 
-    elegir('Elegir la foto de «Sobre»', jpg('yo.jpg'))
-    expect((await screen.findByAltText('Foto de «Sobre»')).getAttribute('src')).toBe('/api/fotos/fs1/miniatura')
+    elegir('Elegir la foto de «Sobre mí»', jpg('yo.jpg'))
+    expect((await screen.findByAltText('Foto de «Sobre mí»')).getAttribute('src')).toBe('/api/fotos/fs1/miniatura')
 
     const versiones = pedidos()
       .filter((p) => p.metodo === 'POST')
@@ -59,11 +59,11 @@ describe('las fotos de la página', () => {
       'GET /api/paginas': () => json([pagina({ fotoSobre: { id: 'fs1', ancho: 800, alto: 1000 } })]),
       'POST /api/paginas/pg1/fotos/Sobre/quitar': () => json({ version: 'v2' }),
     })
-    await screen.findByAltText('Foto de «Sobre»')
+    await screen.findByAltText('Foto de «Sobre mí»')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Quitar la foto de «Sobre»' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Quitar la foto de «Sobre mí»' }))
     expect(pedidos().filter((p) => p.metodo === 'POST')).toHaveLength(0)
-    fireEvent.click(screen.getByRole('button', { name: 'Sí, quitar la foto de «Sobre»' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Sí, quitar la foto de «Sobre mí»' }))
 
     await waitFor(() => expect(screen.getAllByText('Todavía no hay.')).toHaveLength(2))
     expect(pedidos().find((p) => p.metodo === 'POST')?.cuerpo).toEqual({ version: 'v1' })

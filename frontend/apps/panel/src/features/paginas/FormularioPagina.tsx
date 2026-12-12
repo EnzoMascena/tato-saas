@@ -22,7 +22,7 @@ const esquema = z.object({
   bio: hasta(MAX_BIO, 'La bio'),
   instagram: z.string(),
   whatsApp: z.string(),
-  sobre: hasta(MAX_SOBRE, 'El texto de «Sobre»'),
+  sobre: hasta(MAX_SOBRE, 'Este texto'),
   ubicacion: hasta(MAX_UBICACION, 'La ubicación'),
   horarios: hasta(MAX_HORARIOS, 'Los horarios'),
 })
@@ -99,7 +99,13 @@ export function FormularioPagina({
         <Input type="tel" inputMode="tel" placeholder="+54 9 221 555-0000" {...campo('whatsApp')} />
       </Campo>
 
-      <Campo id="sobre" etiqueta="Sobre" error={errors.sobre?.message} largo={largoSobre} maximo={MAX_SOBRE}>
+      <Campo
+        id="sobre"
+        etiqueta={delEstudio ? 'Sobre nosotros' : 'Sobre mí'}
+        error={errors.sobre?.message}
+        largo={largoSobre}
+        maximo={MAX_SOBRE}
+      >
         <Textarea rows={8} {...campo('sobre')} />
       </Campo>
 

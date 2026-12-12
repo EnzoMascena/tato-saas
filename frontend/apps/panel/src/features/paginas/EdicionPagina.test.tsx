@@ -38,7 +38,7 @@ describe('editar los datos', () => {
       version: 'v1',
     })
 
-    escribir('Sobre', '')
+    escribir('Sobre mí', '')
     fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }))
 
     await waitFor(() => expect(pedidos().filter((p) => p.metodo === 'PUT')).toHaveLength(2))

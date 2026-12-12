@@ -43,7 +43,7 @@ export function FotosPagina({
       />
       <FotoDeLugar
         lugar={LugarFotoPagina.Sobre}
-        nombre="foto de «Sobre»"
+        nombre={`foto de «${pagina.esDelEstudio ? 'Sobre nosotros' : 'Sobre mí'}»`}
         foto={pagina.fotoSobre}
         cache={cache}
         ocupado={ocupado}
