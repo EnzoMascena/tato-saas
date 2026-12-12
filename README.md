@@ -5,7 +5,7 @@ Plataforma SaaS multi-tenant para la gestión de estudios de tatuajes.
 La primera entrega es el **blog y portfolio público**: una página parecida a un perfil de Instagram para cada estudio y para cada artista. Sobre la misma base llega después el **MVP de gestión**: agenda, señas, clientes, tatuajes y sesiones.
 
 > **Estado:** en desarrollo. La versión 1 (blog) tenía que estar online el **17 de noviembre de 2026** (D-46). Esa fecha venció, y no hay una nueva (D-60): lo que falta se ordena por prioridad en la [hoja de ruta](#hoja-de-ruta-de-la-versión-1) y en el [doc 09](docs/09_Estado_y_Rumbo.md). Hasta que el producto esté terminado, todo corre en local con Docker y no se contrata hosting (D-61).
-> Listo: login, estudios, usuarios, aislamiento por estudio y el backend del panel: publicaciones con fotos, tipo Trabajo o Blog, permisos por página y «Mi página», con la foto o logo y la foto de «Sobre». También los endpoints del sitio público, con caché, y en el panel, el inicio de sesión, «Mis publicaciones», crear y editar publicaciones, con fotos, consentimiento y publicar, y «Mi página»: los datos, las dos fotos, la dirección y mostrarla u ocultarla. También la preparación para producción, en local (D-61): Docker Compose con SQL Server Express, la API y Caddy, la IP real detrás del proxy, `/api/salud`, claves de sesión persistentes (D-62), migraciones con un bundle (D-63), backups con copia a otro disco (D-64) y un túnel para el estudio piloto. Y el sitio público, para el celular y el escritorio: las páginas con Trabajos, Blog y «Sobre», y el detalle, todavía sin diseño visual. El panel también se adapta a la computadora. Sigue: probarlo en celulares y las vistas previas.
+> Listo: login, estudios, usuarios, aislamiento por estudio y el backend del panel: publicaciones con fotos, tipo Trabajo o Blog, permisos por página y «Mi página», con la foto o logo y la foto de «Sobre». También los endpoints del sitio público, con caché, y en el panel, el inicio de sesión, «Mis publicaciones», crear, editar y eliminar publicaciones (D-65), con fotos, consentimiento en los trabajos (D-66) y publicar, y «Mi página»: los datos, las dos fotos, la dirección y mostrarla u ocultarla. También la preparación para producción, en local (D-61): Docker Compose con SQL Server Express, la API y Caddy, la IP real detrás del proxy, `/api/salud`, claves de sesión persistentes (D-62), migraciones con un bundle (D-63), backups con copia a otro disco (D-64) y un túnel para el estudio piloto. Y el sitio público, para el celular y el escritorio: las páginas con Trabajos, Blog y «Sobre», y el detalle, todavía sin diseño visual. El panel también se adapta a la computadora. Sigue: probarlo en celulares y las vistas previas.
 
 ---
 
@@ -86,7 +86,7 @@ flowchart LR
 - **Fechas en UTC** (D-43): se muestran en la zona horaria del estudio (`America/Argentina/Buenos_Aires` por defecto), en formato dd/mm/aaaa y 24 h. El reloj se obtiene siempre de `TimeProvider`, nunca de `DateTime.Now`.
 - **Concurrencia optimista**: las entidades que editan varios usuarios llevan `rowversion`, a nivel de agregado. El panel recibe la `version` al abrir, la devuelve al guardar y, si alguien guardó antes, recibe un 409 en lugar de pisar su cambio.
 - **Archivos y base de acuerdo**: al subir, primero los archivos y después la base; al quitar, al revés. Si algo falla en el medio, no quedan filas que apunten a archivos inexistentes.
-- **Sin borrados operativos**: el contenido cambia de estado (por ejemplo, Publicada → Oculta) y queda en el historial.
+- **Sin borrados operativos**: el contenido cambia de estado (por ejemplo, Publicada → Oculta) y queda en el historial. La excepción es eliminar una publicación, con sus fotos y sus archivos (D-65).
 
 ### Módulos
 
@@ -101,7 +101,7 @@ Cada módulo es una carpeta dentro de cada proyecto (`Tato.Domain/Portfolio`, `T
 
 ### Sitio público y vistas previas
 
-WhatsApp, Instagram y Facebook no ejecutan JavaScript para armar la vista previa de un link. Por eso la API entrega el HTML de cada página pública con su título, descripción y foto ya cargados (Open Graph) y genera el sitemap. Los endpoints públicos son de solo lectura y con caché; los del panel usan la cookie de sesión.
+WhatsApp, Instagram y Facebook no ejecutan JavaScript para armar la vista previa de un link. Por eso la API va a entregar el HTML de cada página pública con su título, descripción y foto ya cargados (Open Graph) y a generar el sitemap: es el paso 4 de la [hoja de ruta](#hoja-de-ruta-de-la-versión-1), todavía pendiente. Los endpoints públicos son de solo lectura y con caché; los del panel usan la cookie de sesión.
 
 ---
 
@@ -129,6 +129,7 @@ Todo exige sesión, y todo es del estudio de la sesión. Los pedidos que modific
 | `POST` | `/api/publicaciones/{id}/consentimiento` | Confirma el consentimiento del cliente (RN-BLG-03) |
 | `POST` | `/api/publicaciones/{id}/publicar` | La publica: necesita fotos y, si es un trabajo, el consentimiento (D-66). En la página de un artista, solo su artista; en la del estudio, un Dueño o un Administrativo (D-51) |
 | `POST` | `/api/publicaciones/{id}/ocultar` | La saca del sitio sin borrarla (RN-BLG-06). Los mismos permisos que para publicar |
+| `POST` | `/api/publicaciones/{id}/eliminar` | La borra con sus fotos y sus archivos, y no se puede deshacer (D-65). Lleva la versión, responde `204` y pide los mismos permisos que para publicar |
 | `POST` | `/api/publicaciones/{id}/fotos` | Sube una foto (`multipart/form-data`: `archivo` y `version`) |
 | `POST` | `/api/publicaciones/{id}/fotos/{fotoId}/quitar` | Quita la foto y borra sus archivos |
 | `PUT` | `/api/publicaciones/{id}/fotos/orden` | Reordena: la primera queda como portada |
@@ -155,7 +156,7 @@ Cada cambio recibe la `version` que tenía el panel y devuelve la nueva, para se
 
 Por página (D-51, doc 07). Cada artista gestiona su propia página, y nadie más la edita, ni siquiera un Dueño. En la página del estudio:
 
-| Rol | Crear | Editar | Publicar y ocultar | Datos de la página |
+| Rol | Crear | Editar | Publicar, ocultar y eliminar | Datos de la página |
 | --- | --- | --- | --- | --- |
 | Dueño | Sí | Todas | Sí | Sí |
 | Administrativo | Sí | Todas | Sí | No |

@@ -1,5 +1,6 @@
 import {
   confirmarConsentimiento,
+  eliminarPublicacion,
   EstadoPublicacion,
   ocultarPublicacion,
   publicarPublicacion,
@@ -7,6 +8,7 @@ import {
   type PublicacionDetalle,
   type UsuarioActualRespuesta,
 } from '@tato/api-client'
+import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { puedePublicarOcultar } from './permisos'
 import type { CacheDePublicacion } from './useDetallePublicacion'
@@ -18,6 +20,9 @@ import type { CacheDePublicacion } from './useDetallePublicacion'
  * Publicar necesita al menos una foto y que lo escrito esté guardado; un trabajo, además, el consentimiento. Una entrada
  * del blog no lo pide, porque no muestra necesariamente el trabajo de un cliente (D-66). Si falta algo, la pantalla dice
  * qué. La API lo controla igual.
+ *
+ * Eliminar la borra con sus fotos y no se puede deshacer (D-65), así que pide confirmar. Lo ve quien puede publicarla u
+ * ocultarla. alEliminar: la pantalla se va a la lista.
  */
 export function AccionesPublicacion({
   detalle,
@@ -26,6 +31,7 @@ export function AccionesPublicacion({
   ocupado,
   haySinGuardar,
   trabajar,
+  alEliminar,
 }: {
   detalle: PublicacionDetalle
   usuario: UsuarioActualRespuesta
@@ -33,7 +39,9 @@ export function AccionesPublicacion({
   ocupado: boolean
   haySinGuardar: boolean
   trabajar: <T>(accion: () => Promise<T>) => Promise<T | undefined>
+  alEliminar: () => void
 }) {
+  const [porEliminar, setPorEliminar] = useState(false)
   const publicada = detalle.estado === EstadoPublicacion.Publicada
   const puede = puedePublicarOcultar(usuario, detalle)
   const pideConsentimiento = detalle.tipo === TipoPublicacion.Trabajo
@@ -48,6 +56,15 @@ export function AccionesPublicacion({
     return trabajar(async () => {
       const { version } = await confirmarConsentimiento(detalle.id, { version: cache.actual().version })
       cache.parchear(() => ({ tieneConsentimiento: true, version }))
+    })
+  }
+
+  function eliminar() {
+    setPorEliminar(false)
+
+    return trabajar(async () => {
+      await eliminarPublicacion(detalle.id, { version: cache.actual().version })
+      alEliminar()
     })
   }
 
@@ -117,6 +134,30 @@ export function AccionesPublicacion({
             {detalle.estado === EstadoPublicacion.Oculta ? 'Volver a publicar' : 'Publicar'}
           </Button>
         </>
+      )}
+
+      {puede && (
+        <div className="flex flex-col items-start gap-2 border-t pt-4">
+          {porEliminar ? (
+            <>
+              <p className="text-sm">
+                Se borra con sus fotos y no se puede deshacer. Para sacarla del sitio sin perderla, ocultala.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <Button type="button" variant="destructive" disabled={ocupado} onClick={() => void eliminar()}>
+                  Sí, eliminar
+                </Button>
+                <Button type="button" variant="outline" onClick={() => setPorEliminar(false)}>
+                  Cancelar
+                </Button>
+              </div>
+            </>
+          ) : (
+            <Button type="button" variant="destructive" disabled={ocupado} onClick={() => setPorEliminar(true)}>
+              Eliminar la publicación
+            </Button>
+          )}
+        </div>
       )}
     </section>
   )

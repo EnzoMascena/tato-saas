@@ -188,3 +188,57 @@ describe('los botones según el rol y la página (D-51)', () => {
     expect(screen.queryByRole('button', { name: 'Publicar' })).toBeNull()
   })
 })
+
+describe('eliminar (D-65)', () => {
+  const eliminada = () => new Response(null, { status: 204 })
+
+  it('pide confirmar, y Cancelar no borra nada', async () => {
+    const pedidos = abrir('/publicaciones/p1', artista, { 'GET /api/publicaciones/p1': () => json(detalle(lista)) })
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Eliminar la publicación' }))
+    screen.getByText(/Se borra con sus fotos y no se puede deshacer/)
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
+
+    screen.getByRole('button', { name: 'Eliminar la publicación' })
+    expect(cambios(pedidos)).toHaveLength(0)
+  })
+
+  it('confirmar la elimina con su versión y vuelve a la lista, aunque hubiera cambios sin guardar', async () => {
+    const pedidos = abrir('/publicaciones/p1', artista, {
+      'GET /api/publicaciones/p1': () => json(detalle(lista)),
+      'POST /api/publicaciones/p1/eliminar': eliminada,
+      'GET /api/publicaciones': () => json({ items: [], numeroPagina: 1, tamanioPagina: 20, total: 0 }),
+    })
+    await screen.findByRole('heading', { name: 'Publicar' })
+    escribir('Título', 'Otro título')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Eliminar la publicación' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Sí, eliminar' }))
+
+    await screen.findByText('No hay publicaciones para mostrar.')
+    expect(screen.queryByText('Tenés cambios sin guardar. Si salís, se pierden.')).toBeNull()
+    expect(cambios(pedidos).map((p) => [p.ruta, p.cuerpo.version])).toEqual([['/api/publicaciones/p1/eliminar', 'v1']])
+  })
+
+  it('si alguien la cambió (409), avisa y no sale de la pantalla', async () => {
+    abrir('/publicaciones/p1', artista, {
+      'GET /api/publicaciones/p1': () => json(detalle(lista)),
+      'POST /api/publicaciones/p1/eliminar': () => json({ status: 409, detail: 'Cambió.' }, 409),
+    })
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Eliminar la publicación' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Sí, eliminar' }))
+
+    await screen.findByText(/Alguien cambió esta publicación/)
+    screen.getByRole('heading', { name: 'Publicar' })
+  })
+
+  it('quien no puede publicar ni ocultar tampoco ve Eliminar', async () => {
+    abrir('/publicaciones/p1', artista, {
+      'GET /api/publicaciones/p1': () => json(detalle({ ...lista, tatuadorId: null })),
+    })
+    await screen.findByText('Solo un Dueño o un Administrativo puede publicar u ocultar las publicaciones del estudio.')
+
+    expect(screen.queryByRole('button', { name: 'Eliminar la publicación' })).toBeNull()
+  })
+})

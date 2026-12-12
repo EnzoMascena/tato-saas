@@ -4,7 +4,8 @@ using Tato.Application.Portfolio;
 namespace Tato.Api.Portfolio;
 
 /// <summary>
-/// Cambios de estado de una publicación. Cada uno recibe la versión que tenía el panel y devuelve la nueva.
+/// Cambios de estado de una publicación, y eliminarla. Cada uno recibe la versión que tenía el panel; los cambios de
+/// estado devuelven la nueva.
 /// </summary>
 [ApiController]
 [Route("api/publicaciones/{id:guid}")]
@@ -40,6 +41,23 @@ public sealed class AccionesPublicacionController : ControllerBase
         SolicitudVersion solicitud,
         CancellationToken cancellationToken) =>
         new(await _acciones.OcultarAsync(id, solicitud.Version, cancellationToken));
+
+    /// <summary>
+    /// La borra con sus fotos y sus archivos, y no se puede deshacer (D-65). Es un POST, como quitar una foto, porque
+    /// lleva la versión en el cuerpo.
+    /// </summary>
+    [HttpPost("eliminar")]
+    [EndpointName("eliminarPublicacion")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> Eliminar(
+        Guid id,
+        SolicitudVersion solicitud,
+        [FromServices] EliminarPublicacion eliminar,
+        CancellationToken cancellationToken)
+    {
+        await eliminar.EjecutarAsync(id, solicitud.Version, cancellationToken);
+        return NoContent();
+    }
 }
 
 /// <summary>

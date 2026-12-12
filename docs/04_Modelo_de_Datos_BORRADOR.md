@@ -4,7 +4,7 @@ Entidades, atributos, relaciones y puntos a revisar.
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 1.6 | 29 de octubre de 2026 | Versión 1 implementada · MVP en borrador, pendiente de revisión (P-01) | Docs 02, 03, 05, 06 y 07 |
+| 1.7 | 12 de diciembre de 2026 | Versión 1 implementada · MVP en borrador, pendiente de revisión (P-01) | Docs 02, 03, 05, 06 y 07 |
 
 > **Estado:** la parte de la versión 1 (blog y base del sistema, sección 2) refleja lo implementado en los cortes 1 y 2. La Página pública está implementada, con sus dos fotos (R-16). La parte del MVP (sección 3) sigue en borrador y pendiente de revisión (P-01): es un punto de partida para la discusión, no el diseño final. Las reglas de negocio de los documentos 02, 03 y 07 tienen prioridad sobre este documento.
 
@@ -20,7 +20,7 @@ Entidades, atributos, relaciones y puntos a revisar.
 
 - **Multi-tenant (D-42):** toda la información pertenece a un estudio y queda aislada de los demás. Para eso se usan EstudioId en todas las tablas del estudio, filtros con nombre de EF Core y un control al guardar que impide escribir datos de otro estudio. Row-Level Security, como segunda línea de defensa, está pendiente.
 - **Identificadores:** IDs internos (UUID) generados por el dominio, separados de los números correlativos legibles (nº de seña, nº de turno del estudio, nº de turno del tatuador).
-- **Sin borrados operativos:** turnos cancelados o indefinidos y tatuajes cancelados cambian de estado y quedan en el historial. Las publicaciones se ocultan (RN-BLG-06) y los valores de los catálogos se desactivan.
+- **Sin borrados operativos:** turnos cancelados o indefinidos y tatuajes cancelados cambian de estado y quedan en el historial. Las publicaciones se ocultan (RN-BLG-06) y los valores de los catálogos se desactivan. La excepción: una publicación se puede eliminar, con sus fotos y sus archivos (D-65).
 - **Saldos calculados:** el saldo pendiente no se almacena; se calcula en vivo.
 - **Roles validados en la aplicación:** los roles son banderas del usuario (R-01), y el dominio rechaza las combinaciones no permitidas (Tatuador y Administrativo juntos, sin ser Dueño).
 - **Configuración por estudio (D-34):** los parámetros de negocio son columnas del estudio, con valores por defecto (R-10).
@@ -343,6 +343,7 @@ erDiagram
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.7 | 12/12/2026 | Una publicación se puede eliminar, con sus fotos (D-65): la excepción a «sin borrados operativos». |
 | 1.6 | 29/10/2026 | Se resuelve R-16: la foto o logo y la foto de «Sobre» de cada página, con su clave en el almacenamiento. sobre_foto pasa a llamarse foto_sobre, como en el código. |
 | 1.5 | 29/10/2026 | El estado de la Publicación queda al día: el tipo y el texto de 2200 caracteres ya estaban implementados. |
 | 1.4 | 16/10/2026 | Página pública implementada (tabla PaginasPublicas), sin sus fotos (R-16). |
