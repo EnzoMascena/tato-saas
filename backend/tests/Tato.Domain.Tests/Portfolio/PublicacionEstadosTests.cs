@@ -85,7 +85,7 @@ public class PublicacionEstadosTests
     }
 
     [Fact]
-    public void Publicar_SinConsentimiento_LanzaReglaDeNegocioYSigueEnBorrador()
+    public void Publicar_TrabajoSinConsentimiento_LanzaReglaDeNegocioYSigueEnBorrador()
     {
         // Arrange
         var publicacion = new PublicacionBuilder().ConFotos(1).Build();
@@ -95,6 +95,58 @@ public class PublicacionEstadosTests
         Assert.Equal("RN-BLG-03", ex.Regla);
         Assert.Contains("consentimiento", ex.Message);
         Assert.Equal(EstadoPublicacion.Borrador, publicacion.Estado);
+    }
+
+    [Fact]
+    public void Publicar_EntradaDelBlogSinConsentimiento_QuedaPublicada()
+    {
+        // Arrange
+        var publicacion = new PublicacionBuilder()
+            .ConDatos(new DatosPublicacion("Flash day", Tipo: TipoPublicacion.Blog))
+            .ConFotos(1)
+            .Build();
+
+        // Act
+        publicacion.Publicar(Ahora);
+
+        // Assert (D-66)
+        Assert.Equal(EstadoPublicacion.Publicada, publicacion.Estado);
+        Assert.False(publicacion.TieneConsentimiento);
+    }
+
+    [Fact]
+    public void Editar_EntradaPublicadaSinConsentimientoATrabajo_LanzaReglaDeNegocioYSigueSiendoBlog()
+    {
+        // Arrange
+        var publicacion = new PublicacionBuilder()
+            .ConDatos(new DatosPublicacion("Flash day", Tipo: TipoPublicacion.Blog))
+            .ConFotos(1)
+            .Build();
+        publicacion.Publicar(Ahora);
+
+        // Act & Assert: quedaría un trabajo publicado sin consentimiento (RN-BLG-03, D-66).
+        var ex = Assert.Throws<ReglaDeNegocioException>(
+            () => publicacion.Editar(new DatosPublicacion("Flash day", Tipo: TipoPublicacion.Trabajo), Ahora));
+        Assert.Equal("RN-BLG-03", ex.Regla);
+        Assert.Equal(TipoPublicacion.Blog, publicacion.Tipo);
+    }
+
+    [Fact]
+    public void Editar_EntradaEnBorradorATrabajo_SePuedeYPideConsentimientoAlPublicar()
+    {
+        // Arrange
+        var publicacion = new PublicacionBuilder()
+            .ConDatos(new DatosPublicacion("Flash day", Tipo: TipoPublicacion.Blog))
+            .ConFotos(1)
+            .Build();
+
+        // Act
+        publicacion.Editar(new DatosPublicacion("Rosa", Tipo: TipoPublicacion.Trabajo), Ahora);
+
+        // Assert: el control queda para cuando se publique.
+        Assert.Equal(TipoPublicacion.Trabajo, publicacion.Tipo);
+        var ex = Assert.Throws<ReglaDeNegocioException>(() => publicacion.Publicar(Ahora));
+        Assert.Equal("RN-BLG-03", ex.Regla);
     }
 
     [Fact]
