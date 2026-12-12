@@ -1,5 +1,6 @@
 import { CircleUser, Images } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router'
+import { useFotoDePerfil } from '@/features/paginas/useFotoDePerfil'
 import { CerrarSesion } from '@/features/sesion/CerrarSesion'
 import { useSesion } from '@/features/sesion/sesion'
 
@@ -9,17 +10,21 @@ const secciones = [
 ]
 
 /**
- * El marco de las pantallas con sesión. En el celular, las secciones van abajo, al alcance del pulgar; en la
- * computadora, arriba, y el contenido en una columna centrada como la del sitio.
+ * El marco de las pantallas con sesión. La barra de arriba queda fija al bajar, con la foto y el nombre de quien entró.
+ * En el celular, las secciones van abajo, al alcance del pulgar; en la computadora, en la barra, y el contenido en una
+ * columna centrada como la del sitio.
  */
 export function MarcoDelPanel() {
   const { data: usuario } = useSesion()
 
   return (
     <div className="min-h-dvh pb-16 md:pb-0">
-      <header className="border-b">
-        <div className="mx-auto flex min-h-14 max-w-[960px] items-center gap-6 px-4">
-          <span className="text-lg font-bold">Tato</span>
+      <header className="sticky top-0 z-20 border-b bg-background">
+        <div className="mx-auto flex min-h-14 max-w-[960px] items-center gap-4 px-4 md:gap-6">
+          <div className="flex min-w-0 items-center gap-2">
+            <FotoDePerfil />
+            <span className="truncate font-semibold">{usuario?.nombre}</span>
+          </div>
 
           <nav
             aria-label="Secciones"
@@ -39,8 +44,7 @@ export function MarcoDelPanel() {
             ))}
           </nav>
 
-          <div className="ml-auto flex min-w-0 items-center gap-2">
-            <span className="truncate text-sm text-muted-foreground">{usuario?.nombre}</span>
+          <div className="ml-auto shrink-0">
             <CerrarSesion />
           </div>
         </div>
@@ -50,5 +54,22 @@ export function MarcoDelPanel() {
         <Outlet />
       </main>
     </div>
+  )
+}
+
+/**
+ * La foto o logo de su página, redonda. Es decorativa: el nombre va al lado. Sin foto, un ícono.
+ */
+function FotoDePerfil() {
+  const foto = useFotoDePerfil()
+
+  return (
+    <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full border bg-muted">
+      {foto ? (
+        <img src={`/api/fotos/${foto.id}/miniatura`} alt="" className="size-full object-cover" />
+      ) : (
+        <CircleUser aria-hidden className="size-5 text-muted-foreground" />
+      )}
+    </span>
   )
 }

@@ -5,9 +5,11 @@ import {
   type FotoConMedidas,
   type PaginaDetalle,
 } from '@tato/api-client'
+import { useQueryClient } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { achicarFoto } from '@/lib/achicarFoto'
+import { claveFotoDePerfil } from './useFotoDePerfil'
 import type { CacheDePagina } from './usePaginas'
 
 type Trabajar = <T>(accion: () => Promise<T>) => Promise<T | undefined>
@@ -68,6 +70,7 @@ function FotoDeLugar({
   ocupado: boolean
   trabajar: Trabajar
 }) {
+  const cliente = useQueryClient()
   const entrada = useRef<HTMLInputElement>(null)
   const [subiendo, setSubiendo] = useState(false)
   const [porQuitar, setPorQuitar] = useState(false)
@@ -83,6 +86,7 @@ function FotoDeLugar({
         const { id, version } = cache.actual()
         const subida = await subirFotoPagina(id, lugar, { archivo: achicada, version })
         cache.parchear(() => ({ ...conFoto(subida.foto), version: subida.version }))
+        void cliente.invalidateQueries({ queryKey: claveFotoDePerfil })
       })
     } finally {
       setSubiendo(false)
@@ -96,6 +100,7 @@ function FotoDeLugar({
       const { id, version } = cache.actual()
       const respuesta = await quitarFotoPagina(id, lugar, { version })
       cache.parchear(() => ({ ...conFoto(null), version: respuesta.version }))
+      void cliente.invalidateQueries({ queryKey: claveFotoDePerfil })
     })
   }
 
