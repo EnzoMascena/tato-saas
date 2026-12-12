@@ -4,7 +4,7 @@ Requerimientos de la primera entrega: las páginas públicas del estudio y de su
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 2.10 | 11 de diciembre de 2026 | Aprobado para la versión 1 | Docs 01, 04, 05, 06, 08 y 09 |
+| 2.11 | 12 de diciembre de 2026 | Aprobado para la versión 1 | Docs 01, 04, 05, 06, 08 y 09 |
 
 > **Prioridad (D-46, D-60):** el blog es la primera entrega, y el MVP de gestión sigue después. La fecha original, el **17 de noviembre de 2026**, venció. La versión 1 no tiene una fecha nueva: lo que falta se ordena por prioridad en la sección 11 y en el doc 09.
 
@@ -198,7 +198,7 @@ La fecha del 17/11/2026 (D-46) venció, y la versión 1 no tiene una fecha nueva
 | — | Panel: inicio de sesión, «Mis publicaciones», y crear y editar publicaciones con fotos, consentimiento y publicar. | Listo. |
 | 1 | «Mi página» en el panel. | Listo. |
 | 2 | Preparación para producción, con todo levantado en local con Docker Compose (D-61). | Listo (doc 08): Docker Compose, backups y túnel para el estudio piloto. |
-| 3 | El sitio público y las pruebas en celulares. | Pendiente. |
+| 3 | El sitio público y las pruebas en celulares. | El sitio, listo según el wireframe, sin diseño visual. Faltan las pruebas en celulares. |
 | 4 | Vistas previas y SEO. | Pendiente. |
 | 5 | Prueba del estudio piloto con un túnel temporal. | Pendiente. |
 | 6 | Hosting y dominio (P-18), cuando la app sea vendible y esté probada. | En pausa (D-61). |
@@ -268,6 +268,7 @@ Salen del Instagram de cada uno. Se usan en la etapa de diseño, después de apr
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 2.11 | 12/12/2026 | El sitio público, implementado según el wireframe (sección 11). |
 | 2.10 | 11/12/2026 | «Mi página» en el panel, lista (sección 11). |
 | 2.9 | 11/12/2026 | La preparación para producción, lista en local (sección 11, doc 08). |
 | 2.8 | 11/12/2026 | Hosting en pausa (D-61): hasta que el producto esté terminado, todo corre en local. La sección 11 suma el orden nuevo. |

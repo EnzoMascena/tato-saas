@@ -1,4 +1,4 @@
-# Caddy: HTTPS, cabeceras de seguridad, el panel y el proxy a la API (doc 08).
+# Caddy: HTTPS, cabeceras de seguridad, el panel, el sitio y el proxy a la API (doc 08).
 # DOMINIO y TLS salen de deploy/.env. En la PC (D-61), localhost e "internal"; en un servidor, el dominio y el
 # certificado de origen de Cloudflare ("/certs/origen.pem /certs/origen.key").
 {
@@ -31,8 +31,9 @@
 	}
 }
 
-# El panel y su /api, en el mismo host: la cookie __Host- no se comparte entre hosts.
-(panel) {
+# Un front compilado (la carpeta va como argumento) y su /api, en el mismo host: la cookie __Host- del panel no se
+# comparte entre hosts.
+(front) {
 	import seguridad
 
 	handle /api/* {
@@ -41,7 +42,7 @@
 
 	handle {
 		header Content-Security-Policy "default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
-		root * /srv/panel
+		root * {args[0]}
 		try_files {path} /index.html
 		file_server
 	}
@@ -49,17 +50,16 @@
 
 panel.{$DOMINIO} {
 	tls {$TLS}
-	import panel
+	import front /srv/panel
 }
 
 # El túnel temporal para el estudio piloto (D-61): Cloudflare pone el HTTPS y cloudflared llega por http.
 http://*.trycloudflare.com {
-	import panel
+	import front /srv/panel
 }
 
-# El dominio principal va a la API, que más adelante entrega el sitio (D-52).
+# El dominio principal es el sitio público, con una ruta por página (D-52).
 {$DOMINIO} {
 	tls {$TLS}
-	import seguridad
-	import api
+	import front /srv/sitio
 }

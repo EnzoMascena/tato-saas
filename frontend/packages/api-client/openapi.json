@@ -2123,6 +2123,7 @@
           "id",
           "titulo",
           "publicadaEn",
+          "destacada",
           "extracto",
           "portada"
         ],
@@ -2138,6 +2139,9 @@
           "publicadaEn": {
             "type": "string",
             "format": "date-time"
+          },
+          "destacada": {
+            "type": "boolean"
           },
           "extracto": {
             "type": [

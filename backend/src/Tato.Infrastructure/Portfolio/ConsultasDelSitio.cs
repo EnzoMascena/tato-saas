@@ -113,6 +113,7 @@ internal sealed class ConsultasDelSitio : IConsultasDelSitio
                 p.Id,
                 p.Titulo,
                 p.PublicadaEn,
+                p.Destacada,
                 Descripcion = conTexto ? p.Descripcion : null,
                 Portada = p.Fotos
                     .OrderBy(f => f.Orden)
@@ -127,6 +128,7 @@ internal sealed class ConsultasDelSitio : IConsultasDelSitio
                 f.Id,
                 f.Titulo,
                 f.PublicadaEn!.Value,
+                f.Destacada,
                 Extracto(f.Descripcion, filtro.LargoExtracto),
                 f.Portada!))
             .ToList();

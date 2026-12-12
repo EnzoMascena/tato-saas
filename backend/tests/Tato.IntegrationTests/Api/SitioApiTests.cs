@@ -130,7 +130,7 @@ public sealed class SitioApiTests : IClassFixture<ApiFixture>
         string[] internos =
         [
             "estudioId", "tatuadorId", "usuarioId", "creadaPor", "consentimiento", "estiloId", "zonaCuerpoId",
-            "fechaTrabajo", "estado", "version", "visible", "destacada",
+            "fechaTrabajo", "estado", "version", "visible",
         ];
 
         foreach (var json in respuestas)

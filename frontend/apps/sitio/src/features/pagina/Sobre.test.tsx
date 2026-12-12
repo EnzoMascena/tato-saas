@@ -1,0 +1,48 @@
+import { cleanup, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { json, renderizarSitio, simularApi } from '@/pruebas'
+import { pagina } from '@/pruebasPagina'
+
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+})
+
+const abrir = (datos: object) => {
+  simularApi({ 'GET /api/publico/paginas/ink': () => json(datos) })
+  renderizarSitio('/ink/sobre')
+}
+
+const enlace = (direccion: string, nombre: string) => ({ direccion, nombre, foto: null })
+
+describe('«Sobre» (doc 07, 7.4)', () => {
+  it('la de un artista muestra el texto y el link a su estudio, sin ubicación ni artistas', async () => {
+    abrir(pagina({ estudio: enlace('alkimya', 'Alkimya') }))
+
+    await screen.findByText('Tatúo desde 2015.')
+    expect(screen.getByRole('link', { name: 'Alkimya' }).getAttribute('href')).toBe('/alkimya')
+    expect(screen.queryByRole('heading', { name: 'Ubicación' })).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Artistas' })).toBeNull()
+  })
+
+  it('la del estudio suma la ubicación, los horarios y sus artistas', async () => {
+    abrir(
+      pagina({
+        esDelEstudio: true,
+        ubicacion: 'Calle 1 n.º 100',
+        horarios: 'Martes a sábado',
+        artistas: [enlace('emma', 'Emma')],
+      }),
+    )
+
+    await screen.findByText('Calle 1 n.º 100')
+    screen.getByText('Martes a sábado')
+    expect(screen.getByRole('link', { name: 'Emma' }).getAttribute('href')).toBe('/emma')
+  })
+
+  it('sin nada cargado, lo dice', async () => {
+    abrir(pagina({ sobre: null }))
+
+    expect(await screen.findByText('Todavía no hay nada para contar.')).toBeTruthy()
+  })
+})
