@@ -87,6 +87,28 @@ describe('deslizar entre pestañas, en el celular', () => {
     expect(abierta()).toBe('Trabajos')
   })
 
+  it('anda en toda la pantalla debajo de las pestañas, también en el blanco fuera del contenido', async () => {
+    abrirEn('/ink')
+    await screen.findByText('Todavía no hay trabajos publicados.')
+
+    fireEvent.touchStart(document.body, { touches: [{ clientX: 200, clientY: 900 }] })
+    fireEvent.touchEnd(document.body, { changedTouches: [{ clientX: 80, clientY: 900 }] })
+
+    await screen.findByText('Todavía no hay entradas en el blog.')
+  })
+
+  it('arriba de las pestañas, sobre el encabezado, no cuenta', async () => {
+    abrirEn('/ink')
+    await screen.findByText('Todavía no hay trabajos publicados.')
+    vi.spyOn(screen.getByRole('navigation', { name: 'Pestañas' }), 'getBoundingClientRect').mockReturnValue({
+      bottom: 400,
+    } as DOMRect)
+
+    deslizar(-120)
+
+    expect(abierta()).toBe('Trabajos')
+  })
+
   it('en la primera y en la última, hacia afuera no pasa nada', async () => {
     abrirEn('/ink')
     await screen.findByText('Todavía no hay trabajos publicados.')
