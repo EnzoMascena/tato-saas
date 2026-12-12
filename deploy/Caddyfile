@@ -31,6 +31,35 @@
 	}
 }
 
+# Los robots de las vistas previas (D-67): WhatsApp, Instagram y Facebook (facebookexternalhit), y los demás que arman
+# la tarjeta de un link. No ejecutan JavaScript, así que el sitio les llega vacío. Google no está en la lista: ejecuta
+# JavaScript y ve el sitio como una persona. Si aparece otro robot, se suma acá.
+(robot) {
+	header_regexp User-Agent (?i)(whatsapp|facebookexternalhit|facebot|twitterbot|telegrambot|slackbot|discordbot|linkedinbot|skypeuripreview|pinterest)
+}
+
+# A esos robots, la ruta de una página (o de sus pestañas) y la de una publicación les devuelven el HTML con Open Graph
+# que arma la API. Las personas reciben el sitio de siempre.
+(vista-previa) {
+	@vistaPagina {
+		import robot
+		path_regexp pagina ^/([a-z0-9-]+)(/blog|/sobre)?/?$
+	}
+	handle @vistaPagina {
+		rewrite * /api/publico/vista-previa/{re.pagina.1}
+		import api
+	}
+
+	@vistaPublicacion {
+		import robot
+		path_regexp publicacion ^/([a-z0-9-]+)/publicaciones/([0-9a-f-]{36})/?$
+	}
+	handle @vistaPublicacion {
+		rewrite * /api/publico/vista-previa/{re.publicacion.1}/publicaciones/{re.publicacion.2}
+		import api
+	}
+}
+
 # Un front compilado (la carpeta va como argumento) y su /api, en el mismo host: la cookie __Host- del panel no se
 # comparte entre hosts.
 (front) {
@@ -65,11 +94,13 @@ http://*.trycloudflare.com {
 }
 
 http://*.trycloudflare.com:8081 {
+	import vista-previa
 	import front /srv/sitio
 }
 
 # El dominio principal es el sitio público, con una ruta por página (D-52).
 {$DOMINIO} {
 	tls {$TLS}
+	import vista-previa
 	import front /srv/sitio
 }
