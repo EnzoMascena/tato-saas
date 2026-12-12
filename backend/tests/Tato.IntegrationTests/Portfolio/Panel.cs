@@ -62,6 +62,16 @@ internal sealed partial class Panel
     }
 
     /// <summary>
+    /// Un panel de un estudio que ya existe, como el que da de alta la API al iniciar sesión en sus tests.
+    /// </summary>
+    public static Panel DelEstudio(
+        BaseDeDatosFixture baseDeDatos,
+        Guid estudioId,
+        UsuarioFalso usuario,
+        AlmacenamientoEnMemoria almacenamiento) =>
+        new(baseDeDatos, new EstudioFalso(estudioId), usuario, almacenamiento);
+
+    /// <summary>
     /// El mismo estudio, con otro usuario logueado.
     /// </summary>
     public Panel Como(UsuarioFalso usuario) => new(_baseDeDatos, _estudio, usuario, Almacenamiento);

@@ -185,6 +185,33 @@ public sealed class SitioApiTests : IClassFixture<ApiFixture>
         Assert.Equal(HttpStatusCode.NotFound, (await visitante.GetAsync(ruta)).StatusCode);
     }
 
+    [Fact]
+    public async Task Cache_OcultarUnaFijadaDesdeElPanelLaSacaDelSitio()
+    {
+        // Arrange: un Dueño con sesión en la API, y su página con una fijada que el sitio ya guardó en la caché.
+        using var panel = await _api.IniciarSesionAsync();
+        var yo = await panel.GetFromJsonAsync<JsonElement>("/api/auth/yo");
+        var duenio = Panel.DelEstudio(
+            _api.BaseDeDatos, yo.GetProperty("estudioId").GetGuid(), UsuarioFalso.Duenio(), _api.Almacenamiento);
+        var (_, direccion) = await duenio.CrearPaginaVisibleAsync(delEstudio: true, NombreUnico("Alkimya"));
+        var fijada = await duenio.PublicarNuevaAsync(new DatosPublicacion("Fijada", Destacada: true));
+
+        var lista = $"/api/publico/paginas/{direccion}/publicaciones";
+        using var visitante = _api.CrearCliente();
+        Assert.Contains(fijada.ToString(), await visitante.GetStringAsync(lista), StringComparison.OrdinalIgnoreCase);
+        var detalle = await panel.GetFromJsonAsync<JsonElement>($"/api/publicaciones/{fijada}");
+
+        // Act
+        var ocultada = await panel.PostAsJsonAsync(
+            $"/api/publicaciones/{fijada}/ocultar", new { version = detalle.GetProperty("version").GetString() });
+        Assert.Equal(HttpStatusCode.OK, ocultada.StatusCode);
+
+        // Assert: sale de la lista y su detalle da 404, sin esperar a que venza la caché (D-57).
+        Assert.DoesNotContain(
+            fijada.ToString(), await visitante.GetStringAsync(lista), StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(HttpStatusCode.NotFound, (await visitante.GetAsync($"{lista}/{fijada}")).StatusCode);
+    }
+
     /// <summary>
     /// Un Dueño de un estudio nuevo, que guarda las fotos donde las lee la API.
     /// </summary>
