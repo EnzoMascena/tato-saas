@@ -1,10 +1,18 @@
+import { QueryClientProvider } from '@tanstack/react-query'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { createBrowserRouter } from 'react-router'
+import { RouterProvider } from 'react-router/dom'
+import { rutas } from './App.tsx'
 import './index.css'
-import App from './App.tsx'
+import { crearClienteQuery } from './lib/consultas'
+
+const router = createBrowserRouter(rutas)
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <QueryClientProvider client={crearClienteQuery()}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>
   </StrictMode>,
 )
