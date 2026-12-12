@@ -4,7 +4,7 @@ Requerimientos de la primera entrega: las páginas públicas del estudio y de su
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 2.14 | 12 de diciembre de 2026 | Aprobado para la versión 1 | Docs 01, 04, 05, 06, 08 y 09 |
+| 2.15 | 12 de diciembre de 2026 | Aprobado para la versión 1 | Docs 01, 04, 05, 06, 08 y 09 |
 
 > **Prioridad (D-46, D-60):** el blog es la primera entrega, y el MVP de gestión sigue después. La fecha original, el **17 de noviembre de 2026**, venció. La versión 1 no tiene una fecha nueva: lo que falta se ordena por prioridad en la sección 11 y en el doc 09.
 
@@ -33,6 +33,8 @@ Requerimientos de la primera entrega: las páginas públicas del estudio y de su
 | D-61 | Hasta que el producto esté terminado, todo corre en local con Docker Compose, y el estudio piloto lo prueba con un túnel temporal. P-18 queda en pausa hasta que la app sea vendible y esté probada. | No pagar hosting mientras no haya un producto para vender. El mismo compose sirve después para el servidor. |
 | D-65 | Una publicación se puede eliminar, en cualquier estado: se borran la publicación, sus fotos y sus archivos, y no se puede deshacer. Pide confirmar, lleva la versión y lo puede hacer quien puede publicarla u ocultarla (D-51). Es la excepción a «sin borrados operativos»: Ocultar sigue siendo la forma de sacarla del sitio sin perderla (RN-BLG-06). | Si un cliente retira su permiso, una publicación oculta seguía guardando sus fotos. También sirve para borrar pruebas y errores de carga. |
 | D-66 | El consentimiento del cliente (RN-BLG-03) se pide solo para publicar un trabajo. Una entrada del blog se publica sin él, y una entrada publicada sin consentimiento no puede pasar a ser un trabajo. Modifica D-54. | Una entrada del blog no muestra necesariamente el trabajo de un cliente: un aviso de dónde se va a tatuar no tiene a quién pedirle permiso. Riesgo aceptado: una entrada con la foto del tatuaje de un cliente queda sin ese resguardo. |
+| D-67 | Las vistas previas: Caddy reconoce a los robots que arman la tarjeta de un link (WhatsApp, `facebookexternalhit` de Instagram y Facebook, Twitter, Telegram y otros) por su User-Agent, y solo a ellos les pasa el HTML con Open Graph que arma la API. Las personas reciben el sitio de siempre. Las direcciones de la tarjeta salen del dominio con el que llegó el pedido. | Esos robots no ejecutan JavaScript. Entregarle a todos la página completa desde la API la ataba a cómo se compila el front. Google no va en la lista: ejecuta JavaScript y ve el sitio como una persona. Si aparece un robot nuevo, se suma al `Caddyfile`. |
+| D-68 | La foto de la vista previa sale en JPEG, convertida en el momento desde la versión de galería, con caché de una hora. Lo transparente queda blanco. | WhatsApp no muestra bien WebP. Convertirla en el momento no cambia cómo se suben las fotos ni obliga a procesar las que ya están, y solo la piden los robots. Se descartó guardar un cuarto tamaño al subir. |
 
 ---
 
@@ -136,6 +138,13 @@ Las fotos para deslizar, el título, el texto y la fecha, con los botones **Comp
 
 WhatsApp, Instagram y Facebook no ejecutan JavaScript para armar la vista previa de un link. Por eso el backend entrega el HTML de cada página y de cada publicación con su título, descripción y foto ya cargados (metadatos Open Graph), y genera el sitemap.
 
+| Link | Título | Descripción | Foto |
+| --- | --- | --- | --- |
+| Una página o sus pestañas | El nombre | La bio, o «Los trabajos de…» | La foto o logo |
+| Una publicación | El título y el nombre de la página | El comienzo del texto, o la bio | La portada |
+
+Solo esos robots reciben este HTML (D-67), y la foto va en JPEG (D-68). Implementado; faltan el sitemap y la portada de la raíz.
+
 ---
 
 ## 8. Panel privado
@@ -201,7 +210,7 @@ La fecha del 17/11/2026 (D-46) venció, y la versión 1 no tiene una fecha nueva
 | 1 | «Mi página» en el panel. | Listo. |
 | 2 | Preparación para producción, con todo levantado en local con Docker Compose (D-61). | Listo (doc 08): Docker Compose, backups y túnel para el estudio piloto. |
 | 3 | El sitio público y las pruebas en celulares. | El sitio, listo según el wireframe, sin diseño visual. Faltan las pruebas en celulares. |
-| 4 | Vistas previas y SEO. | Pendiente. |
+| 4 | Vistas previas y SEO. | En curso: las vistas previas, listas (D-67, D-68). Faltan el sitemap y la portada de la raíz. |
 | 5 | Prueba del estudio piloto con un túnel temporal. | Pendiente. |
 | 6 | Hosting y dominio (P-18), cuando la app sea vendible y esté probada. | En pausa (D-61). |
 
@@ -270,6 +279,7 @@ Salen del Instagram de cada uno. Se usan en la etapa de diseño, después de apr
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 2.15 | 12/12/2026 | Las vistas previas, implementadas (sección 7.5). Decisiones D-67 y D-68. |
 | 2.14 | 12/12/2026 | En el celular, las pestañas también se pasan deslizando el dedo (sección 7.2). |
 | 2.13 | 12/12/2026 | Decisión D-65: eliminar una publicación (RN-BLG-06, sección 8). |
 | 2.12 | 12/12/2026 | Decisión D-66: el consentimiento del cliente, solo para los trabajos (RN-BLG-03). |

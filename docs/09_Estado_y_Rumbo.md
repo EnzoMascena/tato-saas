@@ -4,7 +4,7 @@ Dónde está el proyecto, qué falta para la versión 1 y en qué orden se sigue
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 1.11 | 12 de diciembre de 2026 | Propuesta | Docs 01 a 08 |
+| 1.12 | 12 de diciembre de 2026 | Propuesta | Docs 01 a 08 |
 
 > **Sin fechas comprometidas (D-60).** La fecha de la versión 1 (D-46, 17/11/2026) venció. Este documento ordena lo que falta por prioridad y dependencia, sin fechas nuevas. Las fechas que aparecen en la sección 7 son historia, no compromisos.
 
@@ -120,7 +120,7 @@ Están postergadas RN-BLG-08 y RN-BLG-10.
 | **Bloque 5** | **«Mi página» en el panel** | — | **Hecho.** Elegir y crear la página, editar los datos, mostrarla u ocultarla, sus dos fotos y la dirección |
 | Panel en la computadora | Barra fija con la foto y el nombre, secciones arriba, contenido centrado y publicaciones en grilla | — | Hecho |
 | **Sitio público** | Encabezado, Trabajos, Blog, detalle, «Sobre» y tema común | — | **Hecho** según el wireframe, en grises. Faltan el diseño visual y las pruebas en celulares |
-| **Vistas previas y SEO** | HTML con Open Graph desde la API, imagen JPEG liviana para WhatsApp, sitemap y portada de la raíz | — | **Sin empezar** |
+| **Vistas previas y SEO** | HTML con Open Graph desde la API, imagen JPEG liviana para WhatsApp, sitemap y portada de la raíz | — | **En curso.** Las vistas previas, hechas (D-67, D-68). Faltan el sitemap y la portada |
 
 Todas las ramas están mergeadas en `main`. No hay pull requests ni issues abiertos.
 
@@ -354,6 +354,7 @@ Opción A, en orden de prioridad. Cada paso depende de los anteriores, salvo don
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.12 | 12/12/2026 | Las vistas previas, hechas (D-67, D-68). |
 | 1.11 | 12/12/2026 | El sitio, también por el túnel, para probarlo en celulares. |
 | 1.10 | 12/12/2026 | D-65: eliminar una publicación. |
 | 1.9 | 12/12/2026 | D-66: el consentimiento, solo para los trabajos. |

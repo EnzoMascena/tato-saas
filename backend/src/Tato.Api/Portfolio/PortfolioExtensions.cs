@@ -23,6 +23,7 @@ public static class PortfolioExtensions
         services.AddScoped<MisPaginas>();
         services.AddScoped<SubirFotoPagina>();
         services.AddScoped<LeerFotoDelSitio>();
+        services.AddScoped<LeerFotoVistaPrevia>();
 
         // Con una configuración imposible, la API no levanta (D-34).
         services.AddOptions<OpcionesSitio>()

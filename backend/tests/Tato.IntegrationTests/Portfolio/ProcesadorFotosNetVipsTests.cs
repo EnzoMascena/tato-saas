@@ -145,6 +145,39 @@ public sealed class ProcesadorFotosNetVipsTests
         Assert.Contains("demasiados píxeles", ex.Message);
     }
 
+    [Fact]
+    public async Task AJpeg_ConvierteUnWebpEnJpegDelMismoTamanio()
+    {
+        // Arrange: la versión de galería de una foto, como la guardó el procesador.
+        var galeria = (await ProcesarAsync(Jpeg(1600, 1200))).Versiones.Single(v => v.Tamanio == TamanioFoto.Galeria);
+
+        // Act (D-68)
+        var jpeg = await AJpegAsync(galeria.Contenido);
+
+        // Assert: empieza como todo JPEG (FF D8 FF) y conserva el tamaño.
+        Assert.Equal([0xFF, 0xD8, 0xFF], jpeg[..3]);
+        using var imagen = Image.NewFromBuffer(jpeg);
+        Assert.Equal((galeria.Ancho, galeria.Alto), (imagen.Width, imagen.Height));
+    }
+
+    [Fact]
+    public async Task AJpeg_LoTransparenteQuedaBlanco()
+    {
+        // Arrange: un logo con el fondo transparente (alfa en 0), en WebP.
+        using var negro = Image.Black(40, 40, bands: 4);
+        var logo = negro.WebpsaveBuffer(lossless: true);
+
+        // Act
+        var jpeg = await AJpegAsync(logo);
+
+        // Assert: sin aplanar contra blanco, libvips lo pintaría de negro.
+        using var imagen = Image.NewFromBuffer(jpeg);
+        Assert.All(imagen.Getpoint(20, 20), canal => Assert.True(canal > 250, $"El canal vale {canal}."));
+    }
+
+    private static Task<byte[]> AJpegAsync(byte[] foto) =>
+        new ProcesadorFotosNetVips(Options.Create(Opciones)).AJpegAsync(new MemoryStream(foto), CancellationToken.None);
+
     private static Task<FotoProcesada> ProcesarAsync(byte[] archivo, OpcionesFotos? opciones = null)
     {
         var procesador = new ProcesadorFotosNetVips(Options.Create(opciones ?? Opciones));

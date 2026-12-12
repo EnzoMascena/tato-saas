@@ -4,7 +4,7 @@ Por qué se decidió cada cosa, vocabulario del dominio y temas abiertos.
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 1.12 | 12 de diciembre de 2026 | Documento vivo | Docs 01 a 04 y 06 a 09 |
+| 1.13 | 12 de diciembre de 2026 | Documento vivo | Docs 01 a 04 y 06 a 09 |
 
 > **Novedades de la versión 1.3:** se cierran las preguntas del documento 07 (blog y portfolio). Se suman las decisiones D-46 a D-56 y los pendientes P-19 a P-30, y el glosario incorpora el vocabulario del blog. Pasa a Markdown, en `docs/` del repositorio.
 
@@ -82,6 +82,8 @@ Las reglas vigentes están en los documentos 02, 03 y 07. Este registro explica 
 | D-64 | Backups: completo una vez por día y del registro cada hora, con la base en modelo de recuperación completo. Se programan fuera de SQL Server, que en Express no trae SQL Server Agent: con el Programador de tareas mientras todo corre en la PC (D-61) y con cron en un servidor. `sqlcmd` corre en un contenedor aparte, porque la imagen de SQL Server no lo trae. Quedan 7 días en el volumen, y rclone copia los backups, las fotos y las claves de Data Protection fuera de los volúmenes, sin borrar nunca nada: por ahora, a una carpeta de otro disco; al reabrir P-18, a un bucket fuera del servidor. `restaurar.sh` aplica el completo y los del registro, en orden. | Cumple D-44: perder como máximo una hora de datos y restaurar en menos de cuatro horas. La carpeta de otro disco es lo que permite D-61, sin servicios en la nube: protege de perder los volúmenes de Docker, pero no de perder la PC entera. | Doc 08 |
 | D-65 | Una publicación se puede eliminar, en cualquier estado: se borran la publicación, sus fotos y sus archivos, y no se puede deshacer. Pide confirmar, lleva la versión y lo puede hacer quien puede publicarla u ocultarla (D-51). Es la excepción a «sin borrados operativos»: Ocultar sigue siendo la forma de sacarla del sitio sin perderla (RN-BLG-06). | Si un cliente retira su permiso, una publicación oculta seguía guardando sus fotos. También sirve para borrar pruebas y errores de carga. | RN-BLG-06 |
 | D-66 | El consentimiento del cliente (RN-BLG-03) se pide solo para publicar un trabajo. Una entrada del blog se publica sin él, y una entrada publicada sin consentimiento no puede pasar a ser un trabajo. Modifica D-54. | Una entrada del blog no muestra necesariamente el trabajo de un cliente: un aviso de dónde se va a tatuar no tiene a quién pedirle permiso. Riesgo aceptado: una entrada con la foto del tatuaje de un cliente queda sin ese resguardo. | RN-BLG-03 |
+| D-67 | Las vistas previas: Caddy reconoce a los robots que arman la tarjeta de un link (WhatsApp, `facebookexternalhit` de Instagram y Facebook, Twitter, Telegram y otros) por su User-Agent, y solo a ellos les pasa el HTML con Open Graph que arma la API. Las personas reciben el sitio de siempre. Las direcciones de la tarjeta salen del dominio con el que llegó el pedido. | Esos robots no ejecutan JavaScript. Entregarle a todos la página completa desde la API la ataba a cómo se compila el front. Google no va en la lista: ejecuta JavaScript y ve el sitio como una persona. Si aparece un robot nuevo, se suma al `Caddyfile`. | Doc 07, 7.5 |
+| D-68 | La foto de la vista previa sale en JPEG, convertida en el momento desde la versión de galería, con caché de una hora. Lo transparente queda blanco. | WhatsApp no muestra bien WebP. Convertirla en el momento no cambia cómo se suben las fotos ni obliga a procesar las que ya están, y solo la piden los robots. Se descartó guardar un cuarto tamaño al subir. | Doc 07, 7.5 |
 
 ---
 
@@ -189,6 +191,7 @@ El orden detallado, con el estado de cada parte, está en el doc 09 (D-60). En r
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.13 | 12/12/2026 | Decisiones D-67 (los robots de las vistas previas, por su User-Agent) y D-68 (la foto de la vista previa en JPEG). |
 | 1.12 | 12/12/2026 | Decisión D-65: eliminar una publicación, con sus fotos y sus archivos. |
 | 1.11 | 12/12/2026 | Decisión D-66: el consentimiento del cliente, solo para los trabajos. Modifica D-54. D-65 queda tomada para borrar publicaciones y se registra con su cambio. |
 | 1.10 | 11/12/2026 | Decisiones D-63 (migraciones con un bundle, a mano antes de cada versión) y D-64 (backups por día y por hora, con copia fuera de los volúmenes). |

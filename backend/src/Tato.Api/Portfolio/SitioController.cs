@@ -138,6 +138,118 @@ public sealed class SitioController : ControllerBase
     }
 
     /// <summary>
+    /// La vista previa de una página: el HTML que leen WhatsApp, Instagram y Facebook, que no ejecutan JavaScript
+    /// (doc 07, 7.5). Caddy les manda acá las rutas del sitio cuando las pide uno de esos robots (D-67); el front no la
+    /// usa, así que no va al OpenAPI. Las pestañas Blog y «Sobre» comparten la de la página.
+    /// </summary>
+    [HttpGet("vista-previa/{direccion}")]
+    [EndpointName("vistaPreviaDePagina")]
+    [ApiExplorerSettings(IgnoreApi = true)]
+    [OutputCache(PolicyName = PoliticaCache)]
+    public async Task<IActionResult> VistaPreviaDePagina(
+        string direccion,
+        [FromServices] IConsultasDelSitio consultas,
+        CancellationToken cancellationToken)
+    {
+        if (DireccionValida(direccion) is not { } valida)
+            return NotFound();
+
+        var pagina = await consultas.ObtenerPaginaAsync(valida, cancellationToken);
+
+        if (pagina is null)
+            return NotFound();
+
+        return Html(new VistaPrevia(
+            pagina.Nombre,
+            pagina.Bio ?? $"Los trabajos de {pagina.Nombre}.",
+            $"{Base}/{pagina.Direccion}",
+            UrlFoto(pagina.Foto),
+            EsPublicacion: false));
+    }
+
+    /// <summary>
+    /// La vista previa de una publicación: su título con el nombre de la página, el comienzo del texto y la portada.
+    /// </summary>
+    [HttpGet("vista-previa/{direccion}/publicaciones/{id:guid}")]
+    [EndpointName("vistaPreviaDePublicacion")]
+    [ApiExplorerSettings(IgnoreApi = true)]
+    [OutputCache(PolicyName = PoliticaCache)]
+    public async Task<IActionResult> VistaPreviaDePublicacion(
+        string direccion,
+        Guid id,
+        [FromServices] IConsultasDelSitio consultas,
+        CancellationToken cancellationToken)
+    {
+        if (DireccionValida(direccion) is not { } valida)
+            return NotFound();
+
+        var pagina = await consultas.ObtenerPaginaAsync(valida, cancellationToken);
+        var publicacion = pagina is null
+            ? null
+            : await consultas.ObtenerPublicacionAsync(valida, id, cancellationToken);
+
+        if (pagina is null || publicacion is null)
+            return NotFound();
+
+        return Html(new VistaPrevia(
+            $"{publicacion.Titulo} · {pagina.Nombre}",
+            Recortar(publicacion.Descripcion) ?? pagina.Bio ?? $"Un trabajo de {pagina.Nombre}.",
+            $"{Base}/{pagina.Direccion}/publicaciones/{publicacion.Id}",
+            UrlFoto(publicacion.Fotos.FirstOrDefault()),
+            EsPublicacion: true));
+    }
+
+    /// <summary>
+    /// La foto de una vista previa, en JPEG (D-68). Lleva «.jpg» en la ruta porque Cloudflare cachea por extensión.
+    /// </summary>
+    [HttpGet("fotos/{fotoId:guid}/vista-previa.jpg")]
+    [EndpointName("leerFotoVistaPrevia")]
+    [ApiExplorerSettings(IgnoreApi = true)]
+    public async Task<IActionResult> LeerFotoVistaPrevia(
+        Guid fotoId,
+        [FromServices] LeerFotoVistaPrevia leerFoto,
+        CancellationToken cancellationToken)
+    {
+        var jpeg = await leerFoto.EjecutarAsync(fotoId, cancellationToken);
+
+        if (jpeg is null)
+            return NotFound();
+
+        Response.Headers.CacheControl = $"public, max-age={_opciones.SegundosCacheFotos}";
+
+        return File(jpeg, "image/jpeg");
+    }
+
+    /// <summary>
+    /// El dominio con el que llegó el pedido: así las direcciones de la tarjeta andan igual por localhost, por el túnel
+    /// y con el dominio real. AllowedHosts limita qué dominios se aceptan, y la caché guarda una respuesta por dominio.
+    /// </summary>
+    private string Base => $"{Request.Scheme}://{Request.Host.ToUriComponent()}";
+
+    private string? UrlFoto(FotoConMedidas? foto) =>
+        foto is null ? null : $"{Base}/api/publico/fotos/{foto.Id}/vista-previa.jpg";
+
+    private ContentResult Html(VistaPrevia vista) =>
+        Content(HtmlVistaPrevia.Armar(ConCache(vista)), "text/html; charset=utf-8");
+
+    /// <summary>
+    /// El comienzo del texto, en una sola línea y cortado en una palabra, como el extracto del Blog.
+    /// </summary>
+    private string? Recortar(string? texto)
+    {
+        if (string.IsNullOrWhiteSpace(texto))
+            return null;
+
+        var linea = string.Join(' ', texto.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+
+        if (linea.Length <= _opciones.LargoExtracto)
+            return linea;
+
+        var corte = linea.LastIndexOf(' ', _opciones.LargoExtracto);
+        return $"{linea[..(corte > 0 ? corte : _opciones.LargoExtracto)]}…";
+    }
+
+    /// <summary>
     /// Una dirección mal formada o reservada no es ninguna página: 404, igual que una que no existe.
     /// </summary>
     private static DireccionPublica? DireccionValida(string direccion)

@@ -34,6 +34,25 @@ internal sealed class ProcesadorFotosNetVips : IProcesadorFotos
         return await Task.Run(() => Procesar(bytes), cancellationToken);
     }
 
+    public async Task<byte[]> AJpegAsync(Stream foto, CancellationToken cancellationToken)
+    {
+        using var memoria = new MemoryStream();
+        await foto.CopyToAsync(memoria, cancellationToken);
+        var bytes = memoria.ToArray();
+
+        return await Task.Run(() => AJpeg(bytes), cancellationToken);
+    }
+
+    private byte[] AJpeg(byte[] bytes)
+    {
+        using var imagen = Image.NewFromBuffer(bytes);
+
+        // JPEG no tiene transparencia: sin esto, libvips pinta de negro el fondo de un logo.
+        using var opaca = imagen.HasAlpha() ? imagen.Flatten(background: [255, 255, 255]) : imagen.Copy();
+
+        return opaca.JpegsaveBuffer(q: _opciones.CalidadJpeg, keep: Enums.ForeignKeep.None);
+    }
+
     private FotoProcesada Procesar(byte[] bytes)
     {
         using var imagen = Cargar(bytes);

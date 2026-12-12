@@ -80,6 +80,8 @@ internal sealed class ProcesadorFalso : IProcesadorFotos
             Enum.GetValues<TamanioFoto>()
                 .Select(tamanio => new VersionFoto(tamanio, [1, 2, 3], Ancho, Alto))
                 .ToList()));
+
+    public Task<byte[]> AJpegAsync(Stream foto, CancellationToken cancellationToken) => Task.FromResult<byte[]>([4, 5, 6]);
 }
 
 /// <summary>
@@ -88,5 +90,8 @@ internal sealed class ProcesadorFalso : IProcesadorFotos
 internal sealed class ProcesadorQueRechaza : IProcesadorFotos
 {
     public Task<FotoProcesada> ProcesarAsync(Stream original, CancellationToken cancellationToken) =>
+        throw new FotoInvalidaException("El archivo no es una imagen.");
+
+    public Task<byte[]> AJpegAsync(Stream foto, CancellationToken cancellationToken) =>
         throw new FotoInvalidaException("El archivo no es una imagen.");
 }

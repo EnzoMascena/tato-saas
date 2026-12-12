@@ -12,4 +12,10 @@ public interface IProcesadorFotos
     /// </summary>
     /// <exception cref="FotoInvalidaException">Si no es una imagen válida o supera los límites.</exception>
     Task<FotoProcesada> ProcesarAsync(Stream original, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Convierte una versión ya guardada a JPEG, para las vistas previas: WhatsApp no muestra WebP (D-68). Lo
+    /// transparente, como el fondo de un logo, queda blanco.
+    /// </summary>
+    Task<byte[]> AJpegAsync(Stream foto, CancellationToken cancellationToken);
 }
