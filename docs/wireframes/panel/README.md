@@ -20,5 +20,4 @@ Se sacaron el 12/12/2026 de la rama `feat/panel-escritorio`, con la API simulada
 
 ## Para la alta fidelidad
 
-- Los íconos de las fijadas, uno para los trabajos y otro para el blog (próximo PR).
 - Borrar una publicación (D-65) y el consentimiento solo en los trabajos (D-66) cambian la pantalla de edición: las capturas se actualizan con esos PR.
