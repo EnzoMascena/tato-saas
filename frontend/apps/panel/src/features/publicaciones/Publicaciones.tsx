@@ -89,10 +89,10 @@ export function Publicaciones() {
         <h1 className="text-xl font-semibold md:text-2xl">Publicaciones</h1>
 
         <div className="grid grid-cols-2 gap-2 md:flex">
-          <Link className={cn(buttonVariants(), 'px-4')} to={nueva(TipoPublicacion.Trabajo)}>
+          <Link className={cn(buttonVariants(), 'h-auto px-4 py-2 text-center whitespace-normal')} to={nueva(TipoPublicacion.Trabajo)}>
             Nuevo trabajo
           </Link>
-          <Link className={cn(buttonVariants({ variant: 'outline' }), 'px-4')} to={nueva(TipoPublicacion.Blog)}>
+          <Link className={cn(buttonVariants({ variant: 'outline' }), 'h-auto px-4 py-2 text-center whitespace-normal')} to={nueva(TipoPublicacion.Blog)}>
             Nueva entrada de blog
           </Link>
         </div>
@@ -123,7 +123,7 @@ export function Publicaciones() {
       ) : (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 md:gap-4">
           {publicaciones.map((publicacion) => (
-            <li key={publicacion.id}>
+            <li key={publicacion.id} className="min-w-0">
               <Tarjeta publicacion={publicacion} />
             </li>
           ))}
