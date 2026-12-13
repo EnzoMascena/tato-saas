@@ -194,6 +194,41 @@ internal sealed class ConsultasDelSitio : IConsultasDelSitio
         return deUnaPagina is { } estudioDeLaPagina ? new UbicacionFoto(estudioDeLaPagina, EsDePagina: true) : null;
     }
 
+    public async Task<IReadOnlyList<EntradaSitemap>> ListarParaSitemapAsync(CancellationToken cancellationToken)
+    {
+        // El sitemap es la lista pública de lo que se ve, así que junta a todos los estudios: como el resto de esta
+        // clase, saltea solo el filtro por estudio y deja afuera lo oculto (ConsultasDelSitioTests).
+        var paginas = await PaginasVisibles
+            .OrderBy(p => p.Direccion)
+            .Select(p => new { p.EstudioId, p.TatuadorId, p.Direccion, p.ActualizadaEn })
+            .ToListAsync(cancellationToken);
+
+        var paginasVisibles = PaginasVisibles;
+        var publicaciones = await _db.Publicaciones
+            .IgnoreQueryFilters([TatoDbContext.FiltroEstudio])
+            .AsNoTracking()
+            .Where(p => p.Estado == EstadoPublicacion.Publicada)
+            .Where(p => paginasVisibles.Any(pagina =>
+                pagina.EstudioId == p.EstudioId && pagina.TatuadorId == p.TatuadorId))
+            .Select(p => new { p.Id, p.EstudioId, p.TatuadorId, p.ActualizadaEn })
+            .ToListAsync(cancellationToken);
+
+        // Cada publicación va en la página de su artista o, sin artista, en la del estudio (RN-BLG-12). Las páginas
+        // visibles son pocas: el cruce se hace acá.
+        var direcciones = paginas.ToDictionary(p => (p.EstudioId, p.TatuadorId), p => p.Direccion.Valor);
+
+        return
+        [
+            .. paginas.Select(p => new EntradaSitemap(p.Direccion.Valor, p.ActualizadaEn)),
+            // Si la página se ocultó entre las dos consultas, sus publicaciones quedan afuera.
+            .. publicaciones
+                .Where(p => direcciones.ContainsKey((p.EstudioId, p.TatuadorId)))
+                .Select(p => new EntradaSitemap(
+                    $"{direcciones[(p.EstudioId, p.TatuadorId)]}/publicaciones/{p.Id}", p.ActualizadaEn))
+                .OrderBy(e => e.Ruta, StringComparer.Ordinal),
+        ];
+    }
+
     /// <summary>
     /// El comienzo del texto, cortado en el último espacio antes del largo pedido y con «…» si sigue.
     /// </summary>

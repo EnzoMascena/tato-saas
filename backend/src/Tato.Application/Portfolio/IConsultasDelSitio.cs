@@ -34,4 +34,10 @@ public interface IConsultasDelSitio
     /// o la de «Sobre» de una página visible. Null en cualquier otro caso.
     /// </summary>
     Task<UbicacionFoto?> UbicarFotoAsync(Guid fotoId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Todo lo que se ve en el sitio, de todos los estudios, para el sitemap: las páginas visibles y sus publicaciones
+    /// Publicadas (RN-BLG-01, RN-BLG-12).
+    /// </summary>
+    Task<IReadOnlyList<EntradaSitemap>> ListarParaSitemapAsync(CancellationToken cancellationToken);
 }

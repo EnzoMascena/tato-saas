@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Xml.Linq;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
@@ -218,6 +220,32 @@ public sealed class SitioController : ControllerBase
         Response.Headers.CacheControl = $"public, max-age={_opciones.SegundosCacheFotos}";
 
         return File(jpeg, "image/jpeg");
+    }
+
+    /// <summary>
+    /// El sitemap, para que los buscadores encuentren todas las páginas y publicaciones que se ven. Caddy lo sirve en
+    /// /sitemap.xml, y robots.txt lo anuncia (doc 07, 7.5). El front no lo usa, así que no va al OpenAPI.
+    /// </summary>
+    [HttpGet("sitemap.xml")]
+    [EndpointName("sitemap")]
+    [ApiExplorerSettings(IgnoreApi = true)]
+    [OutputCache(PolicyName = PoliticaCache)]
+    public async Task<IActionResult> Sitemap(
+        [FromServices] IConsultasDelSitio consultas,
+        CancellationToken cancellationToken)
+    {
+        var entradas = await consultas.ListarParaSitemapAsync(cancellationToken);
+
+        XNamespace ns = "http://www.sitemaps.org/schemas/sitemap/0.9";
+        var urlset = new XElement(
+            ns + "urlset",
+            entradas.Select(e => new XElement(
+                ns + "url",
+                new XElement(ns + "loc", $"{Base}/{e.Ruta}"),
+                new XElement(ns + "lastmod", e.ActualizadaEn.UtcDateTime.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)))));
+
+        return Content(
+            $"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n{ConCache(urlset)}", "application/xml; charset=utf-8");
     }
 
     /// <summary>

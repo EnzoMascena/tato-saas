@@ -288,6 +288,49 @@ public sealed class ConsultasDelSitioTests : IClassFixture<BaseDeDatosFixture>
         return await new ConsultasDelSitio(db).ObtenerPaginaAsync(direccion, CancellationToken.None);
     }
 
+    [Fact]
+    public async Task ListarParaSitemap_TraeLoVisibleDeTodosLosEstudiosConCadaPublicacionEnSuPagina()
+    {
+        // Arrange: el estudio A, con su página, la de una artista y publicaciones en cada estado.
+        var duenioA = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Duenio());
+        var (_, estudioA) = await duenioA.CrearPaginaVisibleAsync(delEstudio: true, NombreUnico("Alkimya"));
+        var publicadaA = await duenioA.PublicarNuevaAsync(new DatosPublicacion("Publicada"));
+        var borrador = await duenioA.CrearPublicacionAsync("Borrador");
+        var oculta = await duenioA.PublicarNuevaAsync(new DatosPublicacion("Oculta"));
+        await duenioA.OcultarAsync(oculta, (await duenioA.ObtenerAsync(oculta)).Version);
+
+        var belen = duenioA.Como(await duenioA.CrearArtistaAsync());
+        var (_, deBelen) = await belen.CrearPaginaVisibleAsync(delEstudio: false, NombreUnico("Belen"));
+        var publicadaBelen = await belen.PublicarNuevaAsync(
+            new DatosPublicacion("De Belén", TatuadorId: belen.Usuario.TatuadorId));
+
+        // El estudio B, con su página visible; el C, con la página oculta después de publicar.
+        var duenioB = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Duenio());
+        var (_, estudioB) = await duenioB.CrearPaginaVisibleAsync(delEstudio: true, NombreUnico("Ink"));
+        var publicadaB = await duenioB.PublicarNuevaAsync(new DatosPublicacion("Del B"));
+
+        var duenioC = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Duenio());
+        var (paginaC, estudioC) = await duenioC.CrearPaginaVisibleAsync(delEstudio: true, NombreUnico("Oculto"));
+        var publicadaC = await duenioC.PublicarNuevaAsync(new DatosPublicacion("De una página oculta"));
+        await duenioC.OcultarPaginaAsync(paginaC, (await duenioC.ObtenerPaginaAsync(paginaC)).Version);
+
+        // Act
+        await using var db = _baseDeDatos.CrearContexto(estudioId: null);
+        var rutas = (await new ConsultasDelSitio(db).ListarParaSitemapAsync(CancellationToken.None))
+            .Select(e => e.Ruta)
+            .ToList();
+
+        // Assert: de todos los estudios, cada publicación en su página (RN-BLG-12), y nada que no se vea (RN-BLG-01).
+        Assert.Contains($"{estudioA}", rutas);
+        Assert.Contains($"{estudioA}/publicaciones/{publicadaA}", rutas);
+        Assert.Contains($"{deBelen}", rutas);
+        Assert.Contains($"{deBelen}/publicaciones/{publicadaBelen}", rutas);
+        Assert.Contains($"{estudioB}", rutas);
+        Assert.Contains($"{estudioB}/publicaciones/{publicadaB}", rutas);
+        Assert.DoesNotContain(rutas, r => r.Contains($"{borrador}") || r.Contains($"{oculta}"));
+        Assert.DoesNotContain(rutas, r => r == $"{estudioC}" || r.Contains($"{publicadaC}"));
+    }
+
     private async Task<Pagina<PublicacionDelSitio>?> PublicacionesAsync(
         DireccionPublica direccion,
         TipoPublicacion tipo,
