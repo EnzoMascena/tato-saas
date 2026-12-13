@@ -101,7 +101,7 @@ Cada módulo es una carpeta dentro de cada proyecto (`Tato.Domain/Portfolio`, `T
 
 ### Sitio público y vistas previas
 
-WhatsApp, Instagram y Facebook no ejecutan JavaScript para armar la vista previa de un link. Por eso Caddy reconoce a esos robots por su User-Agent y les pasa el HTML que arma la API, con el título, la descripción y la foto de cada página y de cada publicación ya cargados (Open Graph, D-67). La foto va en JPEG, porque WhatsApp no muestra bien WebP (D-68). Las personas reciben el sitio de siempre. Falta el sitemap, en el paso 4 de la [hoja de ruta](#hoja-de-ruta-de-la-versión-1). Los endpoints públicos son de solo lectura y con caché; los del panel usan la cookie de sesión.
+WhatsApp, Instagram y Facebook no ejecutan JavaScript para armar la vista previa de un link. Por eso Caddy reconoce a esos robots por su User-Agent y les pasa el HTML que arma la API, con el título, la descripción y la foto de cada página y de cada publicación ya cargados (Open Graph, D-67). La foto va en JPEG, porque WhatsApp no muestra bien WebP (D-68). Las personas reciben el sitio de siempre. Para los buscadores, `/sitemap.xml` lista las páginas visibles y sus publicaciones, y `robots.txt` lo anuncia; el panel y los túneles piden que no se los indexe. Los endpoints públicos son de solo lectura y con caché; los del panel usan la cookie de sesión.
 
 ---
 
@@ -189,6 +189,7 @@ Lo que lee el sitio: sin sesión, de solo lectura y con caché. Solo sale lo vis
 | `GET` | `/api/publico/fotos/{fotoId}/{tamanio}.webp` | Una foto de una publicación Publicada de una página visible, o de una página visible. La extensión va en la ruta porque Cloudflare cachea por extensión |
 | `GET` | `/api/publico/vista-previa/{direccion}` y `…/publicaciones/{id}` | El HTML con Open Graph de una página o de una publicación, para los robots de las vistas previas (D-67). No está en el OpenAPI: el front no lo usa |
 | `GET` | `/api/publico/fotos/{fotoId}/vista-previa.jpg` | La foto de la vista previa, en JPEG (D-68) |
+| `GET` | `/api/publico/sitemap.xml` | El sitemap: las páginas visibles y sus publicaciones Publicadas, de todos los estudios, con el dominio del pedido. Caddy lo sirve en `/sitemap.xml`. No está en el OpenAPI |
 
 **Caché (D-57).** Las páginas y las publicaciones se guardan en la caché de salida del servidor, en memoria, que se vacía entera con cualquier cambio desde el panel. Para el navegador: los datos, `public, max-age=60`; las fotos, `public, max-age=3600`, que también guarda Cloudflare. Algo que se oculta deja de verse en el sitio en hasta un minuto, y su foto, por link directo, hasta una hora. Los tiempos se configuran en la sección `Sitio` de `appsettings.json`.
 
@@ -353,7 +354,7 @@ La fecha original, el 17/11/2026 (D-46), venció, y la versión 1 no tiene una f
 - [x] 1. «Mi página» en el panel
 - [x] 2. Listo para producción, en local (D-61): configuración, Docker Compose, backups y guía de despliegue (doc 08)
 - [ ] 3. El sitio público y las pruebas en celulares (el sitio está; faltan las pruebas)
-- [ ] 4. Vistas previas y SEO (las vistas previas están; faltan el sitemap y la portada de la raíz)
+- [x] 4. Vistas previas y SEO (la portada de la raíz quedó para después)
 - [ ] 5. Prueba del estudio piloto con un túnel temporal
 - [ ] 6. Hosting y dominio (P-18), cuando la app sea vendible y esté probada
 

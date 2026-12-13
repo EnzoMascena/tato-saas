@@ -1,6 +1,6 @@
 # El consentimiento, solo para los trabajos
 
-12/12/2026 · rama `feat/consentimiento-trabajos` · PR: — · Decisión: [D-66](../05_Decisiones_Glosario_y_Pendientes.md), que modifica D-54
+12/12/2026 · rama `feat/consentimiento-trabajos` · PR: #31 · Decisión: [D-66](../05_Decisiones_Glosario_y_Pendientes.md), que modifica D-54
 
 ## Por qué
 

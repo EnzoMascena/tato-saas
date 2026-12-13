@@ -60,6 +60,36 @@
 	}
 }
 
+# Lo que les pide a los buscadores el sitio (robots.txt): que recorran todo, salvo la API del panel, y dónde está el
+# sitemap, que arma la API. /api/publico queda permitido porque Google lo necesita para ver las páginas. Es un pedido,
+# no una protección: lo privado lo protege el inicio de sesión.
+(robots-sitio) {
+	handle /robots.txt {
+		respond <<TXT
+			User-agent: *
+			Allow: /api/publico/
+			Disallow: /api/
+			Sitemap: https://{host}/sitemap.xml
+			TXT 200
+	}
+
+	handle /sitemap.xml {
+		rewrite * /api/publico/sitemap.xml
+		import api
+	}
+}
+
+# El panel y los túneles piden que no se indexe nada: el panel es privado, y las direcciones de los túneles son
+# temporales (D-61).
+(robots-no) {
+	handle /robots.txt {
+		respond <<TXT
+			User-agent: *
+			Disallow: /
+			TXT 200
+	}
+}
+
 # Un front compilado (la carpeta va como argumento) y su /api, en el mismo host: la cookie __Host- del panel no se
 # comparte entre hosts.
 (front) {
@@ -84,16 +114,19 @@
 
 panel.{$DOMINIO} {
 	tls {$TLS}
+	import robots-no
 	import front /srv/panel
 }
 
 # Los túneles temporales del estudio piloto (D-61): Cloudflare pone el HTTPS y cloudflared llega por http. Los dos
 # llegan como *.trycloudflare.com, así que se distinguen por el puerto: el 80 es el panel y el 8081, el sitio.
 http://*.trycloudflare.com {
+	import robots-no
 	import front /srv/panel
 }
 
 http://*.trycloudflare.com:8081 {
+	import robots-no
 	import vista-previa
 	import front /srv/sitio
 }
@@ -101,6 +134,7 @@ http://*.trycloudflare.com:8081 {
 # El dominio principal es el sitio público, con una ruta por página (D-52).
 {$DOMINIO} {
 	tls {$TLS}
+	import robots-sitio
 	import vista-previa
 	import front /srv/sitio
 }

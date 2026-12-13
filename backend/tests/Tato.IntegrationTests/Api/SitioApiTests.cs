@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using System.Xml.Linq;
 using Tato.Domain.Portfolio;
 using Tato.IntegrationTests.Portfolio;
 
@@ -210,6 +211,31 @@ public sealed class SitioApiTests : IClassFixture<ApiFixture>
         Assert.DoesNotContain(
             fijada.ToString(), await visitante.GetStringAsync(lista), StringComparison.OrdinalIgnoreCase);
         Assert.Equal(HttpStatusCode.NotFound, (await visitante.GetAsync($"{lista}/{fijada}")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Sitemap_EsUnXmlConLasDireccionesDelDominioDelPedido()
+    {
+        // Arrange
+        var duenio = await PanelAsync();
+        var (_, direccion) = await duenio.CrearPaginaVisibleAsync(delEstudio: true, NombreUnico("Alkimya"));
+        var id = await duenio.PublicarNuevaAsync(new DatosPublicacion("Espiral"));
+        using var cliente = _api.CrearCliente();
+
+        // Act
+        var respuesta = await cliente.GetAsync("/api/publico/sitemap.xml");
+
+        // Assert: el formato de sitemaps.org, con la página y su publicación, y la fecha en aaaa-mm-dd.
+        Assert.Equal(HttpStatusCode.OK, respuesta.StatusCode);
+        Assert.Equal("application/xml", respuesta.Content.Headers.ContentType?.MediaType);
+        var xml = XDocument.Parse(await respuesta.Content.ReadAsStringAsync());
+        XNamespace ns = "http://www.sitemaps.org/schemas/sitemap/0.9";
+        Assert.Equal(ns + "urlset", xml.Root!.Name);
+        var urls = xml.Root.Elements(ns + "url").ToList();
+        var locs = urls.Select(u => u.Element(ns + "loc")!.Value).ToList();
+        Assert.Contains($"https://localhost/{direccion}", locs);
+        Assert.Contains($"https://localhost/{direccion}/publicaciones/{id}", locs);
+        Assert.All(urls, u => Assert.Matches(@"^\d{4}-\d{2}-\d{2}$", u.Element(ns + "lastmod")!.Value));
     }
 
     /// <summary>

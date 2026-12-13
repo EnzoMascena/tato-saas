@@ -4,7 +4,7 @@ Requerimientos de la primera entrega: las páginas públicas del estudio y de su
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 2.15 | 12 de diciembre de 2026 | Aprobado para la versión 1 | Docs 01, 04, 05, 06, 08 y 09 |
+| 2.16 | 13 de diciembre de 2026 | Aprobado para la versión 1 | Docs 01, 04, 05, 06, 08 y 09 |
 
 > **Prioridad (D-46, D-60):** el blog es la primera entrega, y el MVP de gestión sigue después. La fecha original, el **17 de noviembre de 2026**, venció. La versión 1 no tiene una fecha nueva: lo que falta se ordena por prioridad en la sección 11 y en el doc 09.
 
@@ -73,7 +73,7 @@ Una página pública por estudio y por artista, parecida a un perfil de Instagra
 
 - **Una página por estudio y una por cada artista** que trabaja en él. Son independientes: cada una muestra solo su propio contenido (RN-BLG-12).
 - **La misma estructura para todas** (sección 7). Cada una va a tener su diseño visual propio (colores, tipografías, ornamentos), configurado por página y no en el código.
-- **Dirección:** un dominio de la plataforma con una ruta por página, por ejemplo `plataforma.com/alkimya` y `plataforma.com/inkmortal`. La ruta sale del nombre que elige cada uno (RN-BLG-07). En la raíz del dominio hay una portada simple de la plataforma.
+- **Dirección:** un dominio de la plataforma con una ruta por página, por ejemplo `plataforma.com/alkimya` y `plataforma.com/inkmortal`. La ruta sale del nombre que elige cada uno (RN-BLG-07). En la raíz del dominio va a haber una portada simple de la plataforma; queda para después, y mientras tanto la raíz dice que la página no existe.
 - **Relación entre páginas:** la del estudio muestra a sus artistas, y la de cada artista enlaza al estudio donde trabaja (sección 7.4).
 
 ---
@@ -143,7 +143,7 @@ WhatsApp, Instagram y Facebook no ejecutan JavaScript para armar la vista previa
 | Una página o sus pestañas | El nombre | La bio, o «Los trabajos de…» | La foto o logo |
 | Una publicación | El título y el nombre de la página | El comienzo del texto, o la bio | La portada |
 
-Solo esos robots reciben este HTML (D-67), y la foto va en JPEG (D-68). Implementado; faltan el sitemap y la portada de la raíz.
+Solo esos robots reciben este HTML (D-67), y la foto va en JPEG (D-68). Para los buscadores, el sitio tiene `/sitemap.xml` con las páginas visibles y sus publicaciones, de todos los estudios, y `robots.txt` lo anuncia. El panel y los túneles piden que no se los indexe. Implementado.
 
 ---
 
@@ -210,7 +210,7 @@ La fecha del 17/11/2026 (D-46) venció, y la versión 1 no tiene una fecha nueva
 | 1 | «Mi página» en el panel. | Listo. |
 | 2 | Preparación para producción, con todo levantado en local con Docker Compose (D-61). | Listo (doc 08): Docker Compose, backups y túnel para el estudio piloto. |
 | 3 | El sitio público y las pruebas en celulares. | El sitio, listo según el wireframe, sin diseño visual. Faltan las pruebas en celulares. |
-| 4 | Vistas previas y SEO. | En curso: las vistas previas, listas (D-67, D-68). Faltan el sitemap y la portada de la raíz. |
+| 4 | Vistas previas y SEO. | Listo: las vistas previas (D-67, D-68), el sitemap y `robots.txt`. La portada de la raíz queda para después. |
 | 5 | Prueba del estudio piloto con un túnel temporal. | Pendiente. |
 | 6 | Hosting y dominio (P-18), cuando la app sea vendible y esté probada. | En pausa (D-61). |
 
@@ -279,6 +279,7 @@ Salen del Instagram de cada uno. Se usan en la etapa de diseño, después de apr
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 2.16 | 13/12/2026 | El sitemap y `robots.txt` (sección 7.5). La portada de la raíz queda para después (sección 4). |
 | 2.15 | 12/12/2026 | Las vistas previas, implementadas (sección 7.5). Decisiones D-67 y D-68. |
 | 2.14 | 12/12/2026 | En el celular, las pestañas también se pasan deslizando el dedo (sección 7.2). |
 | 2.13 | 12/12/2026 | Decisión D-65: eliminar una publicación (RN-BLG-06, sección 8). |

@@ -1,6 +1,6 @@
 # Eliminar una publicación
 
-12/12/2026 · rama `feat/borrar-publicacion` · PR: — · Decisión: [D-65](../05_Decisiones_Glosario_y_Pendientes.md)
+12/12/2026 · rama `feat/borrar-publicacion` · PR: #32 · Decisión: [D-65](../05_Decisiones_Glosario_y_Pendientes.md)
 
 ## Por qué
 
