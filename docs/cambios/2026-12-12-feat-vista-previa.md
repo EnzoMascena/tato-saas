@@ -1,6 +1,6 @@
 # Las vistas previas de los links
 
-12/12/2026 · rama `feat/vista-previa` · PR: — · Decisiones: [D-67 y D-68](../05_Decisiones_Glosario_y_Pendientes.md)
+12/12/2026 · rama `feat/vista-previa` · PR: #34 · Decisiones: [D-67 y D-68](../05_Decisiones_Glosario_y_Pendientes.md)
 
 ## Por qué
 

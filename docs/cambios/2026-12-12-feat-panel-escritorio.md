@@ -1,6 +1,6 @@
 # El panel en la computadora
 
-12/12/2026 · rama `feat/panel-escritorio` · PR: — · Sin decisiones nuevas
+12/12/2026 · rama `feat/panel-escritorio` · PR: #29 · Sin decisiones nuevas
 
 ## Por qué
 

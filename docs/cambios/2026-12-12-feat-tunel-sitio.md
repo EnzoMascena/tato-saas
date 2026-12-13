@@ -1,6 +1,6 @@
 # El sitio por el túnel
 
-12/12/2026 · rama `feat/tunel-sitio` · PR: — · Usa [D-61](../05_Decisiones_Glosario_y_Pendientes.md)
+12/12/2026 · rama `feat/tunel-sitio` · PR: #33 · Usa [D-61](../05_Decisiones_Glosario_y_Pendientes.md)
 
 ## Por qué
 
