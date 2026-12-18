@@ -4,7 +4,7 @@ Entidades, atributos, relaciones y puntos a revisar.
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 1.7 | 12 de diciembre de 2026 | Versión 1 implementada · MVP en borrador, pendiente de revisión (P-01) | Docs 02, 03, 05, 06 y 07 |
+| 1.8 | 17 de diciembre de 2026 | Versión 1 implementada · MVP en borrador, pendiente de revisión (P-01) | Docs 02, 03, 05, 06 y 07 |
 
 > **Estado:** la parte de la versión 1 (blog y base del sistema, sección 2) refleja lo implementado en los cortes 1 y 2. La Página pública está implementada, con sus dos fotos (R-16). La parte del MVP (sección 3) sigue en borrador y pendiente de revisión (P-01): es un punto de partida para la discusión, no el diseño final. Las reglas de negocio de los documentos 02, 03 y 07 tienen prioridad sobre este documento.
 
@@ -333,9 +333,13 @@ erDiagram
 | R-11 | Estilo y zona del cuerpo: pasar de texto libre a catálogos por estudio. | Resuelto: catálogos por estudio, con valores iniciales. |
 | R-12 | Tablas técnicas (outbox, eventos recibidos, auditoría y claves de cifrado de las sesiones): ubicación y tiempo de retención. | Abierto |
 | R-13 | Cifrado de las columnas con datos sensibles de clientes, según lo que se defina en P-13. | Abierto |
-| R-14 | Tema visual de cada página pública (colores, tipografías, ornamentos): columnas en la Página pública o una tabla aparte. Se define con el diseño visual. | Abierto |
-| R-15 | Datos repetidos entre Tatuador y Página pública (nombre artístico, bio, Instagram). Propuesta: la página guarda los suyos, y el perfil Tatuador queda para el uso interno del MVP, como el calendario. | Abierto |
+| R-14 | Tema visual de cada página pública (colores, tipografías, ornamentos): columnas en la Página pública o una tabla aparte. | Definido por D-70: cada página guarda qué tema usa (uno a medida o el base), y los temas viven en el código del sitio. Se cierra en el bloque de temas |
+| R-15 | Datos repetidos entre Tatuador y Página pública (nombre artístico, bio, Instagram). Propuesta: la página guarda los suyos, y el perfil Tatuador queda para el uso interno del MVP, como el calendario. | Abierto: con D-75 conviene resolverlo junto con R-17 |
 | R-16 | La foto o logo y la foto de «Sobre» de cada página reutilizan el procesamiento de fotos (WebP en varios tamaños), con claves propias en el almacenamiento. | Resuelto: cada una es un objeto de valor (Id, ancho y alto) en tres columnas que admiten null de la Página pública. Se procesan como las de las publicaciones, con la clave `estudios/{estudio}/paginas/{foto}/{tamaño}.webp`. |
+| R-17 | Tatuadores en varios estudios (D-75): la cuenta y la página del tatuador dejan de depender de un estudio; la pertenencia a un estudio pasa a ser una relación, con su invitación; y una publicación del estudio guarda los tatuadores que la hicieron. Cambia el aislamiento por estudio (D-42) para la cuenta y la página del tatuador. Falta definir cómo se pasan los datos del estudio piloto. | Abierto: se diseña antes del código |
+| R-18 | Visitas (D-74): un contador por publicación y por día, sin datos de quién la vio. | Abierto |
+| R-19 | Ubicación de las páginas (D-73): el link de Google Maps y sus coordenadas, y la ubicación y los horarios también en las páginas de los artistas. | Abierto |
+| R-20 | Suspensión de usuarios (D-69): un estado en el usuario, que se controla al iniciar sesión. | Abierto |
 
 ---
 
@@ -343,6 +347,7 @@ erDiagram
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.8 | 17/12/2026 | Puntos R-17 a R-20 por la ampliación de la versión 1 (D-71): tatuadores en varios estudios, visitas, ubicación con mapa y suspensión. R-14 queda definido por D-70. |
 | 1.7 | 12/12/2026 | Una publicación se puede eliminar, con sus fotos (D-65): la excepción a «sin borrados operativos». |
 | 1.6 | 29/10/2026 | Se resuelve R-16: la foto o logo y la foto de «Sobre» de cada página, con su clave en el almacenamiento. sobre_foto pasa a llamarse foto_sobre, como en el código. |
 | 1.5 | 29/10/2026 | El estado de la Publicación queda al día: el tipo y el texto de 2200 caracteres ya estaban implementados. |
