@@ -4,7 +4,7 @@ Dónde está el proyecto, qué falta para la versión 1 y en qué orden se sigue
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 1.13 | 13 de diciembre de 2026 | Propuesta | Docs 01 a 08 |
+| 1.14 | 17 de diciembre de 2026 | Propuesta | Docs 01 a 08 |
 
 > **Sin fechas comprometidas (D-60).** La fecha de la versión 1 (D-46, 17/11/2026) venció. Este documento ordena lo que falta por prioridad y dependencia, sin fechas nuevas. Las fechas que aparecen en la sección 7 son historia, no compromisos.
 
@@ -17,12 +17,19 @@ Dónde está el proyecto, qué falta para la versión 1 y en qué orden se sigue
 ## 1. Resumen
 
 - **Qué es:** un SaaS multi-tenant para estudios de tatuajes. La primera entrega es el **blog y portfolio público**, parecido a Instagram, con un **panel** para cargar el contenido. Después llega el **MVP de gestión**: agenda, señas, clientes, tatuajes y sesiones.
-- **Qué está hecho:** todo el backend de la versión 1, salvo las vistas previas, y la preparación para producción, en local (D-61). En el panel: inicio de sesión, «Mis publicaciones», crear y editar publicaciones con fotos, y «Mi página». El sitio público, para el celular y el escritorio, sin diseño visual.
-- **Qué falta para terminar la versión 1:**
-  1. Las pruebas del sitio público en celulares, y su diseño visual.
-  2. Las vistas previas (Open Graph) y el sitemap.
+- **Qué está hecho:** todo lo planeado al principio para la versión 1, incluidas las vistas previas y el sitemap, y la preparación para producción, en local (D-61). En el panel: inicio de sesión, «Mis publicaciones», crear y editar publicaciones con fotos, y «Mi página». El sitio público, para el celular y el escritorio, sin diseño visual.
+- **Qué falta para terminar la versión 1:** la ampliación (D-71), en este orden:
+  1. Los comandos de consola para administrar (D-76).
+  2. El formato de texto (D-72).
+  3. El mapa, y la ubicación y los horarios para los artistas (D-73).
+  4. Las visitas (D-74).
+  5. La suspensión de usuarios (D-69).
+  6. Los tatuadores en varios estudios (D-75), con el modelo diseñado antes (R-17).
+  7. Los temas a medida (D-70), con el diseño de alta fidelidad aprobado.
+
+  Después, la prueba con el estudio piloto.
 - **Qué bloquea:** nada externo por ahora. El hosting y el dominio (P-18) quedan en pausa por D-61 y se retoman cuando la app sea vendible y el estudio piloto la haya probado.
-- **Rumbo propuesto:** terminar la versión 1 con los recortes del doc 07, en el orden de la sección 10. El MVP de gestión se retoma después.
+- **Rumbo propuesto:** terminar la versión 1 ampliada (D-71), en el orden de la sección 10. El MVP de gestión se retoma después.
 
 ---
 
@@ -30,7 +37,7 @@ Dónde está el proyecto, qué falta para la versión 1 y en qué orden se sigue
 
 ### Producto
 
-Plataforma web SaaS **multi-tenant** para la gestión operativa de estudios de tatuajes (doc 01). Cada estudio es un *tenant* aislado. La facturación es **por asiento** (D-02), y un Dueño que también tatúa ocupa un solo asiento. Los planes y los precios están a definir.
+Plataforma web SaaS **multi-tenant** para la gestión operativa de estudios de tatuajes (doc 01). Cada estudio es un *tenant* aislado. La facturación es **por asiento** (D-02), y un Dueño que también tatúa ocupa un solo asiento. Para la versión 1 se le vende al tatuador su usuario, con pago inicial y mantenimiento, y el diseño a medida de su página (D-76, D-70). Los precios y el cobro están pendientes (P-31).
 
 ### Estudio piloto
 
@@ -40,11 +47,11 @@ Un estudio con dos Dueños que también son Tatuadores. Funciona como tester. El
 
 | Entrega | Contenido | Estado |
 | --- | --- | --- |
-| **Versión 1 · Blog y portfolio** (doc 07) | Páginas públicas del estudio y de cada artista, con las pestañas Trabajos, Blog y «Sobre». Panel privado pensado primero para el celular. Fotos optimizadas, Open Graph y sitemap. Alta de estudios y usuarios por consola | **En curso**, alrededor de dos tercios (sección 4) |
+| **Versión 1 · Blog y portfolio** (doc 07) | Páginas públicas del estudio y de cada artista, con las pestañas Trabajos, Blog y «Sobre». Panel privado pensado primero para el celular. Fotos optimizadas, Open Graph y sitemap. Alta de estudios y usuarios por consola. Ampliada por D-71: formato de texto, mapa, visitas, suspensión, tatuadores en varios estudios y temas a medida | **En curso:** lo planeado al principio, listo; falta la ampliación |
 | **MVP de gestión** (docs 01 a 03) | Agenda y Turnos con señas, Clientes, Tatuajes, Sesiones con walk-ins, roles y notificaciones in-app | Especificado, con pendientes abiertos (P-01 a P-13) |
 | **Después** | «Publicar en blog» desde un tatuaje finalizado, diseños disponibles, fechas de viaje, videos, dominio propio por página, la portada de la raíz, Finanzas, Mercado Pago, WhatsApp, reserva online, doble factor y alta de estudios por autoservicio | Postergado (D-48, doc 07 3.2) |
 
-Quedan fuera de la versión 1 a propósito (D-48): los diseños disponibles (P-22), las próximas fechas (P-23), los videos, los filtros, el WhatsApp por trabajo (RN-BLG-08), el dominio propio y el diseño visual propio de cada página (D-49). Este último es el primer recorte, y ya está aplicado.
+Quedan fuera de la versión 1 a propósito (D-48): los diseños disponibles (P-22), las próximas fechas (P-23), los videos, los filtros, el WhatsApp por trabajo (RN-BLG-08), el dominio propio y el registro abierto (D-76). El diseño propio de cada página había sido el primer recorte, y vuelve con D-70.
 
 ---
 
@@ -121,6 +128,7 @@ Están postergadas RN-BLG-08 y RN-BLG-10.
 | Panel en la computadora | Barra fija con la foto y el nombre, secciones arriba, contenido centrado y publicaciones en grilla | — | Hecho |
 | **Sitio público** | Encabezado, Trabajos, Blog, detalle, «Sobre» y tema común | — | **Hecho** según el wireframe, en grises. Faltan el diseño visual y las pruebas en celulares |
 | **Vistas previas y SEO** | HTML con Open Graph desde la API, imagen JPEG liviana para WhatsApp, sitemap y portada de la raíz | — | **Hecho:** las vistas previas (D-67, D-68), el sitemap y `robots.txt`. La portada de la raíz, para después |
+| **Ampliación (D-71)** | Comandos de consola (D-76), formato de texto (D-72), mapa (D-73), visitas (D-74), suspensión (D-69), tatuadores en varios estudios (D-75) y temas a medida (D-70) | — | **Pendiente,** en ese orden |
 
 Todas las ramas están mergeadas en `main`. No hay pull requests ni issues abiertos.
 
@@ -140,12 +148,12 @@ Es una estimación por esfuerzo:
 
 | Parte | Avance | Qué le falta |
 | --- | --- | --- |
-| Backend | ~90 % | Open Graph |
-| Panel | Listo | Nada, para la versión 1 |
+| Backend | Lo planeado al principio, listo | La ampliación (D-71) |
+| Panel | Lo planeado al principio, listo | La ampliación (D-71) |
 | Sitio | Funciona | Diseño visual y pruebas en celulares |
 | Infraestructura | Lista en local (D-61) | El servidor, al reabrir P-18 |
 
-En conjunto, lo que más falta son las vistas previas, el diseño visual y la prueba con el estudio.
+En conjunto, lo que más falta es la ampliación (D-71), en especial los tatuadores en varios estudios (D-75), que toca la base del sistema, y después la prueba con el estudio.
 
 ### Tamaño
 
@@ -202,6 +210,9 @@ Todas las decisiones están en el doc 05. Las principales:
 | D-58 | Cliente de la API con Orval, desde `openapi.json` versionado |
 | D-59 | Fotos achicadas en el navegador a 2048 px, subidas de a una y ordenadas con ↑ y ↓ |
 | D-61 | Todo en local con Docker hasta que el producto esté terminado; P-18 en pausa |
+| D-65, D-66 | Eliminar una publicación con sus fotos. El consentimiento, solo para los trabajos |
+| D-67, D-68 | Vistas previas: los robots reciben el HTML con Open Graph, y la foto va en JPEG |
+| D-69 a D-76 | La ampliación de la versión 1 (D-71): suspensión, temas a medida, formato de texto, mapa, visitas, tatuadores en varios estudios, y cuentas por consola con el modelo de venta |
 
 ### Pendientes de la versión 1
 
@@ -210,12 +221,13 @@ Todas las decisiones están en el doc 05. Las principales:
 | P-18 | Hosting y dominio | **En pausa (D-61)** hasta que la app sea vendible y el estudio piloto la haya probado. Al reabrirlo: elegir el **nombre de la plataforma**, verificar el dominio y contratar el VPS. La planilla de hosting recomienda Hostinger KVM 2 en Brasil, con Hetzner CX23 como alternativa mes a mes. Hay que **recotizar**: con la cotización anterior, la renovación pagada con tarjeta en pesos se pasaba del presupuesto |
 | — | Nombre del estudio | Confirmar cómo se escribe, porque de ahí sale la dirección de su página (RN-BLG-07), que después no conviene cambiar |
 | — | Contenido real | Fotos con permiso de los clientes, bios, textos de «Sobre», foto o logo, ubicación y horarios. El doc 07 lo marca como el cuello de botella |
-| — | Revisión del wireframe | Respuesta del estudio piloto sobre el wireframe del sitio |
+| — | Revisión del diseño | Respuesta sobre el diseño de alta fidelidad, que define los temas (D-70) |
+| P-31 | Precios y cobro | Cuánto salen el usuario, el mantenimiento y un diseño a medida, y cómo se cobra. Antes de empezar a cobrar |
 
 ### Abiertos que no bloquean
 
 - **P-25** (marca de agua) y **P-26** (permiso de los clientes): la planilla de hosting los daba por resueltos, sin marca de agua y con el permiso confirmado al publicar. Si el estudio piloto lo confirma, se cierran sin trabajo.
-- **P-29** (artista sin estudio) y **P-30** (moderación de páginas): después de la versión 1.
+- **P-30** (moderación de páginas): después de la versión 1. **P-29** (artista sin estudio) se resolvió con D-75.
 
 ### Del MVP
 
@@ -259,6 +271,7 @@ Todas las decisiones están en el doc 05. Las principales:
 4. **El contenido:** aunque el software esté listo, sin fotos y textos no hay portfolio para mostrar.
 5. **Todo depende de la PC del desarrollador** mientras dure D-61: las pruebas del estudio piloto solo andan con ella prendida, y los datos de prueba se pierden si se rompe el disco y no hay backups fuera de ella. Al reabrir P-18, la renovación del VPS puede pasarse del presupuesto si se paga con tarjeta en pesos.
 6. **El alcance del MVP:** tiene muchos pendientes de definición. Si se arranca sin cerrarlos, hay que rehacer.
+7. **La ampliación de la versión 1 (D-71)** la corre varias semanas. Lo más riesgoso es D-75 (tatuadores en varios estudios), porque cambia el aislamiento por estudio: se diseña antes del código (R-17), y va después de lo chico.
 
 ### Deuda técnica
 
@@ -313,23 +326,25 @@ Por ejemplo, un servicio gestionado en lugar de un VPS. Choca con SQL Server: lo
 
 Opción A, en orden de prioridad. Cada paso depende de los anteriores, salvo donde dice «en paralelo».
 
-| # | Paso | Quién | Esfuerzo estimado |
+| # | Paso | Quién | Estado |
 | --- | --- | --- | --- |
-| 1 | **Bloque 5:** «Mi página» en el panel | Desarrollador | **Hecho** |
-| 2 | En paralelo: el estudio piloto **junta el contenido**, confirma cómo se escribe su nombre y responde sobre el wireframe, P-25 y P-26 | Estudio piloto | Continuo |
-| 3 | **Bloque 4 en local (D-61):** `.gitignore` de la raíz antes del `.env`, Dockerfile, Docker Compose (SQL Server Express, API y Caddy con el panel), volúmenes para datos, fotos y claves de Data Protection, encabezados del proxy, health check, HSTS, migraciones, backups con prueba de restauración y `docs/08_Despliegue.md` | Desarrollador | **Hecho** (doc 08) |
-| 4 | Crear el estudio y las cuentas del piloto en el entorno local | Desarrollador | 1 sesión |
-| 5 | **Sitio mínimo:** tema común, encabezado con contacto, Trabajos y detalle. Después, Blog y «Sobre» | Desarrollador | **Hecho**, sin diseño visual |
-| 6 | **Vistas previas y SEO:** HTML con Open Graph desde la API, imagen JPEG liviana y sitemap. Se prueba con WhatsApp e Instagram a través del túnel, que es público: sus robots llegan sin iniciar sesión | Desarrollador | 2 sesiones |
-| 7 | **Prueba del estudio piloto** desde el celular, con un túnel temporal de Cloudflare (Quick Tunnel): una dirección al azar que se les pasa cada vez que se levanta, y el panel pide iniciar sesión | Desarrollador y estudio piloto | Continuo |
-| 8 | CI mínima (build, tests y format) y protección de `main` | Desarrollador | **Hecha** la CI; la protección de `main` se activa en GitHub |
-| 9 | Sumar al repositorio el wireframe de computadora y poner al día la planilla de hosting | Desarrollador | 1 sesión, antes del paso 5 |
-| 10 | **Reabrir P-18** cuando la app sea vendible y esté probada: nombre de la plataforma, dominio, recotizar y contratar el servidor, y llevar el mismo compose | Desarrollador y estudio piloto | 1 a 2 días, más el despliegue |
-| 11 | Después de la versión 1: retomar el MVP, cerrando P-01 a P-13 con el estudio piloto | Desarrollador y estudio piloto | — |
+| 1 | Panel, preparación para producción en local, sitio público, vistas previas y SEO | Desarrollador | **Hecho** |
+| 2 | En paralelo: el estudio piloto **carga el contenido** con lo que hay, confirma cómo se escribe su nombre y responde P-25 y P-26 | Estudio piloto | Continuo |
+| 3 | **Comandos de consola** (D-76): listar y editar estudios y usuarios, cambiar la contraseña | Desarrollador | Siguiente |
+| 4 | **Formato de texto** (D-72) | Desarrollador | Pendiente |
+| 5 | **Mapa**, y ubicación y horarios para los artistas (D-73) | Desarrollador | Pendiente |
+| 6 | **Visitas** (D-74) | Desarrollador | Pendiente |
+| 7 | **Suspensión de usuarios** (D-69), con sus comandos | Desarrollador | Pendiente, antes de cobrar |
+| 8 | **Tatuadores en varios estudios** (D-75): primero el diseño del modelo (R-17) y después el código, en varios PR | Desarrollador | Pendiente |
+| 9 | **Temas a medida** (D-70), con el diseño de alta fidelidad aprobado | Desarrollador | Pendiente |
+| 10 | **Precios y cobro** (P-31) | Desarrollador | Antes de cobrar |
+| 11 | **Prueba del estudio piloto** desde el celular, con los túneles temporales (doc 08, 5) | Desarrollador y estudio piloto | Continuo |
+| 12 | **Reabrir P-18** cuando la app sea vendible y esté probada: nombre de la plataforma, dominio, recotizar y contratar el servidor, y llevar el mismo compose | Desarrollador y estudio piloto | 1 a 2 días, más el despliegue |
+| 13 | Después de la versión 1: retomar el MVP, cerrando P-01 a P-13 con el estudio piloto | Desarrollador y estudio piloto | — |
 
 **Para que no se vuelva a trabar:**
 
-- No contratar nada antes del paso 10 (D-61): todo lo anterior se hace y se prueba en local.
+- No contratar nada antes del paso 12 (D-61): todo lo anterior se hace y se prueba en local.
 - Sostener un ritmo regular de sesiones cortas en lugar de sesiones largas con pausas largas.
 - Si el sitio se alarga, aplicar los recortes del doc 07, primero Blog y después «Sobre», y salir igual.
 
@@ -354,6 +369,7 @@ Opción A, en orden de prioridad. Cada paso depende de los anteriores, salvo don
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.14 | 17/12/2026 | La ampliación de la versión 1 (D-71) y sus decisiones, D-69 a D-76: resumen, entregas, estado, pendientes (P-31), riesgos y próximos pasos. |
 | 1.13 | 13/12/2026 | El sitemap y `robots.txt`: el paso de las vistas previas y el SEO, hecho. La portada de la raíz, para después. |
 | 1.12 | 12/12/2026 | Las vistas previas, hechas (D-67, D-68). |
 | 1.11 | 12/12/2026 | El sitio, también por el túnel, para probarlo en celulares. |
