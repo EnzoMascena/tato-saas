@@ -5,7 +5,7 @@ Plataforma SaaS multi-tenant para la gestión de estudios de tatuajes.
 La primera entrega es el **blog y portfolio público**: una página parecida a un perfil de Instagram para cada estudio y para cada artista. Sobre la misma base llega después el **MVP de gestión**: agenda, señas, clientes, tatuajes y sesiones.
 
 > **Estado:** en desarrollo. La versión 1 (blog) tenía que estar online el **17 de noviembre de 2026** (D-46). Esa fecha venció, y no hay una nueva (D-60): lo que falta se ordena por prioridad en la [hoja de ruta](#hoja-de-ruta-de-la-versión-1) y en el [doc 09](docs/09_Estado_y_Rumbo.md). Hasta que el producto esté terminado, todo corre en local con Docker y no se contrata hosting (D-61).
-> Listo: login, estudios, usuarios, aislamiento por estudio y el backend del panel: publicaciones con fotos, tipo Trabajo o Blog, permisos por página y «Mi página», con la foto o logo y la foto de «Sobre». También los endpoints del sitio público, con caché, y en el panel, el inicio de sesión, «Mis publicaciones», crear, editar y eliminar publicaciones (D-65), con fotos, consentimiento en los trabajos (D-66) y publicar, y «Mi página»: los datos, las dos fotos, la dirección y mostrarla u ocultarla. También la preparación para producción, en local (D-61): Docker Compose con SQL Server Express, la API y Caddy, la IP real detrás del proxy, `/api/salud`, claves de sesión persistentes (D-62), migraciones con un bundle (D-63), backups con copia a otro disco (D-64) y un túnel para el estudio piloto. Y el sitio público, para el celular y el escritorio: las páginas con Trabajos, Blog y «Sobre», y el detalle, todavía sin diseño visual. El panel también se adapta a la computadora. Sigue: probarlo en celulares y las vistas previas.
+> Listo: login, estudios, usuarios, aislamiento por estudio y el backend del panel: publicaciones con fotos, tipo Trabajo o Blog, permisos por página y «Mi página», con la foto o logo y la foto de «Sobre». También los endpoints del sitio público, con caché, y en el panel, el inicio de sesión, «Mis publicaciones», crear, editar y eliminar publicaciones (D-65), con fotos, consentimiento en los trabajos (D-66) y publicar, y «Mi página»: los datos, las dos fotos, la dirección y mostrarla u ocultarla. También la preparación para producción, en local (D-61): Docker Compose con SQL Server Express, la API y Caddy, la IP real detrás del proxy, `/api/salud`, claves de sesión persistentes (D-62), migraciones con un bundle (D-63), backups con copia a otro disco (D-64) y un túnel para el estudio piloto. Y el sitio público, para el celular y el escritorio: las páginas con Trabajos, Blog y «Sobre», y el detalle, todavía sin diseño visual. El panel también se adapta a la computadora. Y las vistas previas de los links, el sitemap y `robots.txt`. Sigue la ampliación de la versión 1 (D-71): comandos de consola, formato de texto, mapa, visitas, suspensión, tatuadores en varios estudios y temas a medida.
 
 ---
 
@@ -25,6 +25,7 @@ Cada estudio que usa la plataforma es un *tenant* aislado: sus usuarios, conteni
 - **Fotos optimizadas** al subirlas (tamaño de galería, de detalle y miniatura). El sitio nunca sirve los originales.
 - **Vistas previas y SEO**: cada página pública sale con título, descripción y foto (Open Graph), más un sitemap.
 - **Base del sistema**: login, estudios, usuarios y aislamiento por estudio, que después reutiliza el MVP.
+- **Ampliación (D-71), en camino:** negrita y cursiva en los textos, el mapa de la ubicación, las visitas de cada publicación con un ojito, tatuadores en varios estudios con crédito en cada trabajo, un diseño a medida para cada página, y comandos de consola para administrar cuentas, incluida la suspensión.
 
 El alcance completo, con las pantallas y las reglas, está en el [doc 07](docs/07_Blog_y_Portfolio_Publico.md).
 
@@ -355,8 +356,9 @@ La fecha original, el 17/11/2026 (D-46), venció, y la versión 1 no tiene una f
 - [x] 2. Listo para producción, en local (D-61): configuración, Docker Compose, backups y guía de despliegue (doc 08)
 - [ ] 3. El sitio público y las pruebas en celulares (el sitio está; faltan las pruebas)
 - [x] 4. Vistas previas y SEO (la portada de la raíz quedó para después)
-- [ ] 5. Prueba del estudio piloto con un túnel temporal
-- [ ] 6. Hosting y dominio (P-18), cuando la app sea vendible y esté probada
+- [ ] 5. La ampliación (D-71): comandos de consola, formato de texto, mapa, visitas, suspensión, tatuadores en varios estudios y temas a medida
+- [ ] 6. Prueba del estudio piloto con un túnel temporal
+- [ ] 7. Hosting y dominio (P-18), cuando la app sea vendible y esté probada
 
 El primer recorte ya está aplicado: las tres páginas arrancan con un tema visual común, y el diseño propio de cada una (D-49) queda para después. Si hace falta, se recortan la pestaña Blog y después la pestaña «Sobre». Lo indispensable es el encabezado con contacto, la pestaña Trabajos, el detalle y el panel de carga.
 

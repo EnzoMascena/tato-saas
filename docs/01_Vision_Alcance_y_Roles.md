@@ -4,7 +4,7 @@ Qué es el producto, para quién, qué entra en el MVP y quién puede hacer qué
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 1.4 | 11 de diciembre de 2026 | Aprobado (salvo ítems «A definir») | Docs 02 a 07 y 09 |
+| 1.5 | 17 de diciembre de 2026 | Aprobado (salvo ítems «A definir») | Docs 02 a 07 y 09 |
 
 > **Novedades de la versión 1.4:** el blog y portfolio público pasa a ser la primera entrega, antes del MVP (D-46). Se suman su alcance (sección 5.1), el Visitante como rol de la versión 1 y los permisos por página (sección 7.1). El detalle está en el doc 07, y el estado y el orden de lo que falta, en el doc 09.
 
@@ -57,6 +57,8 @@ Lo que el dueño necesita ver: el historial de tatuajes de cada tatuador, las se
 ## 4. Modelo de negocio
 
 Facturación por usuario (asiento). Un Dueño que además ejerce como Tatuador y/o Administrativo ocupa un solo asiento. Cada usuario con rol Tatuador o Administrativo ocupa su propio asiento. Planes y precios: a definir.
+
+Para la versión 1 (D-76), se le vende al tatuador su usuario, con un pago inicial y después un mantenimiento chico, y aparte el diseño a medida de su página (D-70). Si no paga el mantenimiento, el usuario se suspende: no puede entrar al panel, y su página sigue visible (D-69). Las cuentas las crea el desarrollador por consola. Los precios y la forma de cobro están pendientes (P-31).
 
 ---
 
@@ -160,6 +162,7 @@ Todos los permisos se limitan al estudio del usuario. **Propios** = turnos o tat
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.5 | 17/12/2026 | Modelo de negocio de la versión 1 (D-76): el usuario del tatuador, con pago inicial y mantenimiento, y el diseño a medida (D-70). |
 | 1.4 | 11/12/2026 | El blog pasa a ser la primera entrega (D-46): su alcance en la sección 5.1, el Visitante en la versión 1 y los permisos por página (D-51) en la sección 7.1. «Publicar en blog» queda fuera del MVP. |
 | 1.3 | 16/10/2026 | Pasa a Markdown, en `docs/` del repositorio, sin cambios de contenido. |
 | 1.1 y 1.2 | 4/10/2026 | Se suma el documento 06 (stack y arquitectura), se confirma el desarrollo propio con el stack elegido y el doble factor de autenticación queda fuera del MVP (D-41). |
