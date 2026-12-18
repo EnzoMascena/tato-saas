@@ -31,6 +31,9 @@ internal sealed class UsuarioConfiguration : IEntityTypeConfiguration<Usuario>
         // Las combinaciones válidas las controla el dominio (doc 04).
         builder.Property(u => u.Roles).IsRequired();
 
+        // D-69: un usuario suspendido no puede iniciar sesión.
+        builder.Property(u => u.Suspendido).IsRequired();
+
         // Único en toda la plataforma, no por estudio: el login es email + contraseña, sin elegir estudio.
         builder.HasIndex(u => u.Email).IsUnique();
 

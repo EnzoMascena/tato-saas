@@ -18,7 +18,7 @@ namespace Tato.Infrastructure.Persistencia.Migraciones
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.12")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -199,6 +199,9 @@ namespace Tato.Infrastructure.Persistencia.Migraciones
 
                     b.Property<int>("Roles")
                         .HasColumnType("int");
+
+                    b.Property<bool>("Suspendido")
+                        .HasColumnType("bit");
 
                     b.HasKey("Id");
 
