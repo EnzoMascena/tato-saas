@@ -17,7 +17,8 @@ const esquema = z.object({
 
 /**
  * Lo que ve la persona si no pudo entrar. La API responde 401 también si la cuenta está bloqueada, a propósito: así
- * nadie averigua qué emails tienen cuenta.
+ * nadie averigua qué emails tienen cuenta. Con la contraseña correcta y la cuenta suspendida, responde 403 con el
+ * motivo en el detail (D-69).
  */
 function mensajeDeError(error: ErrorApi) {
   if (error.status === 401) return 'El email o la contraseña no son correctos.'

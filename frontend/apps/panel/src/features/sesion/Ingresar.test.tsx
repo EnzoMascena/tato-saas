@@ -64,6 +64,16 @@ describe('inicio de sesión', () => {
     expect((await screen.findByRole('alert')).textContent).toBe('El email o la contraseña no son correctos.')
   })
 
+  it('con 403, muestra el motivo de la API: la cuenta está suspendida (D-69)', async () => {
+    const detail = 'Tu cuenta está suspendida. Para volver a usarla, comunicate con Tato.'
+    apiConLogin(() => json({ status: 403, detail }, 403))
+    renderizarPanel('/ingresar')
+
+    await completarYEntrar('ink@ejemplo.com', 'la contraseña correcta')
+
+    expect((await screen.findByRole('alert')).textContent).toBe(detail)
+  })
+
   it('con 429, pide esperar un minuto', async () => {
     apiConLogin(() => new Response(null, { status: 429 }))
     renderizarPanel('/ingresar')
