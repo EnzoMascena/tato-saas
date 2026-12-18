@@ -40,7 +40,7 @@ public static class AutenticacionExtensions
                 opciones.User.RequireUniqueEmail = true;
             })
             .AddEntityFrameworkStores<TatoDbContext>()
-            .AddSignInManager()
+            .AddSignInManager<SignInManagerTato>()
             .AddClaimsPrincipalFactory<FabricaClaimsCuenta>();
 
         services.AddAuthentication(IdentityConstants.ApplicationScheme)

@@ -71,31 +71,46 @@ public sealed class ApiFixture : IAsyncLifetime
     /// </summary>
     public async Task<HttpClient> IniciarSesionAsync()
     {
-        var email = $"{Guid.NewGuid():N}@tato.test";
-
-        // Una contraseña al azar, que solo existe en esta base de tests.
-        var contrasenia = Guid.NewGuid().ToString("N");
-
-        using (var alcance = _fabrica!.Services.CreateScope())
-        {
-            var estudioId = await alcance.ServiceProvider.GetRequiredService<AltaEstudio>()
-                .EjecutarAsync($"Estudio {Guid.NewGuid():N}", "starter", zonaHoraria: null);
-            var alta = await alcance.ServiceProvider.GetRequiredService<AltaUsuario>()
-                .EjecutarAsync(new SolicitudAltaUsuario(estudioId, email, "Dueño de prueba", Rol.Duenio), contrasenia);
-
-            Assert.True(alta.Exito, string.Join(" ", alta.Errores));
-        }
-
+        var cuenta = await CrearDuenioAsync();
         var cliente = CrearCliente();
-        await PedirTokenAsync(cliente);
 
-        var login = await cliente.PostAsJsonAsync("/api/auth/login", new { email, password = contrasenia });
+        var login = await IntentarLoginAsync(cliente, cuenta.Email, cuenta.Contrasenia);
         Assert.Equal(HttpStatusCode.NoContent, login.StatusCode);
 
         // El token de antes de iniciar sesión ya no sirve.
         await PedirTokenAsync(cliente);
 
         return cliente;
+    }
+
+    /// <summary>
+    /// Da de alta un estudio con un Dueño, como los comandos de consola. La contraseña es al azar y solo existe en
+    /// esta base de tests.
+    /// </summary>
+    internal async Task<CuentaDePrueba> CrearDuenioAsync()
+    {
+        var email = $"{Guid.NewGuid():N}@tato.test";
+        var contrasenia = Guid.NewGuid().ToString("N");
+
+        using var alcance = _fabrica!.Services.CreateScope();
+        var estudioId = await alcance.ServiceProvider.GetRequiredService<AltaEstudio>()
+            .EjecutarAsync($"Estudio {Guid.NewGuid():N}", "starter", zonaHoraria: null);
+        var alta = await alcance.ServiceProvider.GetRequiredService<AltaUsuario>()
+            .EjecutarAsync(new SolicitudAltaUsuario(estudioId, email, "Dueño de prueba", Rol.Duenio), contrasenia);
+
+        Assert.True(alta.Exito, string.Join(" ", alta.Errores));
+        return new CuentaDePrueba(estudioId, email, contrasenia);
+    }
+
+    /// <summary>
+    /// Intenta iniciar sesión como el panel: pide el token antiforgery y manda el email y la contraseña. Cuenta para
+    /// el límite de 5 por minuto.
+    /// </summary>
+    internal static async Task<HttpResponseMessage> IntentarLoginAsync(
+        HttpClient cliente, string email, string contrasenia)
+    {
+        await PedirTokenAsync(cliente);
+        return await cliente.PostAsJsonAsync("/api/auth/login", new { email, password = contrasenia });
     }
 
     private static async Task PedirTokenAsync(HttpClient cliente)
@@ -107,3 +122,8 @@ public sealed class ApiFixture : IAsyncLifetime
             AutenticacionExtensions.EncabezadoAntiforgery, respuesta.GetProperty("token").GetString());
     }
 }
+
+/// <summary>
+/// Un Dueño dado de alta para un test, con su estudio y su contraseña.
+/// </summary>
+internal sealed record CuentaDePrueba(Guid EstudioId, string Email, string Contrasenia);

@@ -59,4 +59,10 @@ internal sealed class RegistroEstudios : IRegistroEstudios
         _contexto.ChangeTracker.Clear();
         return ResultadoAlta.Fallido(resultado.Errors.Select(e => e.Description));
     }
+
+    public Task<bool> EstaSuspendidoAsync(Guid usuarioId, CancellationToken cancellationToken) =>
+        // Al iniciar sesión todavía no hay estudio en la sesión: saltea a propósito el filtro por estudio, y solo ese.
+        _contexto.Usuarios
+            .IgnoreQueryFilters([TatoDbContext.FiltroEstudio])
+            .AnyAsync(u => u.Id == usuarioId && u.Suspendido, cancellationToken);
 }

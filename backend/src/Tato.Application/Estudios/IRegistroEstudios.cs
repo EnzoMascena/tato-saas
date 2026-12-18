@@ -27,4 +27,9 @@ public interface IRegistroEstudios
         Tatuador? perfilTatuador,
         string contrasenia,
         CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Si el usuario está suspendido (D-69). Se consulta al iniciar sesión, cuando todavía no hay estudio en la sesión.
+    /// </summary>
+    Task<bool> EstaSuspendidoAsync(Guid usuarioId, CancellationToken cancellationToken);
 }
