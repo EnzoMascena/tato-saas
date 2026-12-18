@@ -50,6 +50,11 @@ public sealed class ApiFixture : IAsyncLifetime
     /// </summary>
     internal TestServer Servidor => _fabrica!.Server;
 
+    /// <summary>
+    /// Los servicios de la API, para usar los casos de uso como los comandos de consola.
+    /// </summary>
+    internal IServiceProvider Servicios => _fabrica!.Services;
+
     public async Task DisposeAsync()
     {
         if (_fabrica is not null)

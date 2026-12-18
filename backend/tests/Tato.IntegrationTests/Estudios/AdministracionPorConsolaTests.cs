@@ -1,0 +1,238 @@
+using System.Net;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Tato.Application.Estudios;
+using Tato.Domain.Estudios;
+using Tato.Infrastructure.Estudios;
+using Tato.IntegrationTests.Api;
+
+namespace Tato.IntegrationTests.Estudios;
+
+/// <summary>
+/// Los casos de uso de los comandos de consola (D-76) contra la base, y el login por HTTP después de cambiar el email
+/// o la contraseña. Cada llamada usa un alcance nuevo, como cada corrida de un comando. Ojo con el límite de 5 logins
+/// por minuto: esta clase hace 4.
+/// </summary>
+public sealed class AdministracionPorConsolaTests : IClassFixture<ApiFixture>
+{
+    private readonly ApiFixture _api;
+
+    public AdministracionPorConsolaTests(ApiFixture api)
+    {
+        _api = api;
+    }
+
+    [Fact]
+    public async Task EditarEstudio_CambiaLoQueVieneYDejaIgualLoQueVieneEnNull()
+    {
+        // Arrange
+        var cuenta = await _api.CrearDuenioAsync();
+
+        // Act
+        var resultado = await AdminAsync(a => a.EditarEstudioAsync(
+            cuenta.EstudioId, new CambiosEstudio(Nombre: "Alkimya", ZonaHoraria: "America/La_Paz", MaxFotosPorPublicacion: 5)));
+
+        // Assert
+        Assert.True(resultado.Exito);
+        var estudio = (await AdminAsync(a => a.ListarEstudiosAsync())).Single(e => e.Id == cuenta.EstudioId);
+        Assert.Equal(new EstudioResumen(cuenta.EstudioId, "Alkimya", "starter", "America/La_Paz", 5), estudio);
+    }
+
+    [Fact]
+    public async Task EditarEstudio_ConZonaQueNoExiste_LanzaArgumentExceptionYNoGuardaNada()
+    {
+        // Arrange
+        var cuenta = await _api.CrearDuenioAsync();
+
+        // Act & Assert
+        await Assert.ThrowsAsync<ArgumentException>(() => AdminAsync(a => a.EditarEstudioAsync(
+            cuenta.EstudioId, new CambiosEstudio(Nombre: "Otro nombre", ZonaHoraria: "Argentina"))));
+
+        var estudio = (await AdminAsync(a => a.ListarEstudiosAsync())).Single(e => e.Id == cuenta.EstudioId);
+        Assert.NotEqual("Otro nombre", estudio.Nombre);
+    }
+
+    [Fact]
+    public async Task EditarEstudio_QueNoExiste_Falla()
+    {
+        var resultado = await AdminAsync(a => a.EditarEstudioAsync(Guid.NewGuid(), new CambiosEstudio(Nombre: "X")));
+
+        Assert.False(resultado.Exito);
+    }
+
+    [Fact]
+    public async Task ListarUsuarios_DeUnEstudio_NoTraeLosDeOtro()
+    {
+        // Arrange
+        var uno = await _api.CrearDuenioAsync();
+        var otro = await _api.CrearDuenioAsync();
+
+        // Act
+        var delPrimero = await AdminAsync(a => a.ListarUsuariosAsync(uno.EstudioId));
+        var todos = await AdminAsync(a => a.ListarUsuariosAsync(estudioId: null));
+
+        // Assert
+        var usuario = Assert.Single(delPrimero);
+        Assert.Equal(uno.Email, usuario.Email);
+        Assert.False(usuario.Suspendido);
+        Assert.Contains(todos, u => u.Email == otro.Email);
+    }
+
+    [Fact]
+    public async Task EditarUsuario_ConOtroEmail_EntraConElNuevoYNoConElViejo()
+    {
+        // Arrange
+        var cuenta = await _api.CrearDuenioAsync();
+        var nuevo = $"{Guid.NewGuid():N}@tato.test";
+
+        // Act
+        var resultado = await AdminAsync(a => a.EditarUsuarioAsync(
+            cuenta.Email, new CambiosUsuario(Email: nuevo, Nombre: "Enzo")));
+
+        // Assert
+        Assert.True(resultado.Exito, string.Join(" ", resultado.Errores));
+        using var cliente = _api.CrearCliente();
+        var conElViejo = await ApiFixture.IntentarLoginAsync(cliente, cuenta.Email, cuenta.Contrasenia);
+        var conElNuevo = await ApiFixture.IntentarLoginAsync(cliente, nuevo, cuenta.Contrasenia);
+        Assert.Equal(HttpStatusCode.Unauthorized, conElViejo.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, conElNuevo.StatusCode);
+        Assert.Equal("Enzo", (await AdminAsync(a => a.ListarUsuariosAsync(cuenta.EstudioId))).Single().Nombre);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task EditarUsuario_ConEmailDeOtroOInvalido_FallaYNoCambiaNada(bool deOtro)
+    {
+        // Arrange
+        var cuenta = await _api.CrearDuenioAsync();
+        var email = deOtro ? (await _api.CrearDuenioAsync()).Email : "no-es-un-email";
+
+        // Act
+        var resultado = await AdminAsync(a => a.EditarUsuarioAsync(
+            cuenta.Email, new CambiosUsuario(Email: email, Nombre: "No se guarda")));
+
+        // Assert
+        Assert.False(resultado.Exito);
+        var usuario = (await AdminAsync(a => a.ListarUsuariosAsync(cuenta.EstudioId))).Single();
+        Assert.Equal(cuenta.Email, usuario.Email);
+        Assert.Equal("Dueño de prueba", usuario.Nombre);
+    }
+
+    [Fact]
+    public async Task EditarUsuario_AlSumarElRolTatuador_LeCreaElPerfil()
+    {
+        // Arrange
+        var cuenta = await _api.CrearDuenioAsync();
+
+        // Act
+        var resultado = await AdminAsync(a => a.EditarUsuarioAsync(
+            cuenta.Email, new CambiosUsuario(Roles: Rol.Duenio | Rol.Tatuador, NombreArtistico: "Ink")));
+
+        // Assert
+        Assert.True(resultado.Exito);
+        await using var db = _api.BaseDeDatos.CrearContexto(cuenta.EstudioId);
+        var tatuador = await db.Tatuadores.SingleAsync();
+        Assert.Equal("Ink", tatuador.NombreArtistico);
+        Assert.Equal(Rol.Duenio | Rol.Tatuador, (await db.Usuarios.SingleAsync()).Roles);
+    }
+
+    [Fact]
+    public async Task EditarUsuario_AlSumarElRolTatuadorSinNombreArtistico_LanzaArgumentException()
+    {
+        var cuenta = await _api.CrearDuenioAsync();
+
+        await Assert.ThrowsAsync<ArgumentException>(() => AdminAsync(a => a.EditarUsuarioAsync(
+            cuenta.Email, new CambiosUsuario(Roles: Rol.Duenio | Rol.Tatuador))));
+    }
+
+    [Fact]
+    public async Task EditarUsuario_QueNoExiste_Falla()
+    {
+        var resultado = await AdminAsync(a => a.EditarUsuarioAsync("nadie@tato.test", new CambiosUsuario(Nombre: "X")));
+
+        Assert.False(resultado.Exito);
+    }
+
+    [Fact]
+    public async Task CambiarContrasenia_EntraConLaNuevaYNoConLaVieja()
+    {
+        // Arrange
+        var cuenta = await _api.CrearDuenioAsync();
+        var nueva = Guid.NewGuid().ToString("N");
+
+        // Act
+        var resultado = await AdminAsync(a => a.CambiarContraseniaAsync(cuenta.Email, nueva));
+
+        // Assert
+        Assert.True(resultado.Exito, string.Join(" ", resultado.Errores));
+        using var cliente = _api.CrearCliente();
+        var conLaVieja = await ApiFixture.IntentarLoginAsync(cliente, cuenta.Email, cuenta.Contrasenia);
+        var conLaNueva = await ApiFixture.IntentarLoginAsync(cliente, cuenta.Email, nueva);
+        Assert.Equal(HttpStatusCode.Unauthorized, conLaVieja.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, conLaNueva.StatusCode);
+    }
+
+    [Fact]
+    public async Task CambiarContrasenia_Corta_FallaYQuedaLaVieja()
+    {
+        // Arrange
+        var cuenta = await _api.CrearDuenioAsync();
+
+        // Act
+        var resultado = await AdminAsync(a => a.CambiarContraseniaAsync(cuenta.Email, "corta"));
+
+        // Assert: sin login por HTTP, para no gastar el límite de 5 por minuto.
+        Assert.False(resultado.Exito);
+        using var alcance = _api.Servicios.CreateScope();
+        var usuarios = alcance.ServiceProvider.GetRequiredService<UserManager<CuentaUsuario>>();
+        var cuentaIdentity = await usuarios.FindByEmailAsync(cuenta.Email);
+        Assert.True(await usuarios.CheckPasswordAsync(cuentaIdentity!, cuenta.Contrasenia));
+    }
+
+    [Fact]
+    public async Task SuspenderYReactivar_GuardanElEstado_YSuspenderCierraLasSesiones()
+    {
+        // Arrange
+        var cuenta = await _api.CrearDuenioAsync();
+        var sello = await SelloDeSeguridadAsync(cuenta.Email);
+
+        // Act
+        var suspension = await AdminAsync(a => a.SuspenderAsync(cuenta.Email));
+        var suspendido = (await AdminAsync(a => a.ListarUsuariosAsync(cuenta.EstudioId))).Single().Suspendido;
+        var selloAlSuspender = await SelloDeSeguridadAsync(cuenta.Email);
+        var reactivacion = await AdminAsync(a => a.ReactivarAsync(cuenta.Email));
+
+        // Assert: con otro sello, Identity rechaza las cookies que ya estaban dadas (D-69).
+        Assert.True(suspension.Exito);
+        Assert.True(suspendido);
+        Assert.NotEqual(sello, selloAlSuspender);
+        Assert.True(reactivacion.Exito);
+        Assert.False((await AdminAsync(a => a.ListarUsuariosAsync(cuenta.EstudioId))).Single().Suspendido);
+    }
+
+    [Fact]
+    public async Task Suspender_QueNoExiste_Falla()
+    {
+        var resultado = await AdminAsync(a => a.SuspenderAsync("nadie@tato.test"));
+
+        Assert.False(resultado.Exito);
+    }
+
+    /// <summary>
+    /// Corre un caso de uso en un alcance nuevo, como una corrida del comando.
+    /// </summary>
+    private async Task<T> AdminAsync<T>(Func<AdministracionPorConsola, Task<T>> accion)
+    {
+        using var alcance = _api.Servicios.CreateScope();
+        return await accion(alcance.ServiceProvider.GetRequiredService<AdministracionPorConsola>());
+    }
+
+    private async Task<string?> SelloDeSeguridadAsync(string email)
+    {
+        using var alcance = _api.Servicios.CreateScope();
+        var usuarios = alcance.ServiceProvider.GetRequiredService<UserManager<CuentaUsuario>>();
+        return await usuarios.GetSecurityStampAsync((await usuarios.FindByEmailAsync(email))!);
+    }
+}

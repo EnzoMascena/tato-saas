@@ -65,4 +65,100 @@ internal sealed class RegistroEstudios : IRegistroEstudios
         _contexto.Usuarios
             .IgnoreQueryFilters([TatoDbContext.FiltroEstudio])
             .AnyAsync(u => u.Id == usuarioId && u.Suspendido, cancellationToken);
+
+    public async Task<IReadOnlyList<EstudioResumen>> ListarEstudiosAsync(CancellationToken cancellationToken) =>
+        await _contexto.Estudios
+            .AsNoTracking()
+            .OrderBy(e => e.Nombre)
+            .Select(e => new EstudioResumen(e.Id, e.Nombre, e.Plan, e.ZonaHoraria, e.MaxFotosPorPublicacion))
+            .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<UsuarioResumen>> ListarUsuariosAsync(
+        Guid? estudioId,
+        CancellationToken cancellationToken) =>
+        // Por consola no hay sesión: el desarrollador ve los usuarios de todos los estudios, a propósito (D-76).
+        await (
+            from u in _contexto.Usuarios.AsNoTracking().IgnoreQueryFilters([TatoDbContext.FiltroEstudio])
+            join e in _contexto.Estudios on u.EstudioId equals e.Id
+            where estudioId == null || u.EstudioId == estudioId
+            orderby e.Nombre, u.Email
+            select new UsuarioResumen(u.Email, u.Nombre, u.Roles, u.Suspendido, e.Id, e.Nombre))
+            .ToListAsync(cancellationToken);
+
+    public Task<Estudio?> ObtenerEstudioAsync(Guid estudioId, CancellationToken cancellationToken) =>
+        _contexto.Estudios.SingleOrDefaultAsync(e => e.Id == estudioId, cancellationToken);
+
+    public Task<Usuario?> ObtenerUsuarioAsync(string email, CancellationToken cancellationToken) =>
+        // Por consola no hay sesión ni estudio con qué filtrar: se busca en todos, a propósito (D-76).
+        _contexto.Usuarios
+            .IgnoreQueryFilters([TatoDbContext.FiltroEstudio])
+            .SingleOrDefaultAsync(u => u.Email == email.Trim(), cancellationToken);
+
+    public Task<bool> TienePerfilTatuadorAsync(Guid usuarioId, CancellationToken cancellationToken) =>
+        _contexto.Tatuadores
+            .IgnoreQueryFilters([TatoDbContext.FiltroEstudio])
+            .AnyAsync(t => t.UsuarioId == usuarioId, cancellationToken);
+
+    public Task GuardarCambiosAsync(CancellationToken cancellationToken) =>
+        _contexto.SaveChangesAsync(cancellationToken);
+
+    public async Task<ResultadoAlta> GuardarUsuarioAsync(
+        Usuario usuario,
+        Tatuador? perfilNuevo,
+        bool cerrarSesiones,
+        CancellationToken cancellationToken)
+    {
+        if (perfilNuevo is not null)
+            _contexto.Tatuadores.Add(perfilNuevo);
+
+        // La cuenta sigue al usuario: el email es también el nombre con el que inicia sesión.
+        var cuenta = await BuscarCuentaAsync(usuario.Id);
+        cuenta.Email = usuario.Email;
+        cuenta.UserName = usuario.Email;
+
+        // Los dos validan la cuenta (por ejemplo, que el email no sea de otra) y guardan en un único SaveChanges la
+        // cuenta, el usuario y su perfil. UpdateSecurityStampAsync, además, invalida sus cookies: Identity cierra cada
+        // sesión abierta la próxima vez que la valida, en hasta 30 minutos.
+        var resultado = cerrarSesiones
+            ? await _userManager.UpdateSecurityStampAsync(cuenta)
+            : await _userManager.UpdateAsync(cuenta);
+
+        if (resultado.Succeeded)
+            return ResultadoAlta.Exitoso();
+
+        _contexto.ChangeTracker.Clear();
+        return ResultadoAlta.Fallido(resultado.Errors.Select(e => e.Description));
+    }
+
+    public async Task<ResultadoAlta> CambiarContraseniaAsync(
+        Guid usuarioId,
+        string contrasenia,
+        CancellationToken cancellationToken)
+    {
+        var cuenta = await BuscarCuentaAsync(usuarioId);
+
+        // Sin tokens de recuperación (no hay «Olvidé mi contraseña»), Identity cambia la contraseña sacando la vieja y
+        // poniendo la nueva. Van en una transacción para que una que no sirve, por ejemplo corta, no deje la cuenta sin
+        // ninguna. Sacarla también invalida sus cookies, como al suspender.
+        await using var transaccion = await _contexto.Database.BeginTransactionAsync(cancellationToken);
+
+        var resultado = await _userManager.RemovePasswordAsync(cuenta);
+
+        if (resultado.Succeeded)
+            resultado = await _userManager.AddPasswordAsync(cuenta, contrasenia);
+
+        if (!resultado.Succeeded)
+        {
+            // La transacción sin confirmar se descarta al salir.
+            _contexto.ChangeTracker.Clear();
+            return ResultadoAlta.Fallido(resultado.Errors.Select(e => e.Description));
+        }
+
+        await transaccion.CommitAsync(cancellationToken);
+        return ResultadoAlta.Exitoso();
+    }
+
+    private async Task<CuentaUsuario> BuscarCuentaAsync(Guid usuarioId) =>
+        await _userManager.FindByIdAsync(usuarioId.ToString())
+        ?? throw new InvalidOperationException($"El usuario {usuarioId} no tiene cuenta.");
 }
