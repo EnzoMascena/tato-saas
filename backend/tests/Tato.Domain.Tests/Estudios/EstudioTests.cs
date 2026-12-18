@@ -154,4 +154,48 @@ public class EstudioTests
             Estudio.Crear("Test", "starter", zonaHoraria: zona));
         Assert.Contains($"no puede exceder {Estudio.MaxZonaHoraria} caracteres", ex.Message);
     }
+
+    [Fact]
+    public void CambiarNombrePlanYZona_ConDatosValidos_LosGuarda()
+    {
+        // Arrange
+        var estudio = Estudio.Crear("Black Dragon", "starter");
+
+        // Act
+        estudio.CambiarNombre(" Alkimya ");
+        estudio.CambiarPlan(" piloto ");
+        estudio.CambiarZonaHoraria("america/la_paz");
+
+        // Assert: la zona queda con su nombre oficial, igual que al crearlo (D-43).
+        Assert.Equal("Alkimya", estudio.Nombre);
+        Assert.Equal("piloto", estudio.Plan);
+        Assert.Equal("America/La_Paz", estudio.ZonaHoraria);
+    }
+
+    [Fact]
+    public void CambiarNombre_Vacio_LanzaArgumentExceptionYNoLoCambia()
+    {
+        var estudio = Estudio.Crear("Black Dragon", "starter");
+
+        Assert.Throws<ArgumentException>(() => estudio.CambiarNombre(""));
+        Assert.Equal("Black Dragon", estudio.Nombre);
+    }
+
+    [Fact]
+    public void CambiarPlan_Vacio_LanzaArgumentException()
+    {
+        var estudio = Estudio.Crear("Black Dragon", "starter");
+
+        Assert.Throws<ArgumentException>(() => estudio.CambiarPlan(" "));
+    }
+
+    [Fact]
+    public void CambiarZonaHoraria_QueNoExiste_LanzaArgumentExceptionYNoLaCambia()
+    {
+        var estudio = Estudio.Crear("Black Dragon", "starter");
+
+        var ex = Assert.Throws<ArgumentException>(() => estudio.CambiarZonaHoraria("Argentina"));
+        Assert.Contains("no existe", ex.Message);
+        Assert.Equal(Estudio.ZonaHorariaPorDefecto, estudio.ZonaHoraria);
+    }
 }

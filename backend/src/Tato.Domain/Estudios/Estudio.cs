@@ -77,30 +77,9 @@ public sealed class Estudio
         int? maxReagendamientos = null,
         int? maxFotosPorPublicacion = null)
     {
-        if (string.IsNullOrWhiteSpace(nombre))
-            throw new ArgumentException("El nombre del estudio no puede estar vacio.", nameof(nombre));
-
-        var nombreLimpio = nombre.Trim();
-
-        if (nombreLimpio.Length > MaxNombre)
-            throw new ArgumentException($"El nombre no puede exceder {MaxNombre} caracteres.", nameof(nombre));
-
-        if (string.IsNullOrWhiteSpace(plan))
-            throw new ArgumentException("El plan no puede estar vacio.", nameof(plan));
-
-        var planLimpio = plan.Trim();
-
-        if (planLimpio.Length > MaxPlan)
-            throw new ArgumentException($"El plan no puede exceder {MaxPlan} caracteres.", nameof(plan));
-
-        // Si no se especifica, se usa la zona por defecto (D-43).
-        var zona = string.IsNullOrWhiteSpace(zonaHoraria) ? ZonaHorariaPorDefecto : zonaHoraria.Trim();
-
-        if (zona.Length > MaxZonaHoraria)
-            throw new ArgumentException(
-                $"La zona horaria no puede exceder {MaxZonaHoraria} caracteres.", nameof(zonaHoraria));
-
-        zona = ValidarZonaHoraria(zona);
+        var nombreLimpio = ValidarNombre(nombre);
+        var planLimpio = ValidarPlan(plan);
+        var zona = ValidarZonaHoraria(zonaHoraria);
 
         // Si no se especifican, se usan los valores por defecto (D-34).
         var dias = diasVencimientoSenia ?? DiasVencimientoSeniaPorDefecto;
@@ -112,6 +91,15 @@ public sealed class Estudio
 
         return new Estudio(Guid.NewGuid(), nombreLimpio, planLimpio, zona, dias, max, maxFotos);
     }
+
+    public void CambiarNombre(string nombre) => Nombre = ValidarNombre(nombre);
+
+    public void CambiarPlan(string plan) => Plan = ValidarPlan(plan);
+
+    /// <summary>
+    /// Cambia la zona horaria. Si viene vacía, vuelve a la de Argentina, igual que al crearlo (D-43).
+    /// </summary>
+    public void CambiarZonaHoraria(string? zonaHoraria) => ZonaHoraria = ValidarZonaHoraria(zonaHoraria);
 
     /// <summary>
     /// Cambia los parámetros de negocio del estudio (plazo de seña, máx. reagendamientos).
@@ -149,16 +137,49 @@ public sealed class Estudio
                 "El máximo de reagendamientos no puede ser negativo.", nameof(maxReagendamientos));
     }
 
+    private static string ValidarNombre(string nombre)
+    {
+        if (string.IsNullOrWhiteSpace(nombre))
+            throw new ArgumentException("El nombre del estudio no puede estar vacio.", nameof(nombre));
+
+        var nombreLimpio = nombre.Trim();
+
+        if (nombreLimpio.Length > MaxNombre)
+            throw new ArgumentException($"El nombre no puede exceder {MaxNombre} caracteres.", nameof(nombre));
+
+        return nombreLimpio;
+    }
+
+    private static string ValidarPlan(string plan)
+    {
+        if (string.IsNullOrWhiteSpace(plan))
+            throw new ArgumentException("El plan no puede estar vacio.", nameof(plan));
+
+        var planLimpio = plan.Trim();
+
+        if (planLimpio.Length > MaxPlan)
+            throw new ArgumentException($"El plan no puede exceder {MaxPlan} caracteres.", nameof(plan));
+
+        return planLimpio;
+    }
+
     /// <summary>
     /// Valida que la zona horaria exista y sea un identificador IANA (D-43), y la devuelve con su nombre
     /// oficial: «america/argentina/buenos_aires» se guarda como «America/Argentina/Buenos_Aires».
     /// Rechaza los identificadores de Windows («Argentina Standard Time») y los inventados («Argentina»).
+    /// Si viene vacía, usa la zona por defecto.
     /// </summary>
-    private static string ValidarZonaHoraria(string zonaHoraria)
+    private static string ValidarZonaHoraria(string? zonaHoraria)
     {
-        if (!TimeZoneInfo.TryFindSystemTimeZoneById(zonaHoraria, out var zona) || !zona.HasIanaId)
+        var zonaLimpia = string.IsNullOrWhiteSpace(zonaHoraria) ? ZonaHorariaPorDefecto : zonaHoraria.Trim();
+
+        if (zonaLimpia.Length > MaxZonaHoraria)
             throw new ArgumentException(
-                $"La zona horaria «{zonaHoraria}» no existe. Usá un identificador IANA, " +
+                $"La zona horaria no puede exceder {MaxZonaHoraria} caracteres.", nameof(zonaHoraria));
+
+        if (!TimeZoneInfo.TryFindSystemTimeZoneById(zonaLimpia, out var zona) || !zona.HasIanaId)
+            throw new ArgumentException(
+                $"La zona horaria «{zonaLimpia}» no existe. Usá un identificador IANA, " +
                 $"como {ZonaHorariaPorDefecto}.",
                 nameof(zonaHoraria));
 

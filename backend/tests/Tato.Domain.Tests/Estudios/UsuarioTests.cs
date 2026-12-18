@@ -156,4 +156,58 @@ public class UsuarioTests
         Assert.Equal("enzo@example.com", usuario.Email);
         Assert.Equal("Enzo", usuario.Nombre);
     }
+
+    [Fact]
+    public void Crear_NoQuedaSuspendido()
+    {
+        var usuario = Usuario.Crear(Guid.NewGuid(), "enzo@example.com", "Enzo", Rol.Duenio);
+
+        Assert.False(usuario.Suspendido);
+    }
+
+    [Fact]
+    public void CambiarEmailYNombre_ConDatosValidos_LosGuardaSinEspacios()
+    {
+        // Arrange
+        var usuario = Usuario.Crear(Guid.NewGuid(), "enzo@example.com", "Enzo", Rol.Duenio);
+
+        // Act
+        usuario.CambiarEmail("  nuevo@example.com ");
+        usuario.CambiarNombre(" Enzo Mario ");
+
+        // Assert
+        Assert.Equal("nuevo@example.com", usuario.Email);
+        Assert.Equal("Enzo Mario", usuario.Nombre);
+    }
+
+    [Fact]
+    public void CambiarEmail_Vacio_LanzaArgumentExceptionYNoLoCambia()
+    {
+        var usuario = Usuario.Crear(Guid.NewGuid(), "enzo@example.com", "Enzo", Rol.Duenio);
+
+        Assert.Throws<ArgumentException>(() => usuario.CambiarEmail(" "));
+        Assert.Equal("enzo@example.com", usuario.Email);
+    }
+
+    [Fact]
+    public void CambiarNombre_MuyLargo_LanzaArgumentException()
+    {
+        var usuario = Usuario.Crear(Guid.NewGuid(), "enzo@example.com", "Enzo", Rol.Duenio);
+
+        var ex = Assert.Throws<ArgumentException>(() => usuario.CambiarNombre(new string('a', Usuario.MaxNombre + 1)));
+        Assert.Contains($"no puede exceder {Usuario.MaxNombre} caracteres", ex.Message);
+    }
+
+    [Fact]
+    public void SuspenderYReactivar_CambianElEstado()
+    {
+        // D-69: se suspende y se reactiva por consola.
+        var usuario = Usuario.Crear(Guid.NewGuid(), "enzo@example.com", "Enzo", Rol.Duenio);
+
+        usuario.Suspender();
+        Assert.True(usuario.Suspendido);
+
+        usuario.Reactivar();
+        Assert.False(usuario.Suspendido);
+    }
 }
