@@ -4,7 +4,7 @@ Entidades, atributos, relaciones y puntos a revisar.
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 1.8 | 17 de diciembre de 2026 | Versión 1 implementada · MVP en borrador, pendiente de revisión (P-01) | Docs 02, 03, 05, 06 y 07 |
+| 1.9 | 17 de diciembre de 2026 | Versión 1 implementada · MVP en borrador, pendiente de revisión (P-01) | Docs 02, 03, 05, 06 y 07 |
 
 > **Estado:** la parte de la versión 1 (blog y base del sistema, sección 2) refleja lo implementado en los cortes 1 y 2. La Página pública está implementada, con sus dos fotos (R-16). La parte del MVP (sección 3) sigue en borrador y pendiente de revisión (P-01): es un punto de partida para la discusión, no el diseño final. Las reglas de negocio de los documentos 02, 03 y 07 tienen prioridad sobre este documento.
 
@@ -148,7 +148,7 @@ erDiagram
 | Entidad | Atributos | Notas | Estado |
 | --- | --- | --- | --- |
 | Estudio | id, nombre (hasta 100), plan (hasta 50), zona_horaria (identificador IANA, Argentina por defecto), dias_vencimiento_sena (14), max_reagendamientos (2), max_fotos_por_publicacion (10) | Tenant raíz. La configuración del estudio son columnas propias (R-10). | Implementada |
-| Usuario | id, estudio_id, email (único, hasta 256), nombre (hasta 100), roles (Dueño, Tatuador y Administrativo, combinables) | Ocupa un asiento. Los roles son banderas (R-01). | Implementada |
+| Usuario | id, estudio_id, email (único, hasta 256), nombre (hasta 100), roles (Dueño, Tatuador y Administrativo, combinables), suspendido (sí o no) | Ocupa un asiento. Los roles son banderas (R-01). Suspendido, no puede iniciar sesión (D-69). | Implementada |
 | CuentaUsuario | id (el mismo que el del Usuario), email, hash de la contraseña, intentos fallidos y bloqueo | Tabla de ASP.NET Core Identity para iniciar sesión (R-09). El dominio no la conoce. | Implementada |
 | Tatuador (perfil) | id, usuario_id, estudio_id, nombre_artistico (hasta 100), bio (hasta 1000), instagram (hasta 30) | Solo para usuarios con el rol Tatuador. | Implementada |
 | Estilo y ZonaCuerpo | id, estudio_id, nombre (hasta 50, único dentro del estudio), activo | Catálogos por estudio: cada uno arranca con 13 estilos y 16 zonas, y después los adapta. No se borran: se desactivan (R-11). | Implementadas |
@@ -339,7 +339,7 @@ erDiagram
 | R-17 | Tatuadores en varios estudios (D-75): la cuenta y la página del tatuador dejan de depender de un estudio; la pertenencia a un estudio pasa a ser una relación, con su invitación; y una publicación del estudio guarda los tatuadores que la hicieron. Cambia el aislamiento por estudio (D-42) para la cuenta y la página del tatuador. Falta definir cómo se pasan los datos del estudio piloto. | Abierto: se diseña antes del código |
 | R-18 | Visitas (D-74): un contador por publicación y por día, sin datos de quién la vio. | Abierto |
 | R-19 | Ubicación de las páginas (D-73): el link de Google Maps y sus coordenadas, y la ubicación y los horarios también en las páginas de los artistas. | Abierto |
-| R-20 | Suspensión de usuarios (D-69): un estado en el usuario, que se controla al iniciar sesión. | Abierto |
+| R-20 | Suspensión de usuarios (D-69): un estado en el usuario, que se controla al iniciar sesión. | Resuelto: una columna `Suspendido` en Usuario. Se controla después de la contraseña, y al suspender se cierran las sesiones abiertas. |
 
 ---
 
@@ -347,6 +347,7 @@ erDiagram
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.9 | 17/12/2026 | Se resuelve R-20: Usuario suma la columna `Suspendido` (D-69). |
 | 1.8 | 17/12/2026 | Puntos R-17 a R-20 por la ampliación de la versión 1 (D-71): tatuadores en varios estudios, visitas, ubicación con mapa y suspensión. R-14 queda definido por D-70. |
 | 1.7 | 12/12/2026 | Una publicación se puede eliminar, con sus fotos (D-65): la excepción a «sin borrados operativos». |
 | 1.6 | 29/10/2026 | Se resuelve R-16: la foto o logo y la foto de «Sobre» de cada página, con su clave en el almacenamiento. sobre_foto pasa a llamarse foto_sobre, como en el código. |

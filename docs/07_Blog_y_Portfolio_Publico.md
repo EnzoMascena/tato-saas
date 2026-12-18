@@ -4,7 +4,7 @@ Requerimientos de la primera entrega: las páginas públicas del estudio y de su
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 2.17 | 17 de diciembre de 2026 | Aprobado para la versión 1 | Docs 01, 04, 05, 06, 08 y 09 |
+| 2.18 | 17 de diciembre de 2026 | Aprobado para la versión 1 | Docs 01, 04, 05, 06, 08 y 09 |
 
 > **Prioridad (D-46, D-60):** el blog es la primera entrega, y el MVP de gestión sigue después. La fecha original, el **17 de noviembre de 2026**, venció. La versión 1 no tiene una fecha nueva: lo que falta se ordena por prioridad en la sección 11 y en el doc 09.
 
@@ -171,7 +171,7 @@ Todo el panel se diseña primero para el celular: es donde se sacan las fotos y 
 
 | Pantalla | Qué permite |
 | --- | --- |
-| Inicio de sesión | Email y contraseña, con la sesión en cookie (D-39). En la versión 1 no hay «Olvidé mi contraseña»: la contraseña la cambia el desarrollador por consola (D-76). Pendiente: un usuario suspendido no puede entrar (D-69). |
+| Inicio de sesión | Email y contraseña, con la sesión en cookie (D-39). En la versión 1 no hay «Olvidé mi contraseña»: la contraseña la cambia el desarrollador por consola (D-76). Un usuario suspendido no puede entrar, y ve el motivo solo si escribió bien la contraseña (D-69). |
 | Mis publicaciones | Elegir la página, si la persona gestiona más de una; filtrar por estado (Todas, Borradores, Publicadas u Ocultas) y crear una publicación nueva, de tipo Trabajo o Blog. Pendiente: las visitas de cada una (D-74). |
 | Crear o editar publicación | Agregar hasta 10 fotos desde la cámara o la galería, elegir la portada, ordenarlas y quitarlas. Completar el título y el texto, fijarla y, en un trabajo, confirmar el consentimiento. Guardar, publicar, ocultar, eliminarla (con confirmación, D-65) y verla en el sitio. Pendientes: negrita y cursiva en el texto (D-72) y, en un trabajo del estudio, elegir qué tatuadores lo hicieron (D-75). |
 | Mi página | Nombre (define la dirección), bio, foto o logo, Instagram, WhatsApp y el «Sobre». En la del estudio, además, la ubicación y los horarios. La dirección se puede cambiar a propósito. Pendientes: negrita y cursiva en la bio, el «Sobre» y los horarios (D-72), y el link de Google Maps, con la ubicación y los horarios en todas las páginas (D-73). |
@@ -204,7 +204,7 @@ En la pantalla de una publicación, publicar y ocultar los ve solo quien puede u
 | RN-BLG-15 | Un trabajo publicado en la página de un estudio indica qué tatuadores lo hicieron, uno o más, entre los del estudio. El crédito se mantiene aunque el tatuador deje el estudio (D-75). | Pendiente |
 | RN-BLG-16 | Un tatuador puede pertenecer a varios estudios, y se suma a uno con su link de invitación. Su página y sus publicaciones son solo suyas (D-75). | Pendiente |
 | RN-BLG-17 | Los textos largos (el de las publicaciones, la bio, el «Sobre» y los horarios) admiten negrita y cursiva, con `*…*` y `_…_` (D-72). | Pendiente |
-| RN-BLG-18 | Un usuario suspendido no puede iniciar sesión, y sus páginas siguen visibles (D-69). | Pendiente |
+| RN-BLG-18 | Un usuario suspendido no puede iniciar sesión, y sus páginas siguen visibles (D-69). | Implementada |
 
 ---
 
@@ -235,7 +235,7 @@ La fecha del 17/11/2026 (D-46) venció, y la versión 1 no tiene una fecha nueva
 | 2 | Preparación para producción, con todo levantado en local con Docker Compose (D-61). | Listo (doc 08): Docker Compose, backups y túnel para el estudio piloto. |
 | 3 | El sitio público y las pruebas en celulares. | El sitio, listo según el wireframe, sin diseño visual. Faltan las pruebas en celulares. |
 | 4 | Vistas previas y SEO. | Listo: las vistas previas (D-67, D-68), el sitemap y `robots.txt`. La portada de la raíz queda para después. |
-| 5 | La ampliación (D-71): comandos de consola, formato de texto, mapa, visitas, suspensión, tatuadores en varios estudios y temas a medida, en ese orden. | Pendiente. |
+| 5 | La ampliación (D-71): comandos de consola, formato de texto, mapa, visitas, suspensión, tatuadores en varios estudios y temas a medida, en ese orden. | En curso: los comandos de consola y la suspensión, hechos, en el mismo bloque. |
 | 6 | Prueba del estudio piloto con un túnel temporal. | Pendiente. El estudio puede empezar a cargar contenido ya. |
 | 7 | Hosting y dominio (P-18), cuando la app sea vendible y esté probada. | En pausa (D-61). |
 
@@ -304,6 +304,7 @@ Salen del Instagram de cada uno. Se usan en la etapa de diseño, después de apr
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 2.18 | 17/12/2026 | Los comandos de consola (D-76) y la suspensión (D-69): RN-BLG-18 implementada, el inicio de sesión (8) y el plan (11). |
 | 2.17 | 17/12/2026 | La ampliación de la versión 1 (D-71) y sus decisiones, D-69 a D-76: alcance (3.1 y 3.2), páginas (4), permisos (5), contenido (6), sitio (7), panel (8), reglas RN-BLG-14 a RN-BLG-18 (9) y plan (11). |
 | 2.16 | 13/12/2026 | El sitemap y `robots.txt` (sección 7.5). La portada de la raíz queda para después (sección 4). |
 | 2.15 | 12/12/2026 | Las vistas previas, implementadas (sección 7.5). Decisiones D-67 y D-68. |

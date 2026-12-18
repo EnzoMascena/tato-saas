@@ -4,7 +4,7 @@ Cómo se levanta Tato con Docker Compose, cómo se hacen y se restauran los back
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 1.3 | 12 de diciembre de 2026 | Vigente mientras dure D-61 | Docs 05, 06, 07 y 09 |
+| 1.4 | 17 de diciembre de 2026 | Vigente mientras dure D-61 | Docs 05, 06, 07 y 09 |
 
 > **Por ahora, todo en la PC (D-61).** Hasta que la app sea vendible y el estudio piloto la haya probado, no hay servidor ni dominio: el compose corre en la PC del desarrollador y el estudio piloto prueba con un túnel temporal. La sección 10 dice qué cambia al reabrir P-18.
 
@@ -92,6 +92,7 @@ Los secretos van en `deploy/.env`, que git ignora. La referencia es `deploy/.env
 - El sitio: `https://localhost/<dirección de la página>`.
 - Levantar y apagar: `docker compose up -d` y `docker compose stop`. `docker compose down` borra los contenedores pero no los volúmenes. **Nunca uses `down -v`:** borra la base, las fotos y las claves.
 - Ver qué pasa: `docker compose ps` y `docker compose logs api --tail 100`.
+- Administrar las cuentas (D-76): `docker compose exec api dotnet Tato.Api.dll <comando>`, con `listar-estudios`, `editar-estudio`, `listar-usuarios`, `editar-usuario`, `cambiar-contrasenia`, `suspender-usuario` y `reactivar-usuario` (D-69). Qué hace cada uno está en el README («Backend»). `cambiar-contrasenia` pide la contraseña: si dice «the input device is not a TTY», anteponé `winpty`, como en el alta.
 
 ---
 
@@ -221,3 +222,4 @@ El compose es el mismo. Esto es lo que cambia:
 | 1.1 | 12/12/2026 | La primera vez: Windows tiene que confiar en la autoridad de Caddy. Entrar igual desde el aviso deja de servir cuando Caddy renueva el certificado, cada 12 horas. |
 | 1.3 | 12/12/2026 | Un segundo túnel, para el sitio: el estudio piloto lo puede ver desde el celular. |
 | 1.2 | 12/12/2026 | Caddy sirve también el sitio público, en `https://localhost`. |
+| 1.4 | 17/12/2026 | Los comandos para administrar las cuentas (D-76) y la suspensión (D-69), en «Usarlo en la PC». |
