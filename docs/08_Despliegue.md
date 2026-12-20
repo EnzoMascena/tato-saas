@@ -4,7 +4,7 @@ Cómo se levanta Tato con Docker Compose, cómo se hacen y se restauran los back
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 1.4 | 17 de diciembre de 2026 | Vigente mientras dure D-61 | Docs 05, 06, 07 y 09 |
+| 1.5 | 20 de diciembre de 2026 | Vigente mientras dure D-61 | Docs 05, 06, 07 y 09 |
 
 > **Por ahora, todo en la PC (D-61).** Hasta que la app sea vendible y el estudio piloto la haya probado, no hay servidor ni dominio: el compose corre en la PC del desarrollador y el estudio piloto prueba con un túnel temporal. La sección 10 dice qué cambia al reabrir P-18.
 
@@ -88,11 +88,12 @@ Los secretos van en `deploy/.env`, que git ignora. La referencia es `deploy/.env
 
 ## 4. Usarlo en la PC
 
+- **Atajos:** `deploy/tato.sh`, en Git Bash y desde cualquier carpeta, muestra la lista: `up`, `stop`, `estado`, `logs`, `tuneles`, `tuneles-off`, `links`, `actualizar`, `backup` y `admin <comando>`. Abajo están los comandos que corre cada uno. A propósito, no hay un atajo para borrar los volúmenes.
 - El panel: `https://panel.localhost`.
 - El sitio: `https://localhost/<dirección de la página>`.
 - Levantar y apagar: `docker compose up -d` y `docker compose stop`. `docker compose down` borra los contenedores pero no los volúmenes. **Nunca uses `down -v`:** borra la base, las fotos y las claves.
 - Ver qué pasa: `docker compose ps` y `docker compose logs api --tail 100`.
-- Administrar las cuentas (D-76): `docker compose exec api dotnet Tato.Api.dll <comando>`, con `listar-estudios`, `editar-estudio`, `listar-usuarios`, `editar-usuario`, `cambiar-contrasenia`, `suspender-usuario` y `reactivar-usuario` (D-69). Qué hace cada uno está en el README («Backend»). `cambiar-contrasenia` pide la contraseña: si dice «the input device is not a TTY», anteponé `winpty`, como en el alta.
+- Administrar las cuentas (D-76): `docker compose exec api dotnet Tato.Api.dll <comando>`, con `listar-estudios`, `editar-estudio`, `listar-usuarios`, `editar-usuario`, `cambiar-contrasenia`, `suspender-usuario` y `reactivar-usuario` (D-69). Qué hace cada uno está en el README («Backend»). Con el atajo: `deploy/tato.sh admin <comando>`. `cambiar-contrasenia` pide la contraseña: si dice «the input device is not a TTY», anteponé `winpty` (con el atajo, `winpty sh deploy/tato.sh admin <comando>`).
 
 ---
 
@@ -106,7 +107,7 @@ docker compose logs tunel | grep trycloudflare.com
 docker compose logs tunel-sitio | grep trycloudflare.com
 ```
 
-Las dos últimas líneas muestran las direcciones, `https://<palabras-al-azar>.trycloudflare.com`: la de `tunel` es la del panel, y la de `tunel-sitio`, la del sitio. En el celular, el sitio se abre con la dirección del sitio más `/<dirección de la página>`. Tené en cuenta que:
+Las dos últimas líneas muestran las direcciones, `https://<palabras-al-azar>.trycloudflare.com`: la de `tunel` es la del panel, y la de `tunel-sitio`, la del sitio. Los logs guardan también las de arranques anteriores, que ya no andan: la buena es la última. `deploy/tato.sh tuneles` los prende y muestra solo las nuevas, y `deploy/tato.sh links` las vuelve a mostrar. En el celular, el sitio se abre con la dirección del sitio más `/<dirección de la página>`. Tené en cuenta que:
 
 - Cambian cada vez que se levantan los túneles, y solo andan con la PC prendida y Docker abierto.
 - Son públicas, aunque difíciles de adivinar. El panel pide iniciar sesión, igual que siempre. Un Quick Tunnel no permite restringir el acceso por mail.
@@ -174,7 +175,7 @@ docker compose run --rm --build migraciones    # build no construye los servicio
 docker compose up -d
 ```
 
-Después, `/api/salud` tiene que responder `Healthy`. Si la versión nueva falla:
+Después del `git pull`, `deploy/tato.sh actualizar` hace los otros cuatro pasos. Después, `/api/salud` tiene que responder `Healthy`. Si la versión nueva falla:
 - Volvé a la anterior con `git checkout <commit>`, `docker compose build` y `docker compose up -d`.
 - Si fue la migración la que dejó mal los datos, restaurá el backup que hiciste antes (sección 7).
 
@@ -223,3 +224,4 @@ El compose es el mismo. Esto es lo que cambia:
 | 1.3 | 12/12/2026 | Un segundo túnel, para el sitio: el estudio piloto lo puede ver desde el celular. |
 | 1.2 | 12/12/2026 | Caddy sirve también el sitio público, en `https://localhost`. |
 | 1.4 | 17/12/2026 | Los comandos para administrar las cuentas (D-76) y la suspensión (D-69), en «Usarlo en la PC». |
+| 1.5 | 20/12/2026 | Los atajos de `deploy/tato.sh`, en «Usarlo en la PC» y en los túneles. |

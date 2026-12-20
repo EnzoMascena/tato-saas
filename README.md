@@ -225,7 +225,7 @@ tato-saas/
 │   └── packages/
 │       ├── ui/                      # pendiente: componentes compartidos (Tailwind + shadcn/ui)
 │       └── api-client/              # cliente de la API, generado con Orval desde openapi.json (D-58)
-├── deploy/                          # Docker Compose, Caddy y backups (doc 08)
+├── deploy/                          # Docker Compose, Caddy, backups y atajos (doc 08)
 ├── docs/                            # requerimientos en Markdown (docs 01 a 09) y wireframes
 ├── .github/workflows/ci.yml        # CI en cada PR: build, format, lint, tests y dependencias vulnerables. Pendiente: Dependabot
 ├── .gitattributes                   # finales de línea LF en cualquier PC
@@ -377,7 +377,7 @@ El primer recorte ya está aplicado: las tres páginas arrancan con un tema visu
 
 **Por ahora, todo en local (D-61).** Hasta que la app sea vendible y el estudio piloto la haya probado, no se contrata hosting ni dominio: todo corre con Docker Compose en la PC del desarrollador, y el estudio piloto prueba desde el celular con un túnel temporal de Cloudflare. P-18 queda en pausa.
 
-Cómo se levanta, el túnel para el estudio piloto, los backups y cómo restaurar: [doc 08](docs/08_Despliegue.md). Todo está en `deploy/`.
+Cómo se levanta, el túnel para el estudio piloto, los backups y cómo restaurar: [doc 08](docs/08_Despliegue.md). Todo está en `deploy/`, y `deploy/tato.sh` tiene atajos para lo de todos los días: sin nada, muestra la lista.
 
 Para después (P-18, ver `docs/`): un servidor virtual con SQL Server Express y Cloudflare adelante para DNS, CDN y HTTPS, con un presupuesto de hasta 30.000 ARS por mes. El dominio es de la plataforma, con una ruta por página (D-52), y el panel va en el subdominio `panel`. El mismo Docker Compose de local es el que se lleva al servidor.
 
