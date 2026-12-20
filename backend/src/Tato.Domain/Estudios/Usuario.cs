@@ -54,6 +54,11 @@ public sealed class Usuario : IPerteneceAEstudio
     /// </summary>
     public Rol Roles { get; private set; }
 
+    /// <summary>
+    /// Si está suspendido, no puede iniciar sesión; sus páginas siguen visibles en el sitio (D-69).
+    /// </summary>
+    public bool Suspendido { get; private set; }
+
     public static Usuario Crear(
         Guid estudioId,
         string email,
@@ -63,26 +68,26 @@ public sealed class Usuario : IPerteneceAEstudio
         if (estudioId == Guid.Empty)
             throw new ArgumentException("El EstudioId no puede estar vacío.", nameof(estudioId));
 
-        if (string.IsNullOrWhiteSpace(email))
-            throw new ArgumentException("El email no puede estar vacío.", nameof(email));
-
-        var emailLimpio = email.Trim();
-
-        if (emailLimpio.Length > MaxEmail)
-            throw new ArgumentException($"El email no puede exceder {MaxEmail} caracteres.", nameof(email));
-
-        if (string.IsNullOrWhiteSpace(nombre))
-            throw new ArgumentException("El nombre no puede estar vacío.", nameof(nombre));
-
-        var nombreLimpio = nombre.Trim();
-
-        if (nombreLimpio.Length > MaxNombre)
-            throw new ArgumentException($"El nombre no puede exceder {MaxNombre} caracteres.", nameof(nombre));
-
+        var emailLimpio = ValidarEmail(email);
+        var nombreLimpio = ValidarNombre(nombre);
         ValidarRoles(roles);
 
         return new Usuario(Guid.NewGuid(), estudioId, emailLimpio, nombreLimpio, roles);
     }
+
+    /// <summary>
+    /// Cambia el email, que es también con el que inicia sesión (D-76).
+    /// </summary>
+    public void CambiarEmail(string email) => Email = ValidarEmail(email);
+
+    public void CambiarNombre(string nombre) => Nombre = ValidarNombre(nombre);
+
+    /// <summary>
+    /// Lo deja sin poder iniciar sesión, por ejemplo si no pagó el mantenimiento (D-69).
+    /// </summary>
+    public void Suspender() => Suspendido = true;
+
+    public void Reactivar() => Suspendido = false;
 
     /// <summary>
     /// Cambia los roles del usuario. Solo el Dueño puede hacer esto.
@@ -91,6 +96,32 @@ public sealed class Usuario : IPerteneceAEstudio
     {
         ValidarRoles(nuevosRoles);
         Roles = nuevosRoles;
+    }
+
+    private static string ValidarEmail(string email)
+    {
+        if (string.IsNullOrWhiteSpace(email))
+            throw new ArgumentException("El email no puede estar vacío.", nameof(email));
+
+        var emailLimpio = email.Trim();
+
+        if (emailLimpio.Length > MaxEmail)
+            throw new ArgumentException($"El email no puede exceder {MaxEmail} caracteres.", nameof(email));
+
+        return emailLimpio;
+    }
+
+    private static string ValidarNombre(string nombre)
+    {
+        if (string.IsNullOrWhiteSpace(nombre))
+            throw new ArgumentException("El nombre no puede estar vacío.", nameof(nombre));
+
+        var nombreLimpio = nombre.Trim();
+
+        if (nombreLimpio.Length > MaxNombre)
+            throw new ArgumentException($"El nombre no puede exceder {MaxNombre} caracteres.", nameof(nombre));
+
+        return nombreLimpio;
     }
 
     /// <summary>

@@ -42,6 +42,7 @@ public sealed class AutenticacionController : ControllerBase
     [EndpointName("iniciarSesion")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [AllowAnonymous]
     [EnableRateLimiting(AutenticacionExtensions.PoliticaLogin)]
     public async Task<IActionResult> Login(SolicitudLogin solicitud)
@@ -49,9 +50,19 @@ public sealed class AutenticacionController : ControllerBase
         var resultado = await _signInManager.PasswordSignInAsync(
             solicitud.Email, solicitud.Password, isPersistent: true, lockoutOnFailure: true);
 
+        if (resultado.Succeeded)
+            return NoContent();
+
+        // Suspendida (D-69): SignInManagerTato solo lo dice con la contraseña correcta, así que avisar no revela nada.
+        if (resultado.IsNotAllowed)
+            return Problem(
+                statusCode: StatusCodes.Status403Forbidden,
+                title: "La cuenta está suspendida.",
+                detail: "Tu cuenta está suspendida. Para volver a usarla, comunicate con Tato.");
+
         // La misma respuesta si el email no existe, si la contraseña está mal o si la cuenta
         // está bloqueada: así nadie puede averiguar qué emails tienen cuenta.
-        return resultado.Succeeded ? NoContent() : Unauthorized();
+        return Unauthorized();
     }
 
     [HttpPost("logout")]

@@ -1,6 +1,6 @@
 # La ampliación de la versión 1
 
-17/12/2026 · rama `docs/ampliacion-version-1` · PR: — · Decisiones: [D-69 a D-76](../05_Decisiones_Glosario_y_Pendientes.md)
+17/12/2026 · rama `docs/ampliacion-version-1` · PR: #36 · Decisiones: [D-69 a D-76](../05_Decisiones_Glosario_y_Pendientes.md)
 
 ## Por qué
 

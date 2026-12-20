@@ -1,6 +1,6 @@
 # El sitemap y robots.txt
 
-13/12/2026 · rama `feat/sitemap` · PR: — · Usa [D-42 y D-61](../05_Decisiones_Glosario_y_Pendientes.md), RN-BLG-01 y RN-BLG-12
+13/12/2026 · rama `feat/sitemap` · PR: #35 · Usa [D-42 y D-61](../05_Decisiones_Glosario_y_Pendientes.md), RN-BLG-01 y RN-BLG-12
 
 ## Por qué
 
