@@ -164,9 +164,9 @@ public class EstudioTests
         // Act
         estudio.CambiarNombre(" Alkimya ");
         estudio.CambiarPlan(" piloto ");
-        estudio.CambiarZonaHoraria("america/la_paz");
+        estudio.CambiarZonaHoraria("America/La_Paz");
 
-        // Assert: la zona queda con su nombre oficial, igual que al crearlo (D-43).
+        // Assert
         Assert.Equal("Alkimya", estudio.Nombre);
         Assert.Equal("piloto", estudio.Plan);
         Assert.Equal("America/La_Paz", estudio.ZonaHoraria);

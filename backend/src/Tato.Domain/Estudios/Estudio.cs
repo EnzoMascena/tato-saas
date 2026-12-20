@@ -164,8 +164,8 @@ public sealed class Estudio
     }
 
     /// <summary>
-    /// Valida que la zona horaria exista y sea un identificador IANA (D-43), y la devuelve con su nombre
-    /// oficial: «america/argentina/buenos_aires» se guarda como «America/Argentina/Buenos_Aires».
+    /// Valida que la zona horaria exista y sea un identificador IANA (D-43). Va con sus mayúsculas, como en la lista
+    /// IANA: en Linux, donde corre el servidor, «america/la_paz» puede no encontrarse (en Windows, sí).
     /// Rechaza los identificadores de Windows («Argentina Standard Time») y los inventados («Argentina»).
     /// Si viene vacía, usa la zona por defecto.
     /// </summary>
