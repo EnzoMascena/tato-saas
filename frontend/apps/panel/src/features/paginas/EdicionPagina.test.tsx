@@ -26,7 +26,7 @@ describe('editar los datos', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }))
 
     await screen.findByRole('heading', { name: 'Ink Studio' })
-    // El PUT reemplaza todo: también van la ubicación y los horarios, que esta página no muestra.
+    // El PUT reemplaza todo: también van la ubicación, los horarios y el link del mapa, aunque estén vacíos.
     expect(pedidos().find((p) => p.metodo === 'PUT')?.cuerpo).toEqual({
       nombre: 'Ink Studio',
       bio: 'Solo black',
@@ -35,6 +35,7 @@ describe('editar los datos', () => {
       sobre: 'Tatúo desde 2015.',
       ubicacion: null,
       horarios: null,
+      linkMapa: null,
       version: 'v1',
     })
 
@@ -59,6 +60,31 @@ describe('editar los datos', () => {
     fireEvent.click(screen.getByRole('link', { name: 'Publicaciones' }))
 
     expect((await screen.findByRole('alert')).textContent).toContain('Tenés cambios sin guardar')
+  })
+
+  it('manda el link de Google Maps, y si no tiene un lugar, muestra el motivo de la API (D-73, RN-BLG-19)', async () => {
+    const motivo = 'No pudimos leer el lugar de ese link. En Google Maps, buscá el lugar, tocá Compartir y copiá el link.'
+    const respuestas = [json({ status: 422, regla: 'RN-BLG-19', detail: motivo }, 422), json({ version: 'v2' })]
+    const pedidos = abrirMiPagina(artista, {
+      'GET /api/paginas': () => json([pagina()]),
+      'PUT /api/paginas/pg1': () => respuestas.shift()!,
+    })
+    await screen.findByRole('heading', { name: 'Ink' })
+    expect(screen.getByLabelText('Link de Google Maps').getAttribute('aria-describedby')).toBe('linkMapa-ayuda')
+
+    escribir('Ubicación', 'City Bell')
+    escribir('Link de Google Maps', '  https://maps.app.goo.gl/sin-lugar  ')
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }))
+
+    expect((await screen.findByRole('alert')).textContent).toContain(motivo)
+
+    escribir('Link de Google Maps', 'https://maps.app.goo.gl/AohD1tG48APhTdUM8')
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }))
+
+    await waitFor(() => expect(pedidos().filter((p) => p.metodo === 'PUT')).toHaveLength(2))
+    const [primero, segundo] = pedidos().filter((p) => p.metodo === 'PUT')
+    expect(primero.cuerpo).toMatchObject({ ubicacion: 'City Bell', linkMapa: 'https://maps.app.goo.gl/sin-lugar' })
+    expect(segundo.cuerpo).toMatchObject({ linkMapa: 'https://maps.app.goo.gl/AohD1tG48APhTdUM8', version: 'v1' })
   })
 
   it('si otra persona la cambió (409), lo avisa sin pisar su cambio, y Recargar trae lo último', async () => {
