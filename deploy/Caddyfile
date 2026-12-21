@@ -91,7 +91,8 @@
 }
 
 # Un front compilado (la carpeta va como argumento) y su /api, en el mismo host: la cookie __Host- del panel no se
-# comparte entre hosts.
+# comparte entre hosts. El segundo argumento completa la CSP con qué puede incrustar: el sitio, el mapa de Google Maps
+# (D-73); el panel, nada. Va siempre: Caddy deja escrito {args[1]} si falta.
 (front) {
 	import seguridad
 
@@ -100,7 +101,7 @@
 	}
 
 	handle {
-		header Content-Security-Policy "default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+		header Content-Security-Policy "default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; {args[1]}"
 		# El HTML se revisa siempre, así una versión nueva llega con recargar. Los archivos de /assets llevan su
 		# versión en el nombre: se guardan un año.
 		@html not path /assets/*
@@ -115,20 +116,20 @@
 panel.{$DOMINIO} {
 	tls {$TLS}
 	import robots-no
-	import front /srv/panel
+	import front /srv/panel "frame-src 'none'"
 }
 
 # Los túneles temporales del estudio piloto (D-61): Cloudflare pone el HTTPS y cloudflared llega por http. Los dos
 # llegan como *.trycloudflare.com, así que se distinguen por el puerto: el 80 es el panel y el 8081, el sitio.
 http://*.trycloudflare.com {
 	import robots-no
-	import front /srv/panel
+	import front /srv/panel "frame-src 'none'"
 }
 
 http://*.trycloudflare.com:8081 {
 	import robots-no
 	import vista-previa
-	import front /srv/sitio
+	import front /srv/sitio "frame-src https://maps.google.com https://www.google.com"
 }
 
 # El dominio principal es el sitio público, con una ruta por página (D-52).
@@ -136,5 +137,5 @@ http://*.trycloudflare.com:8081 {
 	tls {$TLS}
 	import robots-sitio
 	import vista-previa
-	import front /srv/sitio
+	import front /srv/sitio "frame-src https://maps.google.com https://www.google.com"
 }
