@@ -27,6 +27,12 @@ internal sealed class ConsultasDelSitio : IConsultasDelSitio
     private IQueryable<PaginaPublica> PaginasVisibles =>
         _db.PaginasPublicas.IgnoreQueryFilters([TatoDbContext.FiltroEstudio]).AsNoTracking().Where(p => p.Visible);
 
+    /// <summary>
+    /// El número de visitas es público (D-74): se lee siempre por una publicación que ya se sabe que se ve.
+    /// </summary>
+    private IQueryable<ContadorVisitas> Contadores =>
+        _db.ContadoresVisitas.IgnoreQueryFilters([TatoDbContext.FiltroEstudio]);
+
     public async Task<PaginaDelSitio?> ObtenerPaginaAsync(
         DireccionPublica direccion,
         CancellationToken cancellationToken)
@@ -116,6 +122,7 @@ internal sealed class ConsultasDelSitio : IConsultasDelSitio
                 p.Titulo,
                 p.PublicadaEn,
                 p.Destacada,
+                Visitas = Contadores.Where(c => c.PublicacionId == p.Id).Select(c => c.Cantidad).FirstOrDefault(),
                 Descripcion = conTexto ? p.Descripcion : null,
                 Portada = p.Fotos
                     .OrderBy(f => f.Orden)
@@ -131,6 +138,7 @@ internal sealed class ConsultasDelSitio : IConsultasDelSitio
                 f.Titulo,
                 f.PublicadaEn!.Value,
                 f.Destacada,
+                f.Visitas,
                 Extracto(f.Descripcion, filtro.LargoExtracto),
                 f.Portada!))
             .ToList();
@@ -158,6 +166,7 @@ internal sealed class ConsultasDelSitio : IConsultasDelSitio
                 p.Titulo,
                 p.Descripcion,
                 p.PublicadaEn,
+                Visitas = Contadores.Where(c => c.PublicacionId == p.Id).Select(c => c.Cantidad).FirstOrDefault(),
                 Fotos = p.Fotos
                     .OrderBy(f => f.Orden)
                     .Select(f => new FotoConMedidas(f.Id, f.Ancho, f.Alto))
@@ -168,7 +177,23 @@ internal sealed class ConsultasDelSitio : IConsultasDelSitio
         return fila is null
             ? null
             : new PublicacionDelSitioDetalle(
-                fila.Id, fila.Tipo, fila.Titulo, fila.Descripcion, fila.PublicadaEn!.Value, fila.Fotos);
+                fila.Id, fila.Tipo, fila.Titulo, fila.Descripcion, fila.PublicadaEn!.Value, fila.Visitas, fila.Fotos);
+    }
+
+    public async Task<LugarVisita?> UbicarVisitaAsync(
+        DireccionPublica direccion,
+        Guid? publicacionId,
+        CancellationToken cancellationToken)
+    {
+        if (publicacionId is { } id
+            && (await PublicadasDeAsync(direccion, cancellationToken) is not { } publicadas
+                || !await publicadas.AnyAsync(p => p.Id == id, cancellationToken)))
+            return null;
+
+        return await PaginasVisibles
+            .Where(p => p.Direccion == direccion)
+            .Select(p => new LugarVisita(p.EstudioId, p.Id))
+            .FirstOrDefaultAsync(cancellationToken);
     }
 
     public async Task<UbicacionFoto?> UbicarFotoAsync(Guid fotoId, CancellationToken cancellationToken)

@@ -1,8 +1,10 @@
+using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.Xml.Linq;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
 using Tato.Application.Comun;
 using Tato.Application.Portfolio;
@@ -32,6 +34,16 @@ public sealed class SitioController : ControllerBase
     /// La etiqueta con la que se guarda en la caché todo lo del sitio, para vaciarlo de una vez.
     /// </summary>
     public const string EtiquetaCache = "sitio";
+
+    /// <summary>
+    /// La política del límite de visitas por IP. Se arma en PortfolioExtensions.
+    /// </summary>
+    public const string PoliticaVisitas = "visitas";
+
+    /// <summary>
+    /// Donde Cloudflare dice el país de la IP. Sin Cloudflare no viene, y el país queda sin saber.
+    /// </summary>
+    private const string EncabezadoPais = "CF-IPCountry";
 
     private const string TipoWebp = "image/webp";
 
@@ -110,6 +122,41 @@ public sealed class SitioController : ControllerBase
 
         return publicacion is null ? NotFound() : ConCache(publicacion);
     }
+
+    /// <summary>
+    /// Anota una visita a la página (D-77). El sitio la manda una vez por navegador cada 24 horas.
+    /// </summary>
+    [HttpPost("paginas/{direccion}/visitas")]
+    [EndpointName("registrarVisitaDePagina")]
+    [IgnoreAntiforgeryToken] // No usa la sesión: no hay nada que falsificar en nombre de otro.
+    [ConservaCacheSitio]
+    [EnableRateLimiting(PoliticaVisitas)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
+    public Task<IActionResult> RegistrarVisitaDePagina(
+        string direccion,
+        SolicitudVisita solicitud,
+        [FromServices] RegistrarVisita registrar,
+        CancellationToken cancellationToken) =>
+        RegistrarAsync(direccion, publicacionId: null, solicitud, registrar, cancellationToken);
+
+    /// <summary>
+    /// Anota una visita a una publicación, y le suma uno al número del ojito (D-74, RN-BLG-14).
+    /// </summary>
+    [HttpPost("paginas/{direccion}/publicaciones/{id:guid}/visitas")]
+    [EndpointName("registrarVisitaDePublicacion")]
+    [IgnoreAntiforgeryToken]
+    [ConservaCacheSitio]
+    [EnableRateLimiting(PoliticaVisitas)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
+    public Task<IActionResult> RegistrarVisitaDePublicacion(
+        string direccion,
+        Guid id,
+        SolicitudVisita solicitud,
+        [FromServices] RegistrarVisita registrar,
+        CancellationToken cancellationToken) =>
+        RegistrarAsync(direccion, id, solicitud, registrar, cancellationToken);
 
     /// <summary>
     /// Una versión de una foto: miniatura, galeria o detalle. Lleva «.webp» en la ruta porque Cloudflare cachea por
@@ -257,6 +304,22 @@ public sealed class SitioController : ControllerBase
     private string? UrlFoto(FotoConMedidas? foto) =>
         foto is null ? null : $"{Base}/api/publico/fotos/{foto.Id}/vista-previa.jpg";
 
+    private async Task<IActionResult> RegistrarAsync(
+        string direccion,
+        Guid? publicacionId,
+        SolicitudVisita solicitud,
+        RegistrarVisita registrar,
+        CancellationToken cancellationToken)
+    {
+        var datos = new DatosVisita(
+            Request.Headers.UserAgent, solicitud.Referente, solicitud.Marca, Request.Headers[EncabezadoPais], Request.Host.Host);
+
+        return DireccionValida(direccion) is { } valida
+            && await registrar.EjecutarAsync(valida, publicacionId, datos, cancellationToken)
+                ? NoContent()
+                : NotFound();
+    }
+
     private ContentResult Html(VistaPrevia vista) =>
         Content(HtmlVistaPrevia.Armar(ConCache(vista)), "text/html; charset=utf-8");
 
@@ -306,3 +369,12 @@ public sealed class SitioController : ControllerBase
         return valor;
     }
 }
+
+/// <summary>
+/// Lo que el navegador sabe de cómo se llegó al sitio, para anotar una visita (D-77).
+/// </summary>
+/// <param name="Referente">El sitio desde el que se abrió el link (document.referrer), o null.</param>
+/// <param name="Marca">La marca del link, por ejemplo «wsp» en ?de=wsp, o null.</param>
+public sealed record SolicitudVisita(
+    [MaxLength(2048)] string? Referente,
+    [MaxLength(50)] string? Marca);

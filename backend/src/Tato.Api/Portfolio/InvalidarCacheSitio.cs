@@ -26,10 +26,18 @@ internal sealed class InvalidarCacheSitio : IAsyncActionFilter
 
         if (HttpMethods.IsGet(context.HttpContext.Request.Method)
             || HttpMethods.IsHead(context.HttpContext.Request.Method)
-            || ejecutado.Exception is not null)
+            || ejecutado.Exception is not null
+            || context.ActionDescriptor.EndpointMetadata.Any(m => m is ConservaCacheSitioAttribute))
             return;
 
         // Sin CancellationToken del pedido: el cambio ya se guardó, la caché se tiene que vaciar igual.
         await _cache.EvictByTagAsync(SitioController.EtiquetaCache, CancellationToken.None);
     }
 }
+
+/// <summary>
+/// Marca un endpoint que modifica datos pero no vacía la caché del sitio: el de las visitas, que se llama todo el
+/// tiempo. A cambio, el número puede tardar lo que dura la caché en actualizarse (D-77).
+/// </summary>
+[AttributeUsage(AttributeTargets.Method)]
+internal sealed class ConservaCacheSitioAttribute : Attribute;

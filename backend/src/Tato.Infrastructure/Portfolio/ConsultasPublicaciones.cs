@@ -54,6 +54,7 @@ internal sealed class ConsultasPublicaciones : IConsultasPublicaciones
                 p.ActualizadaEn,
                 p.Fotos.OrderBy(f => f.Orden).Select(f => (Guid?)f.Id).FirstOrDefault(),
                 p.Fotos.Count(),
+                _db.ContadoresVisitas.Where(c => c.PublicacionId == p.Id).Select(c => c.Cantidad).FirstOrDefault(),
                 p.TatuadorId))
             .ToListAsync(cancellationToken);
 
