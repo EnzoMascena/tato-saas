@@ -4,7 +4,7 @@ Entidades, atributos, relaciones y puntos a revisar.
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 1.11 | 21 de diciembre de 2026 | Versión 1 implementada · MVP en borrador, pendiente de revisión (P-01) | Docs 02, 03, 05, 06 y 07 |
+| 1.12 | 21 de diciembre de 2026 | Versión 1 implementada · MVP en borrador, pendiente de revisión (P-01) | Docs 02, 03, 05, 06 y 07 |
 
 > **Estado:** la parte de la versión 1 (blog y base del sistema, sección 2) refleja lo implementado en los cortes 1 y 2. La Página pública está implementada, con sus dos fotos (R-16). La parte del MVP (sección 3) sigue en borrador y pendiente de revisión (P-01): es un punto de partida para la discusión, no el diseño final. Las reglas de negocio de los documentos 02, 03 y 07 tienen prioridad sobre este documento.
 
@@ -339,7 +339,7 @@ erDiagram
 | R-14 | Tema visual de cada página pública (colores, tipografías, ornamentos): columnas en la Página pública o una tabla aparte. | Definido por D-70: cada página guarda qué tema usa (uno a medida o el base), y los temas viven en el código del sitio. Se cierra en el bloque de temas |
 | R-15 | Datos repetidos entre Tatuador y Página pública (nombre artístico, bio, Instagram). Propuesta: la página guarda los suyos, y el perfil Tatuador queda para el uso interno del MVP, como el calendario. | Abierto: con D-75 conviene resolverlo junto con R-17 |
 | R-16 | La foto o logo y la foto de «Sobre» de cada página reutilizan el procesamiento de fotos (WebP en varios tamaños), con claves propias en el almacenamiento. | Resuelto: cada una es un objeto de valor (Id, ancho y alto) en tres columnas que admiten null de la Página pública. Se procesan como las de las publicaciones, con la clave `estudios/{estudio}/paginas/{foto}/{tamaño}.webp`. |
-| R-17 | Tatuadores en varios estudios (D-75): la cuenta y la página del tatuador dejan de depender de un estudio; la pertenencia a un estudio pasa a ser una relación, con su invitación; y una publicación del estudio guarda los tatuadores que la hicieron. Cambia el aislamiento por estudio (D-42) para la cuenta y la página del tatuador. Falta definir cómo se pasan los datos del estudio piloto. | Abierto: se diseña antes del código |
+| R-17 | Tatuadores en varios estudios (D-75, D-78). El Estudio suma un tipo: estudio o tatuador, que es un espacio de una sola persona. El Usuario deja de tener estudio y roles, que pasan a **Integrante** (estudio, usuario, roles, cuándo se sumó y cuándo se fue). Se suman **Invitación** (estudio, quién la generó, cuándo vence y si ya se usó) y **Crédito** (publicación y tatuador). El aislamiento (D-42) no cambia. | Diseñado: se implementa en cuatro PR (doc 09, 10). Cada entidad pasa a la sección 2.2 cuando entra su código |
 | R-18 | Visitas (D-74): un contador por publicación y por día, sin datos de quién la vio. | Resuelto por D-77: un registro por visita, que se borra a los 6 meses, y un contador por publicación, aparte de ella para que una visita no le cambie la versión a quien la está editando. |
 | R-19 | Ubicación de las páginas (D-73): el link de Google Maps y sus coordenadas, y la ubicación y los horarios también en las páginas de los artistas. | Resuelto: un objeto de valor en la Página pública (Mapa_Link, Mapa_Latitud, Mapa_Longitud y Mapa_Zoom), que la API completa al guardar el link. La ubicación y los horarios, en todas las páginas. |
 | R-20 | Suspensión de usuarios (D-69): un estado en el usuario, que se controla al iniciar sesión. | Resuelto: una columna `Suspendido` en Usuario. Se controla después de la contraseña, y al suspender se cierran las sesiones abiertas. |
@@ -350,6 +350,7 @@ erDiagram
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.12 | 21/12/2026 | R-17 queda diseñado (D-78): espacios, integrantes, invitaciones y créditos. |
 | 1.11 | 21/12/2026 | Se resuelve R-18 con las tablas Visita y ContadorVisitas (D-77). |
 | 1.10 | 20/12/2026 | Se resuelve R-19: la Página pública suma el mapa, y la ubicación y los horarios van en todas las páginas (D-73). |
 | 1.9 | 17/12/2026 | Se resuelve R-20: Usuario suma la columna `Suspendido` (D-69). |
