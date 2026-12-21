@@ -4,7 +4,7 @@ Requerimientos de la primera entrega: las páginas públicas del estudio y de su
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 2.20 | 20 de diciembre de 2026 | Aprobado para la versión 1 | Docs 01, 04, 05, 06, 08 y 09 |
+| 2.21 | 21 de diciembre de 2026 | Aprobado para la versión 1 | Docs 01, 04, 05, 06, 08 y 09 |
 
 > **Prioridad (D-46, D-60):** el blog es la primera entrega, y el MVP de gestión sigue después. La fecha original, el **17 de noviembre de 2026**, venció. La versión 1 no tiene una fecha nueva: lo que falta se ordena por prioridad en la sección 11 y en el doc 09.
 
@@ -203,7 +203,7 @@ En la pantalla de una publicación, publicar y ocultar los ve solo quien puede u
 | RN-BLG-14 | Cada publicación muestra cuántas veces se vio, y el número es público. Una visita es abrir la publicación; el mismo navegador suma una sola vez cada 24 horas, y los robots no cuentan. No se guarda quién la vio (D-74). | Pendiente |
 | RN-BLG-15 | Un trabajo publicado en la página de un estudio indica qué tatuadores lo hicieron, uno o más, entre los del estudio. El crédito se mantiene aunque el tatuador deje el estudio (D-75). | Pendiente |
 | RN-BLG-16 | Un tatuador puede pertenecer a varios estudios, y se suma a uno con su link de invitación. Su página y sus publicaciones son solo suyas (D-75). | Pendiente |
-| RN-BLG-17 | Los textos largos (el de las publicaciones, la bio, el «Sobre» y los horarios) admiten negrita y cursiva, con `*…*` y `_…_` (D-72). Una marca cuenta si va pegada al texto, en el borde de una palabra y en un mismo renglón: `@juan_perez_tattoo` queda como está. Se pueden combinar. | Implementada |
+| RN-BLG-17 | Los textos largos (el de las publicaciones, la bio, el «Sobre» y los horarios) admiten negrita y cursiva, con `*…*` y `_…_` (D-72). Una marca cuenta si va pegada al texto, en el borde de una palabra y en un mismo renglón: `@juan_perez_tattoo` queda como está. Se pueden combinar. Los botones del panel ponen solo marcas que cuentan: completan la palabra a medio elegir, marcan cada renglón por separado y, si el texto ya está marcado, sacan la marca. | Implementada |
 | RN-BLG-18 | Un usuario suspendido no puede iniciar sesión, y sus páginas siguen visibles (D-69). | Implementada |
 | RN-BLG-19 | El link de la ubicación tiene que ser de Google Maps y señalar un lugar: si no, no se guarda y el panel dice por qué. La API sigue los links cortos de **Compartir** solo dentro de Google (D-73). | Implementada |
 
@@ -305,6 +305,7 @@ Salen del Instagram de cada uno. Se usan en la etapa de diseño, después de apr
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 2.21 | 21/12/2026 | RN-BLG-17: qué hacen los botones **Negrita** y **Cursiva** para que lo marcado siempre se vea. |
 | 2.20 | 20/12/2026 | El mapa (D-73): la ubicación, los horarios y el link de Google Maps en todas las páginas (4, 7.4 y 8), la regla RN-BLG-19 y el plan (11). |
 | 2.19 | 20/12/2026 | El formato de texto (D-72): RN-BLG-17 implementada, con la regla de las marcas; el detalle (7), el panel (8) y el plan (11). |
 | 2.18 | 17/12/2026 | Los comandos de consola (D-76) y la suspensión (D-69): RN-BLG-18 implementada, el inicio de sesión (8) y el plan (11). |
