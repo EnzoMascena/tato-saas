@@ -257,11 +257,17 @@ internal sealed class ConsultasDelSitio : IConsultasDelSitio
     }
 
     /// <summary>
-    /// El comienzo del texto, cortado en el último espacio antes del largo pedido y con «…» si sigue.
+    /// El comienzo del texto, cortado en el último espacio antes del largo pedido y con «…» si sigue. Va sin las marcas
+    /// de la negrita y la cursiva (D-72): el corte podría dejar una abierta, y se verían los asteriscos.
     /// </summary>
     internal static string? Extracto(string? texto, int largo)
     {
-        if (texto is null || texto.Length <= largo)
+        if (texto is null)
+            return null;
+
+        texto = FormatoTexto.SinMarcas(texto);
+
+        if (texto.Length <= largo)
             return texto;
 
         var corte = texto.LastIndexOf(' ', largo);

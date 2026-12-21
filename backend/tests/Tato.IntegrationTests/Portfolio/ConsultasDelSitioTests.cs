@@ -247,6 +247,8 @@ public sealed class ConsultasDelSitioTests : IClassFixture<BaseDeDatosFixture>
     [InlineData("Corto.", "Corto.")]
     [InlineData("Una frase que pasa el largo pedido", "Una frase que…")]
     [InlineData("Unapalabrasinespaciosmuylarga", "Unapalabrasinesp…")]
+    [InlineData("*Hola* _a_ todos", "Hola a todos")]
+    [InlineData("*Hola a todos los que miran*", "Hola a todos los…")]
     public void Extracto_CortaEnElUltimoEspacioYAgregaPuntosSuspensivos(string? texto, string? esperado)
     {
         Assert.Equal(esperado, ConsultasDelSitio.Extracto(texto, largo: 16));
