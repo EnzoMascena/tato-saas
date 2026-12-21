@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
 using Tato.Application.Comun;
 using Tato.Application.Estudios;
 using Tato.Application.Portfolio;
@@ -47,8 +48,31 @@ public static class DependencyInjection
         services.AddScoped<IConsultasDelSitio, ConsultasDelSitio>();
 
         AgregarArchivosYFotos(services, configuration);
+        AgregarMapas(services, configuration);
 
         return services;
+    }
+
+    /// <summary>
+    /// La lectura de los links de Google Maps (D-73). Un solo HttpClient para toda la API, como recomienda .NET sin
+    /// IHttpClientFactory: renueva sus conexiones cada 15 minutos, así se entera si Google cambia de IP.
+    /// </summary>
+    private static void AgregarMapas(IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddOptions<OpcionesMapas>()
+            .Bind(configuration.GetSection(OpcionesMapas.Seccion))
+            .Validate(o => o.SegundosEspera is >= 1 and <= 30, "La espera de los mapas tiene que ser de 1 a 30 segundos.")
+            .ValidateOnStart();
+
+        services.AddSingleton<ILectorDeMapas>(proveedor => new LectorDeMapasGoogle(
+            new HttpClient(new SocketsHttpHandler
+            {
+                AllowAutoRedirect = false,
+                PooledConnectionLifetime = TimeSpan.FromMinutes(15),
+            })
+            {
+                Timeout = TimeSpan.FromSeconds(proveedor.GetRequiredService<IOptions<OpcionesMapas>>().Value.SegundosEspera),
+            }));
     }
 
     /// <summary>
