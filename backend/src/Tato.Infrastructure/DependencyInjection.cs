@@ -46,9 +46,18 @@ public static class DependencyInjection
         services.AddScoped<IRepositorioPaginas, RepositorioPaginas>();
         services.AddScoped<IConsultasPaginas, ConsultasPaginas>();
         services.AddScoped<IConsultasDelSitio, ConsultasDelSitio>();
+        services.AddScoped<IRepositorioVisitas, RepositorioVisitas>();
 
         AgregarArchivosYFotos(services, configuration);
         AgregarMapas(services, configuration);
+
+        services.AddOptions<OpcionesVisitas>()
+            .Bind(configuration.GetSection(OpcionesVisitas.Seccion))
+            .Validate(
+                o => o.MesesGuardadas > 0 && o.MaximoPorMinuto > 0,
+                "Los meses y el máximo por minuto de las visitas tienen que ser mayores a 0.")
+            .ValidateOnStart();
+        services.AddHostedService<BorrarVisitasViejas>();
 
         return services;
     }

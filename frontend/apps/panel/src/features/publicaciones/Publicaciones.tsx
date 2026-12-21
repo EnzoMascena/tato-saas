@@ -6,7 +6,7 @@ import {
   TipoPublicacion,
   type PublicacionResumen,
 } from '@tato/api-client'
-import { Pin } from 'lucide-react'
+import { Eye, Pin } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { useSesion } from '@/features/sesion/sesion'
@@ -30,6 +30,7 @@ const tipos = [
 const paginas = [{ nombre: 'Mi página' }, { valor: 'estudio', nombre: 'Estudio' }]
 
 // shortcut: la hora de Argentina para todos (D-43); si hay estudios en otra zona, que yo traiga la del estudio.
+const formatoNumero = new Intl.NumberFormat('es-AR')
 const formatoFecha = new Intl.DateTimeFormat('es-AR', {
   timeZone: 'America/Argentina/Buenos_Aires',
   day: '2-digit',
@@ -165,6 +166,12 @@ function Tarjeta({ publicacion }: { publicacion: PublicacionResumen }) {
             Fijada
           </span>
         )}
+        {/* Siempre, también el 0 (D-77). En el sitio aparece desde la primera visita. */}
+        <span className="absolute bottom-2 left-2 flex items-center gap-1 rounded-full bg-background px-2.5 py-1 text-xs font-medium">
+          <Eye aria-hidden className="size-3.5" />
+          {formatoNumero.format(publicacion.visitas)}
+          <span className="sr-only">{publicacion.visitas === 1 ? 'visita' : 'visitas'}</span>
+        </span>
       </span>
 
       <span className="flex min-w-0 flex-col gap-1 p-3">

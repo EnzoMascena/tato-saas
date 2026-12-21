@@ -30,6 +30,15 @@ public interface IConsultasDelSitio
         CancellationToken cancellationToken);
 
     /// <summary>
+    /// De qué estudio y de qué página es lo que se visitó. Null si la página no se ve, o si la publicación no es de esa
+    /// página o no se ve (D-77).
+    /// </summary>
+    Task<LugarVisita?> UbicarVisitaAsync(
+        DireccionPublica direccion,
+        Guid? publicacionId,
+        CancellationToken cancellationToken);
+
+    /// <summary>
     /// Dónde está una foto que se puede mostrar: de una publicación Publicada de una página visible, o la foto o logo
     /// o la de «Sobre» de una página visible. Null en cualquier otro caso.
     /// </summary>

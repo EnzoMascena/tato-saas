@@ -16,6 +16,7 @@ const publicacion = (id: string, cambios: object = {}) => ({
   actualizadaEn: '2026-11-17T13:30:00+00:00',
   portadaFotoId: null,
   cantidadFotos: 0,
+  visitas: 0,
   tatuadorId: 't1',
   ...cambios,
 })
@@ -47,6 +48,13 @@ afterEach(() => {
 })
 
 describe('Mis publicaciones', () => {
+  it('muestra las visitas de cada una, también si no tiene (D-74, D-77)', async () => {
+    abrirPublicaciones(artista, () => pagina([publicacion('p1', { visitas: 1234 }), publicacion('p2')]))
+
+    expect((await screen.findByRole('link', { name: /Trabajo p1/ })).textContent).toContain('1.234visitas')
+    expect(screen.getByRole('link', { name: /Trabajo p2/ }).textContent).toContain('0visitas')
+  })
+
   it('un artista elige entre su página y la del estudio, y cada una pide solo lo suyo', async () => {
     const pedidos = abrirPublicaciones(artista)
     await screen.findByText('Trabajo p1')

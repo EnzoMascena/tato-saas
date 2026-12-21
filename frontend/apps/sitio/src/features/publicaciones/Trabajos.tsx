@@ -1,6 +1,7 @@
 import { TamanioFoto, TipoPublicacion } from '@tato/api-client'
 import { Pin } from 'lucide-react'
 import { Link } from 'react-router'
+import { Visitas } from '@/components/Visitas'
 import { urlFoto } from '@/lib/fotos'
 import { Listado } from './Listado'
 
@@ -28,6 +29,10 @@ export function Trabajos() {
                     <Pin className="size-4" />
                   </span>
                 )}
+                <Visitas
+                  cantidad={trabajo.visitas}
+                  className="absolute bottom-1.5 left-1.5 rounded-full bg-background px-2 py-0.5 text-xs font-medium sm:bottom-2 sm:left-2"
+                />
               </Link>
             </li>
           ))}

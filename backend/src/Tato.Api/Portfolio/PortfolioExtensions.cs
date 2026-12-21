@@ -1,6 +1,9 @@
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.OutputCaching;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
 using Tato.Application.Portfolio;
+using Tato.Infrastructure.Portfolio;
 
 namespace Tato.Api.Portfolio;
 
@@ -24,6 +27,7 @@ public static class PortfolioExtensions
         services.AddScoped<SubirFotoPagina>();
         services.AddScoped<LeerFotoDelSitio>();
         services.AddScoped<LeerFotoVistaPrevia>();
+        services.AddScoped<RegistrarVisita>();
 
         // Con una configuración imposible, la API no levanta (D-34).
         services.AddOptions<OpcionesSitio>()
@@ -43,6 +47,18 @@ public static class PortfolioExtensions
                 politica => politica
                     .Expire(TimeSpan.FromSeconds(sitio.Value.SegundosCacheDatos))
                     .Tag(SitioController.EtiquetaCache)));
+
+        // El número de visitas es público: el límite frena a quien quiera inflarlo con un script (RN-BLG-14).
+        services.AddOptions<RateLimiterOptions>()
+            .Configure<IOptions<OpcionesVisitas>>((limites, visitas) => limites.AddPolicy(
+                SitioController.PoliticaVisitas,
+                contexto => RateLimitPartition.GetFixedWindowLimiter(
+                    contexto.Connection.RemoteIpAddress?.ToString() ?? "desconocida",
+                    _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = visitas.Value.MaximoPorMinuto,
+                        Window = TimeSpan.FromMinutes(1),
+                    })));
 
         return services;
     }

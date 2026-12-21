@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate, useParams } from 'react-router'
 import { NoExiste } from '@/components/NoExiste'
 import { NoSePudoCargar } from '@/components/NoSePudoCargar'
+import { useVisita } from '@/lib/visitas'
 import { Encabezado } from './Encabezado'
 import { useDeslizar } from './useDeslizar'
 
@@ -15,6 +16,7 @@ export function MarcoDePagina() {
   const { data: pagina, error, refetch } = useObtenerPaginaDelSitio(direccion!)
   const navegar = useNavigate()
   const { pathname } = useLocation()
+  useVisita(direccion!, null, pagina !== undefined)
 
   const rutas = [`/${direccion}`, `/${direccion}/blog`, `/${direccion}/sobre`]
   const actual = rutas.indexOf(pathname.replace(/\/$/, ''))

@@ -7,7 +7,8 @@ export function Compartir({ titulo, className }: { titulo: string; className?: s
   const [aviso, setAviso] = useState<string>()
 
   async function compartir() {
-    const url = window.location.href
+    // Sin lo que sigue al «?»: la marca de cómo llegó esta persona (?de=ig) contaría mal a quien reciba el link (D-77).
+    const url = window.location.origin + window.location.pathname
 
     try {
       if (navigator.share) await navigator.share({ title: titulo, url })

@@ -4,7 +4,7 @@ Cómo se levanta Tato con Docker Compose, cómo se hacen y se restauran los back
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 1.6 | 20 de diciembre de 2026 | Vigente mientras dure D-61 | Docs 05, 06, 07 y 09 |
+| 1.7 | 21 de diciembre de 2026 | Vigente mientras dure D-61 | Docs 05, 06, 07 y 09 |
 
 > **Por ahora, todo en la PC (D-61).** Hasta que la app sea vendible y el estudio piloto la haya probado, no hay servidor ni dominio: el compose corre en la PC del desarrollador y el estudio piloto prueba con un túnel temporal. La sección 10 dice qué cambia al reabrir P-18.
 
@@ -204,6 +204,7 @@ El compose es el mismo. Esto es lo que cambia:
    - DNS del dominio y de `panel`, con proxy.
    - SSL «Full (strict)» con un certificado de origen para el dominio y `*.<dominio>`. Va en `deploy/certs/origen.pem` y `origen.key`, que git ignora, con permisos solo para el dueño.
    - «Always Use HTTPS».
+   - Que mande el país de cada visitante (encabezado `CF-IPCountry`, opción «IP Geolocation»): de ahí sale el de las visitas (D-77). Con los túneles ya llega.
    - Que la protección contra bots no bloquee a `facebookexternalhit`, `Facebot` y `WhatsApp`, que arman las vistas previas: en el plan gratis, «Bot Fight Mode» apagado.
 4. **El `.env`:**
    - `DOMINIO`, con el dominio;
@@ -226,3 +227,4 @@ El compose es el mismo. Esto es lo que cambia:
 | 1.4 | 17/12/2026 | Los comandos para administrar las cuentas (D-76) y la suspensión (D-69), en «Usarlo en la PC». |
 | 1.5 | 20/12/2026 | Los atajos de `deploy/tato.sh`, en «Usarlo en la PC» y en los túneles. |
 | 1.6 | 20/12/2026 | Al reabrir P-18, la salida a Google que necesita la API para los links de Google Maps (D-73). |
+| 1.7 | 21/12/2026 | Al reabrir P-18, el país de las visitas, que manda Cloudflare (D-77). |

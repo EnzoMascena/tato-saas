@@ -3,6 +3,7 @@ export const publicacion = (id: string, titulo: string, cambios: object = {}) =>
   titulo,
   publicadaEn: '2026-12-11T13:30:00+00:00',
   destacada: false,
+  visitas: 0,
   extracto: null,
   portada: { id: `foto-${id}`, ancho: 800, alto: 1000 },
   ...cambios,
