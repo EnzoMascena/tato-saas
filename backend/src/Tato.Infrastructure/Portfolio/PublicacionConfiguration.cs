@@ -38,7 +38,6 @@ internal sealed class PublicacionConfiguration : IEntityTypeConfiguration<Public
         builder.Property(p => p.FechaTrabajo);
         builder.Property(p => p.EstiloId);
         builder.Property(p => p.ZonaCuerpoId);
-        builder.Property(p => p.TatuadorId);
 
         builder.Property(p => p.Destacada).IsRequired();
         builder.Property(p => p.Estado).IsRequired();

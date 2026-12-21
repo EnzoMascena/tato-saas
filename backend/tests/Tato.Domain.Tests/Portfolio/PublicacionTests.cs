@@ -18,14 +18,12 @@ public class PublicacionTests
         var usuarioId = Guid.NewGuid();
         var estiloId = Guid.NewGuid();
         var zonaId = Guid.NewGuid();
-        var tatuadorId = Guid.NewGuid();
         var datos = new DatosPublicacion(
             "  Rosa en el antebrazo  ",
             "Fineline con sombras suaves.",
             new DateOnly(2026, 9, 20),
             estiloId,
             zonaId,
-            tatuadorId,
             Destacada: true);
 
         // Act
@@ -39,7 +37,6 @@ public class PublicacionTests
         Assert.Equal(new DateOnly(2026, 9, 20), publicacion.FechaTrabajo);
         Assert.Equal(estiloId, publicacion.EstiloId);
         Assert.Equal(zonaId, publicacion.ZonaCuerpoId);
-        Assert.Equal(tatuadorId, publicacion.TatuadorId);
         Assert.True(publicacion.Destacada);
         Assert.Equal(EstadoPublicacion.Borrador, publicacion.Estado);
         Assert.Equal(usuarioId, publicacion.CreadaPor);
@@ -63,7 +60,6 @@ public class PublicacionTests
         Assert.Null(publicacion.FechaTrabajo);
         Assert.Null(publicacion.EstiloId);
         Assert.Null(publicacion.ZonaCuerpoId);
-        Assert.Null(publicacion.TatuadorId);
         Assert.False(publicacion.Destacada);
     }
 
@@ -140,14 +136,6 @@ public class PublicacionTests
     public void Crear_ConZonaIdVacio_LanzaArgumentException()
     {
         var datos = new DatosPublicacion("Rosa", ZonaCuerpoId: Guid.Empty);
-
-        Assert.Throws<ArgumentException>(() => Publicacion.Crear(Guid.NewGuid(), Guid.NewGuid(), datos, Ahora));
-    }
-
-    [Fact]
-    public void Crear_ConTatuadorIdVacio_LanzaArgumentException()
-    {
-        var datos = new DatosPublicacion("Rosa", TatuadorId: Guid.Empty);
 
         Assert.Throws<ArgumentException>(() => Publicacion.Crear(Guid.NewGuid(), Guid.NewGuid(), datos, Ahora));
     }

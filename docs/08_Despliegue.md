@@ -4,7 +4,7 @@ Cómo se levanta Tato con Docker Compose, cómo se hacen y se restauran los back
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 1.7 | 21 de diciembre de 2026 | Vigente mientras dure D-61 | Docs 05, 06, 07 y 09 |
+| 1.8 | 21 de diciembre de 2026 | Vigente mientras dure D-61 | Docs 05, 06, 07 y 09 |
 
 > **Por ahora, todo en la PC (D-61).** Hasta que la app sea vendible y el estudio piloto la haya probado, no hay servidor ni dominio: el compose corre en la PC del desarrollador y el estudio piloto prueba con un túnel temporal. La sección 10 dice qué cambia al reabrir P-18.
 
@@ -69,11 +69,12 @@ Los secretos van en `deploy/.env`, que git ignora. La referencia es `deploy/.env
 
    No alcanza con entrar igual desde «Configuración avanzada»: el navegador acepta ese certificado puntual, y Caddy lo renueva cada 12 horas. Con el nuevo, el panel no llega a la API (`ERR_CERT_AUTHORITY_INVALID` en la consola) y no guarda nada. Si borrás el volumen `tato_caddy`, Caddy arma otra autoridad: repetí este paso.
 5. Comprobá que `https://panel.localhost/api/salud` responda `Healthy`, sin el aviso de «No es seguro».
-6. Creá el estudio y las cuentas. **Antes, confirmá con el estudio cómo se escribe su nombre:** de ahí sale la dirección de su página, que después no conviene cambiar (RN-BLG-07). `alta-usuario` pide la contraseña: si dice «the input device is not a TTY», anteponé `winpty`.
+6. Creá el estudio y las cuentas. **Antes, confirmá con el estudio cómo se escribe su nombre:** de ahí sale la dirección de su página, que después no conviene cambiar (RN-BLG-07). `alta-usuario` y `alta-tatuador` piden la contraseña: si dice «the input device is not a TTY», anteponé `winpty`.
 
    ```bash
    docker compose exec api dotnet Tato.Api.dll alta-estudio
-   docker compose exec api dotnet Tato.Api.dll alta-usuario
+   docker compose exec api dotnet Tato.Api.dll alta-usuario    # las cuentas del estudio
+   docker compose exec api dotnet Tato.Api.dll alta-tatuador   # la de un tatuador, con su propia página (D-79)
    ```
 
 7. Hacé el primer backup completo: con él empieza la cadena de los del registro.
@@ -228,3 +229,4 @@ El compose es el mismo. Esto es lo que cambia:
 | 1.5 | 20/12/2026 | Los atajos de `deploy/tato.sh`, en «Usarlo en la PC» y en los túneles. |
 | 1.6 | 20/12/2026 | Al reabrir P-18, la salida a Google que necesita la API para los links de Google Maps (D-73). |
 | 1.7 | 21/12/2026 | Al reabrir P-18, el país de las visitas, que manda Cloudflare (D-77). |
+| 1.8 | 21/12/2026 | `alta-tatuador`, para las cuentas de los tatuadores (D-79). |

@@ -47,7 +47,7 @@ public sealed class SubirFotoPagina
         var pagina = await _repositorio.ObtenerAsync(paginaId, cancellationToken)
             ?? throw new NoEncontradoException("La página no existe.");
 
-        PermisosPaginas.ExigirGestionar(_usuarioActual, pagina.TatuadorId);
+        PermisosPaginas.ExigirGestionar(_usuarioActual);
 
         // Procesar antes de guardar nada: si la foto no sirve (400), no queda ningún rastro.
         var procesada = await _procesador.ProcesarAsync(archivo, cancellationToken);

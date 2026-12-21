@@ -10,36 +10,25 @@ public class PaginaPublicaTests
 {
     private static readonly DateTimeOffset Ahora = new(2026, 10, 16, 12, 0, 0, TimeSpan.Zero);
 
-    [Fact]
-    public void CrearDeArtista_ArmaLaDireccionConElNombreYArrancaOculta()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Crear_ArmaLaDireccionConElNombreYArrancaOculta(bool esDelEstudio)
     {
-        // Arrange
-        var tatuadorId = Guid.NewGuid();
-
         // Act
-        var pagina = PaginaPublica.CrearDeArtista(Guid.NewGuid(), tatuadorId, new DatosPagina("Ink Mortal"), Ahora);
+        var pagina = PaginaPublica.Crear(Guid.NewGuid(), esDelEstudio, new DatosPagina("Ink Mortal"), Ahora);
 
         // Assert
         Assert.Equal("inkmortal", pagina.Direccion.Valor);
-        Assert.Equal(tatuadorId, pagina.TatuadorId);
-        Assert.False(pagina.EsDelEstudio);
+        Assert.Equal(esDelEstudio, pagina.EsDelEstudio);
         Assert.False(pagina.Visible);
-    }
-
-    [Fact]
-    public void CrearDelEstudio_NoTieneArtista()
-    {
-        var pagina = PaginaPublica.CrearDelEstudio(Guid.NewGuid(), new DatosPagina("Alkimya Tattoo"), Ahora);
-
-        Assert.True(pagina.EsDelEstudio);
-        Assert.Null(pagina.TatuadorId);
     }
 
     [Fact]
     public void Editar_CambiarElNombre_NoCambiaLaDireccion()
     {
         // Arrange
-        var pagina = CrearDeArtista("Ink Mortal");
+        var pagina = CrearPagina("Ink Mortal");
 
         // Act
         pagina.Editar(new DatosPagina("Belén Ink"), Ahora.AddHours(1));
@@ -52,7 +41,7 @@ public class PaginaPublicaTests
     [Fact]
     public void CambiarDireccion_UsaLaNueva()
     {
-        var pagina = CrearDeArtista("Ink Mortal");
+        var pagina = CrearPagina("Ink Mortal");
 
         pagina.CambiarDireccion(DireccionPublica.Crear("belen-ink"), Ahora.AddHours(1));
 
@@ -62,7 +51,7 @@ public class PaginaPublicaTests
     [Fact]
     public void Mostrar_YOcultar_CambianLaVisibilidad()
     {
-        var pagina = CrearDeArtista("Ink Mortal");
+        var pagina = CrearPagina("Ink Mortal");
 
         pagina.Mostrar(Ahora);
         Assert.True(pagina.Visible);
@@ -74,7 +63,7 @@ public class PaginaPublicaTests
     [Fact]
     public void Editar_InstagramConArroba_LoGuardaSinArroba()
     {
-        var pagina = CrearDeArtista("Ink Mortal");
+        var pagina = CrearPagina("Ink Mortal");
 
         pagina.Editar(new DatosPagina("Ink Mortal", Instagram: "@ink.mortall"), Ahora);
 
@@ -84,7 +73,7 @@ public class PaginaPublicaTests
     [Fact]
     public void Editar_WhatsAppConEspaciosYGuiones_LoGuardaEnFormatoInternacional()
     {
-        var pagina = CrearDeArtista("Ink Mortal");
+        var pagina = CrearPagina("Ink Mortal");
 
         pagina.Editar(new DatosPagina("Ink Mortal", WhatsApp: "+54 9 221 555-0000"), Ahora);
 
@@ -98,7 +87,7 @@ public class PaginaPublicaTests
     [InlineData("+123")]
     public void Editar_WhatsAppInvalido_LanzaArgumentException(string whatsApp)
     {
-        var pagina = CrearDeArtista("Ink Mortal");
+        var pagina = CrearPagina("Ink Mortal");
 
         Assert.Throws<ArgumentException>(
             () => pagina.Editar(new DatosPagina("Ink Mortal", WhatsApp: whatsApp), Ahora));
@@ -108,7 +97,7 @@ public class PaginaPublicaTests
     public void Editar_LaPaginaDeUnArtista_GuardaSuUbicacionSusHorariosYSuMapa()
     {
         // D-73: hay artistas que tatúan en su casa o solos, y también muestran dónde.
-        var pagina = CrearDeArtista("Ink Mortal");
+        var pagina = CrearPagina("Ink Mortal");
         var mapa = UbicacionEnMapa.Crear("https://maps.app.goo.gl/AohD1tG48APhTdUM8", -34.951616m, -58.000106m, null);
 
         pagina.Editar(
@@ -120,11 +109,11 @@ public class PaginaPublicaTests
     }
 
     [Fact]
-    public void CrearDelEstudio_ConUbicacionYHorarios_LosGuarda()
+    public void Crear_ConUbicacionYHorarios_LosGuarda()
     {
         var datos = new DatosPagina("Alkimya Tattoo", Ubicacion: "Calle 7 nº 1234, La Plata", Horarios: "Lun a sáb, 11 a 20");
 
-        var pagina = PaginaPublica.CrearDelEstudio(Guid.NewGuid(), datos, Ahora);
+        var pagina = PaginaPublica.Crear(Guid.NewGuid(), esDelEstudio: true, datos, Ahora);
 
         Assert.Equal("Calle 7 nº 1234, La Plata", pagina.Ubicacion);
         Assert.Equal("Lun a sáb, 11 a 20", pagina.Horarios);
@@ -136,9 +125,9 @@ public class PaginaPublicaTests
         var datos = new DatosPagina("Ink Mortal", Bio: new string('a', 151));
 
         Assert.Throws<ArgumentException>(
-            () => PaginaPublica.CrearDeArtista(Guid.NewGuid(), Guid.NewGuid(), datos, Ahora));
+            () => PaginaPublica.Crear(Guid.NewGuid(), esDelEstudio: false, datos, Ahora));
     }
 
-    private static PaginaPublica CrearDeArtista(string nombre) =>
-        PaginaPublica.CrearDeArtista(Guid.NewGuid(), Guid.NewGuid(), new DatosPagina(nombre), Ahora);
+    private static PaginaPublica CrearPagina(string nombre) =>
+        PaginaPublica.Crear(Guid.NewGuid(), esDelEstudio: false, new DatosPagina(nombre), Ahora);
 }

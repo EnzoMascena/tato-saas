@@ -7,7 +7,7 @@ namespace Tato.IntegrationTests.Estudios;
 
 /// <summary>
 /// Aislamiento entre estudios (D-42): un estudio no puede leer ni modificar datos de otro (doc 06, 4 y 7.5).
-/// Cada test arranca con dos estudios nuevos, A y B, con un usuario Dueño y Tatuador en cada uno.
+/// Cada test arranca con dos estudios nuevos, A y B, con un Dueño en cada uno.
 /// </summary>
 public sealed class AislamientoEntreEstudiosTests : IClassFixture<BaseDeDatosFixture>, IAsyncLifetime
 {
@@ -31,8 +31,8 @@ public sealed class AislamientoEntreEstudiosTests : IClassFixture<BaseDeDatosFix
         // Sin estudio en la sesión, como los comandos de consola: puede dar de alta en cualquier estudio.
         await using var contexto = _baseDeDatos.CrearContexto(estudioId: null);
 
-        var integranteA = Integrante.Crear(_estudioA.Id, _usuarioA.Id, Rol.Duenio | Rol.Tatuador);
-        var integranteB = Integrante.Crear(_estudioB.Id, _usuarioB.Id, Rol.Duenio | Rol.Tatuador);
+        var integranteA = Integrante.Crear(_estudioA.Id, _usuarioA.Id, Rol.Duenio);
+        var integranteB = Integrante.Crear(_estudioB.Id, _usuarioB.Id, Rol.Duenio);
 
         contexto.AddRange(
             _estudioA,
@@ -40,9 +40,7 @@ public sealed class AislamientoEntreEstudiosTests : IClassFixture<BaseDeDatosFix
             _usuarioA,
             _usuarioB,
             integranteA,
-            integranteB,
-            Tatuador.Crear(integranteA, "Tatuador A"),
-            Tatuador.Crear(integranteB, "Tatuador B"));
+            integranteB);
 
         await contexto.SaveChangesAsync();
     }
@@ -56,11 +54,9 @@ public sealed class AislamientoEntreEstudiosTests : IClassFixture<BaseDeDatosFix
 
         var usuario = Assert.Single(await contexto.Usuarios.ToListAsync());
         var integrante = Assert.Single(await contexto.Integrantes.ToListAsync());
-        var tatuador = Assert.Single(await contexto.Tatuadores.ToListAsync());
 
         Assert.Equal(_usuarioA.Id, usuario.Id);
         Assert.Equal(_usuarioA.Id, integrante.UsuarioId);
-        Assert.Equal(_usuarioA.Id, tatuador.UsuarioId);
     }
 
     [Fact]
@@ -80,7 +76,6 @@ public sealed class AislamientoEntreEstudiosTests : IClassFixture<BaseDeDatosFix
 
         Assert.False(await contexto.Usuarios.AnyAsync());
         Assert.False(await contexto.Integrantes.AnyAsync());
-        Assert.False(await contexto.Tatuadores.AnyAsync());
     }
 
     [Fact]

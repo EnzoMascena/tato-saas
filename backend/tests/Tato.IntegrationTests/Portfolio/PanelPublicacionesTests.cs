@@ -79,46 +79,6 @@ public sealed class PanelPublicacionesTests : IClassFixture<BaseDeDatosFixture>
     }
 
     [Fact]
-    public async Task Editar_UnTatuadorEnUnaPublicacionAjena_LanzaAccesoDenegado()
-    {
-        // Arrange: la crea el Dueño.
-        var duenio = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Duenio());
-        var id = await duenio.CrearPublicacionAsync("Del dueño");
-        var version = (await duenio.ObtenerAsync(id)).Version;
-        var tatuador = duenio.Como(UsuarioFalso.Tatuador());
-
-        // Act & Assert
-        await Assert.ThrowsAsync<AccesoDenegadoException>(() => tatuador.EditarAsync(id, "Intento", version));
-    }
-
-    [Fact]
-    public async Task Editar_UnTatuadorEnSuPropiaPublicacion_Puede()
-    {
-        // Arrange: la crea el mismo Tatuador.
-        var tatuador = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Tatuador());
-        var id = await tatuador.CrearPublicacionAsync("Mi trabajo");
-        var version = (await tatuador.ObtenerAsync(id)).Version;
-
-        // Act
-        await tatuador.EditarAsync(id, "Mi trabajo, corregido", version);
-
-        // Assert
-        Assert.Equal("Mi trabajo, corregido", (await tatuador.ObtenerAsync(id)).Titulo);
-    }
-
-    [Fact]
-    public async Task Publicar_UnTatuador_LanzaAccesoDenegadoAunqueSeaSuya()
-    {
-        // Arrange
-        var tatuador = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Tatuador());
-        var id = await tatuador.CrearPublicacionAsync("Mi trabajo");
-        var version = (await tatuador.ObtenerAsync(id)).Version;
-
-        // Act & Assert: el permiso se controla antes que las reglas del dominio (fotos, consentimiento).
-        await Assert.ThrowsAsync<AccesoDenegadoException>(() => tatuador.PublicarAsync(id, version));
-    }
-
-    [Fact]
     public async Task Editar_UnaPublicacionDeOtroEstudio_LanzaNoEncontrado()
     {
         // Arrange: la publicación es del estudio A.

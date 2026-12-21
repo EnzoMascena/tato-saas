@@ -90,7 +90,7 @@ public sealed class AutenticacionController : ControllerBase
             User.FindFirstValue(ClaimsTato.Nombre) ?? string.Empty,
             Guid.Parse(estudioId),
             User.FindAll(ClaimTypes.Role).Select(c => c.Value).ToArray(),
-            Guid.TryParse(User.FindFirstValue(ClaimsTato.TatuadorId), out var tatuadorId) ? tatuadorId : null);
+            User.HasClaim(c => c.Type == ClaimsTato.EsTatuador));
     }
 }
 
@@ -102,7 +102,8 @@ public sealed record SolicitudLogin(string Email, string Password);
 /// <summary>
 /// Quién es el usuario de la sesión actual, para el panel.
 /// </summary>
-public sealed record UsuarioActualRespuesta(Guid Id, string Email, string Nombre, Guid EstudioId, string[] Roles, Guid? TatuadorId);
+/// <param name="EsTatuador">Si la cuenta es de un tatuador, y no de un estudio (D-79).</param>
+public sealed record UsuarioActualRespuesta(Guid Id, string Email, string Nombre, Guid EstudioId, string[] Roles, bool EsTatuador);
 
 /// <summary>
 /// Token antiforgery y el encabezado en el que hay que mandarlo.

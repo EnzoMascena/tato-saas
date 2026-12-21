@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { getListarPaginasQueryKey, listarPaginas, type PaginaDetalle } from '@tato/api-client'
 
 /**
- * Las páginas que gestiona la persona (D-51): la suya de artista y, si es Dueño, la del estudio, cada una con su versión.
+ * La página que gestiona la persona (D-79), en una lista que viene vacía si todavía no la creó.
  * Como el detalle de una publicación, no se vuelven a pedir solas: la versión tiene que seguir siendo la que se abrió,
  * así un 409 avisa en lugar de pisar el cambio de otro. Al salir de la pantalla se descartan (gcTime).
  */

@@ -29,7 +29,7 @@ public sealed class EliminarPublicacion
         var publicacion = await _repositorio.ObtenerAsync(id, cancellationToken)
             ?? throw new NoEncontradoException("La publicación no existe.");
 
-        PermisosPublicaciones.ExigirPublicarUOcultar(_usuarioActual, publicacion);
+        PermisosPublicaciones.ExigirGestionar(_usuarioActual);
 
         var claves = publicacion.Fotos.SelectMany(f => ClavesFotos.Todas(publicacion.EstudioId, f.Id)).ToList();
 

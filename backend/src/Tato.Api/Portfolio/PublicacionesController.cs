@@ -13,33 +13,19 @@ namespace Tato.Api.Portfolio;
 public sealed class PublicacionesController : ControllerBase
 {
     /// <summary>
-    /// «Mis publicaciones»: de la modificada más recientemente a la más vieja, opcionalmente por estado, por tipo y
-    /// por página (RN-BLG-12): la de un artista (tatuadorId) o la del estudio (delEstudio). 400 si vienen las dos.
+    /// «Mis publicaciones»: de la modificada más recientemente a la más vieja, opcionalmente por estado y por
+    /// tipo.
     /// </summary>
     [HttpGet]
     [EndpointName("listarPublicaciones")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
-    public async Task<ActionResult<Pagina<PublicacionResumen>>> Listar(
+    public Task<Pagina<PublicacionResumen>> Listar(
         [FromServices] IConsultasPublicaciones consultas,
         [FromQuery] EstadoPublicacion? estado,
         [FromQuery] TipoPublicacion? tipo,
-        [FromQuery] Guid? tatuadorId,
-        [FromQuery] bool delEstudio = false,
         [FromQuery] int pagina = 1,
         [FromQuery] int tamanio = Paginacion.TamanioPorDefecto,
-        CancellationToken cancellationToken = default)
-    {
-        if (tatuadorId is not null && delEstudio)
-            return Problem(
-                statusCode: StatusCodes.Status400BadRequest,
-                title: "Los datos enviados no son válidos.",
-                detail: "Elegí una sola página: la de un artista o la del estudio.");
-
-        return await consultas.ListarAsync(
-            new FiltroPublicaciones(estado, new Paginacion(pagina, tamanio), tipo, tatuadorId, delEstudio),
-            cancellationToken);
-    }
+        CancellationToken cancellationToken = default) =>
+        consultas.ListarAsync(new FiltroPublicaciones(estado, new Paginacion(pagina, tamanio), tipo), cancellationToken);
 
     /// <summary>
     /// Una publicación con sus fotos. 404 si no existe o es de otro estudio.
@@ -102,12 +88,11 @@ public sealed record SolicitudPublicacion(
     DateOnly? FechaTrabajo,
     Guid? EstiloId,
     Guid? ZonaCuerpoId,
-    Guid? TatuadorId,
     bool Destacada,
     TipoPublicacion Tipo = TipoPublicacion.Trabajo)
 {
     internal DatosPublicacion ADatos() =>
-        new(Titulo, Descripcion, FechaTrabajo, EstiloId, ZonaCuerpoId, TatuadorId, Destacada, Tipo);
+        new(Titulo, Descripcion, FechaTrabajo, EstiloId, ZonaCuerpoId, Destacada, Tipo);
 }
 
 /// <summary>
@@ -120,13 +105,12 @@ public sealed record SolicitudEditarPublicacion(
     DateOnly? FechaTrabajo,
     Guid? EstiloId,
     Guid? ZonaCuerpoId,
-    Guid? TatuadorId,
     bool Destacada,
     TipoPublicacion Tipo,
     string Version)
 {
     internal DatosPublicacion ADatos() =>
-        new(Titulo, Descripcion, FechaTrabajo, EstiloId, ZonaCuerpoId, TatuadorId, Destacada, Tipo);
+        new(Titulo, Descripcion, FechaTrabajo, EstiloId, ZonaCuerpoId, Destacada, Tipo);
 }
 
 public sealed record PublicacionCreadaRespuesta(Guid Id);

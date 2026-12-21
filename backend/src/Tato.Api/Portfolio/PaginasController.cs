@@ -5,15 +5,15 @@ using Tato.Domain.Portfolio;
 namespace Tato.Api.Portfolio;
 
 /// <summary>
-/// «Mi página» del panel privado: la página del estudio y la de cada artista (doc 07, sección 8). Exige sesión y
-/// todo es del estudio de la sesión (D-42). Los cambios reciben la versión que tenía el panel y devuelven la nueva.
+/// «Mi página» del panel privado: la del estudio o la del tatuador, según la cuenta (doc 07, sección 8). Exige sesión y
+/// todo es del espacio de la sesión (D-42). Los cambios reciben la versión que tenía el panel y devuelven la nueva.
 /// </summary>
 [ApiController]
 [Route("api/paginas")]
 public sealed class PaginasController : ControllerBase
 {
     /// <summary>
-    /// Las páginas que gestiona la persona de la sesión: primero la suya de artista y, si es Dueño, la del estudio.
+    /// La página que gestiona la persona de la sesión. Vacía si todavía no la creó, o si no la gestiona.
     /// </summary>
     [HttpGet]
     [EndpointName("listarPaginas")]
@@ -40,7 +40,7 @@ public sealed class PaginasController : ControllerBase
     }
 
     /// <summary>
-    /// Crea la página del estudio (delEstudio: true) o la propia de artista. Nace oculta.
+    /// Crea la página de la cuenta. Nace oculta. 422 si ya la tiene (D-49).
     /// </summary>
     [HttpPost]
     [EndpointName("crearPagina")]
@@ -50,7 +50,7 @@ public sealed class PaginasController : ControllerBase
         [FromServices] CrearPagina crearPagina,
         CancellationToken cancellationToken)
     {
-        var id = await crearPagina.EjecutarAsync(solicitud.DelEstudio, solicitud.ADatos(), cancellationToken);
+        var id = await crearPagina.EjecutarAsync(solicitud.ADatos(), cancellationToken);
 
         return CreatedAtAction(nameof(Obtener), new { id }, new PaginaCreadaRespuesta(id));
     }
@@ -141,11 +141,9 @@ public sealed class PaginasController : ControllerBase
 }
 
 /// <summary>
-/// Datos de una página nueva. No trae el estudio ni el artista: salen de la sesión.
+/// Datos de una página nueva. No trae el estudio ni si es de un tatuador: salen de la sesión.
 /// </summary>
-/// <param name="DelEstudio">true para la página del estudio; false para la propia de artista.</param>
 public sealed record SolicitudPagina(
-    bool DelEstudio,
     string Nombre,
     string? Bio,
     string? Instagram,

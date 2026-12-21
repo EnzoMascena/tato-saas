@@ -4,7 +4,6 @@ using Tato.Domain.Portfolio;
 using Tato.Infrastructure.Estudios;
 using Tato.Infrastructure.Persistencia;
 using Tato.Infrastructure.Portfolio;
-using UsuarioDelEstudio = Tato.Domain.Estudios.Usuario;
 
 namespace Tato.IntegrationTests.Portfolio;
 
@@ -44,7 +43,7 @@ internal sealed partial class Panel
     public RelojFijo Reloj { get; } = new(new DateTimeOffset(2026, 10, 16, 12, 0, 0, TimeSpan.Zero));
 
     /// <summary>
-    /// Da de alta un estudio nuevo en la base y devuelve un panel de ese estudio para el usuario.
+    /// Da de alta un espacio nuevo en la base y devuelve un panel de ese espacio para el usuario.
     /// </summary>
     /// <param name="almacenamiento">El de la API en memoria, para que lea las fotos que sube el panel.</param>
     public static async Task<Panel> CrearAsync(
@@ -81,29 +80,6 @@ internal sealed partial class Panel
     /// </summary>
     public Panel Como(UsuarioFalso usuario) => new(_baseDeDatos, _estudio, usuario, Almacenamiento);
 
-    /// <summary>
-    /// Da de alta en el estudio a un artista: un usuario con el rol Tatuador (y Dueño, si se pide) y su perfil,
-    /// como lo hace el comando alta-usuario. Devuelve su sesión con el perfil, como la arma la cookie al iniciar
-    /// sesión.
-    /// </summary>
-    public async Task<UsuarioFalso> CrearArtistaAsync(bool esDuenio = true)
-    {
-        var roles = esDuenio ? Rol.Duenio | Rol.Tatuador : Rol.Tatuador;
-        var usuario = UsuarioDelEstudio.Crear($"{Guid.NewGuid():N}@tato.test", "Artista de prueba");
-        var integrante = Integrante.Crear(EstudioId, usuario.Id, roles);
-        var tatuador = Tatuador.Crear(integrante, $"Artista {Guid.NewGuid():N}");
-
-        await using (var db = Contexto())
-        {
-            db.Usuarios.Add(usuario);
-            db.Integrantes.Add(integrante);
-            db.Tatuadores.Add(tatuador);
-            await db.SaveChangesAsync();
-        }
-
-        return new UsuarioFalso(usuario.Id, esDuenio, EsAdministrativo: false, TatuadorId: tatuador.Id);
-    }
-
     public Task<Guid> CrearPublicacionAsync(string titulo) => CrearPublicacionAsync(new DatosPublicacion(titulo));
 
     public async Task<Guid> CrearPublicacionAsync(DatosPublicacion datos)
@@ -114,7 +90,7 @@ internal sealed partial class Panel
     }
 
     /// <summary>
-    /// Edita solo el título. Ojo: los demás datos quedan vacíos, incluida la página (la deja en la del estudio).
+    /// Edita solo el título. Ojo: los demás datos quedan vacíos.
     /// </summary>
     public Task<string> EditarAsync(Guid id, string titulo, string version) =>
         EditarAsync(id, new DatosPublicacion(titulo), version);

@@ -22,50 +22,24 @@ public sealed class ConsultasDelSitioTests : IClassFixture<BaseDeDatosFixture>
     }
 
     [Fact]
-    public async Task ObtenerPagina_DelEstudio_TraeSusDatosYSoloSusArtistasVisibles()
-    {
-        // Arrange: una artista con la página visible y con foto, y otra con la página oculta.
-        var duenio = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Duenio());
-        var (_, delEstudio) = await duenio.CrearPaginaVisibleAsync(delEstudio: true, NombreUnico("Alkimya"));
-        var belen = duenio.Como(await duenio.CrearArtistaAsync());
-        var (idDeBelen, deBelen) = await belen.CrearPaginaVisibleAsync(delEstudio: false, NombreUnico("Ink Mortal"));
-        var foto = await belen.SubirFotoPaginaAsync(
-            idDeBelen, LugarFotoPagina.Encabezado, (await belen.ObtenerPaginaAsync(idDeBelen)).Version);
-        var emma = duenio.Como(await duenio.CrearArtistaAsync());
-        await emma.CrearPaginaAsync(delEstudio: false, new DatosPagina(NombreUnico("Emma")));
-
-        // Act
-        var pagina = await PaginaAsync(delEstudio);
-
-        // Assert
-        Assert.NotNull(pagina);
-        Assert.True(pagina.EsDelEstudio);
-        Assert.Equal(delEstudio.Valor, pagina.Direccion);
-        Assert.Null(pagina.Estudio);
-        var artista = Assert.Single(pagina.Artistas);
-        Assert.Equal(deBelen.Valor, artista.Direccion);
-        Assert.Equal(foto.Foto, artista.Foto);
-    }
-
-    [Fact]
-    public async Task ObtenerPagina_DeUnaArtista_TraeSuEstudioSoloSiEstaVisible()
+    public async Task ObtenerPagina_TraeSusDatosYSiEsDeUnEstudioODeUnTatuador()
     {
         // Arrange
         var duenio = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Duenio());
-        var (idDelEstudio, delEstudio) = await duenio.CrearPaginaVisibleAsync(delEstudio: true, NombreUnico("Alkimya"));
-        var artista = duenio.Como(await duenio.CrearArtistaAsync());
-        var (_, suya) = await artista.CrearPaginaVisibleAsync(delEstudio: false, NombreUnico("Ink Mortal"));
+        var (_, delEstudio) = await duenio.CrearPaginaVisibleAsync(NombreUnico("Alkimya"));
+        var tatuador = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Tatuador());
+        var (id, delTatuador) = await tatuador.CrearPaginaVisibleAsync(NombreUnico("Ink Mortal"));
+        var foto = await tatuador.SubirFotoPaginaAsync(
+            id, LugarFotoPagina.Encabezado, (await tatuador.ObtenerPaginaAsync(id)).Version);
 
-        // Act & Assert: con la del estudio visible, la enlaza.
-        var pagina = await PaginaAsync(suya);
-        Assert.NotNull(pagina);
-        Assert.False(pagina.EsDelEstudio);
-        Assert.Equal(delEstudio.Valor, pagina.Estudio?.Direccion);
-        Assert.Empty(pagina.Artistas);
+        // Act
+        var estudio = await PaginaAsync(delEstudio);
+        var suya = await PaginaAsync(delTatuador);
 
-        // Act & Assert: con la del estudio oculta, no.
-        await duenio.OcultarPaginaAsync(idDelEstudio, (await duenio.ObtenerPaginaAsync(idDelEstudio)).Version);
-        Assert.Null((await PaginaAsync(suya))?.Estudio);
+        // Assert
+        Assert.Equal((delEstudio.Valor, true), (estudio?.Direccion, estudio?.EsDelEstudio));
+        Assert.Equal((delTatuador.Valor, false), (suya?.Direccion, suya?.EsDelEstudio));
+        Assert.Equal(foto.Foto, suya?.Foto);
     }
 
     [Fact]
@@ -73,7 +47,7 @@ public sealed class ConsultasDelSitioTests : IClassFixture<BaseDeDatosFixture>
     {
         // Arrange: creada pero nunca mostrada.
         var duenio = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Duenio());
-        var id = await duenio.CrearPaginaAsync(delEstudio: true, new DatosPagina(NombreUnico("Alkimya")));
+        var id = await duenio.CrearPaginaAsync(new DatosPagina(NombreUnico("Alkimya")));
         var oculta = DireccionPublica.Crear((await duenio.ObtenerPaginaAsync(id)).Direccion);
 
         // Act & Assert
@@ -93,7 +67,7 @@ public sealed class ConsultasDelSitioTests : IClassFixture<BaseDeDatosFixture>
         var deOtroEstudio = await PublicacionesAsync(escenario.DeOtroEstudio, TipoPublicacion.Trabajo);
 
         // Assert: ni el borrador ni la oculta; ni la de la artista en la del estudio, ni al revés; ni las de otro
-        // estudio, aunque su página del estudio tampoco tenga artista.
+        // estudio.
         Assert.Equal([escenario.TrabajoDelEstudio], delEstudio!.Items.Select(p => p.Id));
         Assert.Equal(1, delEstudio.Total);
         Assert.Equal([escenario.TrabajoDeLaArtista], deLaArtista!.Items.Select(p => p.Id));
@@ -123,7 +97,7 @@ public sealed class ConsultasDelSitioTests : IClassFixture<BaseDeDatosFixture>
     {
         // Arrange: la página tenía publicaciones publicadas cuando se ocultó.
         var duenio = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Duenio());
-        var (id, direccion) = await duenio.CrearPaginaVisibleAsync(delEstudio: true, NombreUnico("Alkimya"));
+        var (id, direccion) = await duenio.CrearPaginaVisibleAsync(NombreUnico("Alkimya"));
         var publicada = await duenio.PublicarNuevaAsync(new DatosPublicacion("Publicada"));
         await duenio.OcultarPaginaAsync(id, (await duenio.ObtenerPaginaAsync(id)).Version);
 
@@ -137,7 +111,7 @@ public sealed class ConsultasDelSitioTests : IClassFixture<BaseDeDatosFixture>
     {
         // Arrange: se publican en este orden, una hora después de la otra.
         var duenio = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Duenio());
-        var (_, direccion) = await duenio.CrearPaginaVisibleAsync(delEstudio: true, NombreUnico("Alkimya"));
+        var (_, direccion) = await duenio.CrearPaginaVisibleAsync(NombreUnico("Alkimya"));
         var fijadaVieja = await duenio.PublicarNuevaAsync(new DatosPublicacion("Fijada", Destacada: true));
         duenio.Reloj.Avanzar(TimeSpan.FromHours(1));
         var vieja = await duenio.PublicarNuevaAsync(new DatosPublicacion("Vieja"));
@@ -159,7 +133,7 @@ public sealed class ConsultasDelSitioTests : IClassFixture<BaseDeDatosFixture>
     {
         // Arrange: una fijada, que iría primera (RN-BLG-13), y otra publicada. Después se oculta la fijada.
         var duenio = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Duenio());
-        var (_, direccion) = await duenio.CrearPaginaVisibleAsync(delEstudio: true, NombreUnico("Alkimya"));
+        var (_, direccion) = await duenio.CrearPaginaVisibleAsync(NombreUnico("Alkimya"));
         var fijada = await duenio.PublicarNuevaAsync(new DatosPublicacion("Fijada", Destacada: true, Tipo: tipo));
         var otra = await duenio.PublicarNuevaAsync(new DatosPublicacion("Otra", Tipo: tipo));
         await duenio.OcultarAsync(fijada, (await duenio.ObtenerAsync(fijada)).Version);
@@ -178,7 +152,7 @@ public sealed class ConsultasDelSitioTests : IClassFixture<BaseDeDatosFixture>
     {
         // Arrange: tres publicadas a la misma hora; el desempate tiene que ser estable.
         var duenio = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Duenio());
-        var (_, direccion) = await duenio.CrearPaginaVisibleAsync(delEstudio: true, NombreUnico("Alkimya"));
+        var (_, direccion) = await duenio.CrearPaginaVisibleAsync(NombreUnico("Alkimya"));
         var ids = new[]
         {
             await duenio.PublicarNuevaAsync(new DatosPublicacion("Una")),
@@ -204,7 +178,7 @@ public sealed class ConsultasDelSitioTests : IClassFixture<BaseDeDatosFixture>
     {
         // Arrange
         var duenio = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Duenio());
-        var (_, direccion) = await duenio.CrearPaginaVisibleAsync(delEstudio: true, NombreUnico("Alkimya"));
+        var (_, direccion) = await duenio.CrearPaginaVisibleAsync(NombreUnico("Alkimya"));
         var id = await duenio.PublicarNuevaAsync(
             new DatosPublicacion("Espiral", Descripcion: "Blackwork, dos sesiones."), fotos: 2);
         var fotos = (await duenio.ObtenerAsync(id)).Fotos.Select(f => f.Id);
@@ -261,9 +235,9 @@ public sealed class ConsultasDelSitioTests : IClassFixture<BaseDeDatosFixture>
     private async Task<Escenario> ArmarEstudioConTodoAsync()
     {
         var duenio = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Duenio());
-        var artista = duenio.Como(await duenio.CrearArtistaAsync());
-        var (_, delEstudio) = await duenio.CrearPaginaVisibleAsync(delEstudio: true, NombreUnico("Alkimya"));
-        var (_, deLaArtista) = await artista.CrearPaginaVisibleAsync(delEstudio: false, NombreUnico("Ink Mortal"));
+        var artista = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Tatuador());
+        var (_, delEstudio) = await duenio.CrearPaginaVisibleAsync(NombreUnico("Alkimya"));
+        var (_, deLaArtista) = await artista.CrearPaginaVisibleAsync(NombreUnico("Ink Mortal"));
 
         var trabajo = await duenio.PublicarNuevaAsync(new DatosPublicacion("Trabajo del estudio"));
         var blog = await duenio.PublicarNuevaAsync(new DatosPublicacion(
@@ -274,10 +248,10 @@ public sealed class ConsultasDelSitioTests : IClassFixture<BaseDeDatosFixture>
         var oculta = await duenio.PublicarNuevaAsync(new DatosPublicacion("Oculta"));
         await duenio.OcultarAsync(oculta, (await duenio.ObtenerAsync(oculta)).Version);
         var deArtista = await artista.PublicarNuevaAsync(
-            new DatosPublicacion("Trabajo de la artista", TatuadorId: artista.Usuario.TatuadorId));
+            new DatosPublicacion("Trabajo de la artista"));
 
         var otro = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Duenio());
-        var (_, deOtroEstudio) = await otro.CrearPaginaVisibleAsync(delEstudio: true, NombreUnico("Otro"));
+        var (_, deOtroEstudio) = await otro.CrearPaginaVisibleAsync(NombreUnico("Otro"));
         var deOtro = await otro.PublicarNuevaAsync(new DatosPublicacion("Trabajo de otro estudio"));
 
         return new Escenario(
@@ -295,24 +269,24 @@ public sealed class ConsultasDelSitioTests : IClassFixture<BaseDeDatosFixture>
     {
         // Arrange: el estudio A, con su página, la de una artista y publicaciones en cada estado.
         var duenioA = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Duenio());
-        var (_, estudioA) = await duenioA.CrearPaginaVisibleAsync(delEstudio: true, NombreUnico("Alkimya"));
+        var (_, estudioA) = await duenioA.CrearPaginaVisibleAsync(NombreUnico("Alkimya"));
         var publicadaA = await duenioA.PublicarNuevaAsync(new DatosPublicacion("Publicada"));
         var borrador = await duenioA.CrearPublicacionAsync("Borrador");
         var oculta = await duenioA.PublicarNuevaAsync(new DatosPublicacion("Oculta"));
         await duenioA.OcultarAsync(oculta, (await duenioA.ObtenerAsync(oculta)).Version);
 
-        var belen = duenioA.Como(await duenioA.CrearArtistaAsync());
-        var (_, deBelen) = await belen.CrearPaginaVisibleAsync(delEstudio: false, NombreUnico("Belen"));
+        var belen = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Tatuador());
+        var (_, deBelen) = await belen.CrearPaginaVisibleAsync(NombreUnico("Belen"));
         var publicadaBelen = await belen.PublicarNuevaAsync(
-            new DatosPublicacion("De Belén", TatuadorId: belen.Usuario.TatuadorId));
+            new DatosPublicacion("De Belén"));
 
         // El estudio B, con su página visible; el C, con la página oculta después de publicar.
         var duenioB = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Duenio());
-        var (_, estudioB) = await duenioB.CrearPaginaVisibleAsync(delEstudio: true, NombreUnico("Ink"));
+        var (_, estudioB) = await duenioB.CrearPaginaVisibleAsync(NombreUnico("Ink"));
         var publicadaB = await duenioB.PublicarNuevaAsync(new DatosPublicacion("Del B"));
 
         var duenioC = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Duenio());
-        var (paginaC, estudioC) = await duenioC.CrearPaginaVisibleAsync(delEstudio: true, NombreUnico("Oculto"));
+        var (paginaC, estudioC) = await duenioC.CrearPaginaVisibleAsync(NombreUnico("Oculto"));
         var publicadaC = await duenioC.PublicarNuevaAsync(new DatosPublicacion("De una página oculta"));
         await duenioC.OcultarPaginaAsync(paginaC, (await duenioC.ObtenerPaginaAsync(paginaC)).Version);
 

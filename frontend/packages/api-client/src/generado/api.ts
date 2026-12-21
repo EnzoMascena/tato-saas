@@ -110,8 +110,6 @@ export interface PaginaDelSitio {
 export interface PaginaDetalle {
   id: string;
   esDelEstudio: boolean;
-  /** @nullable */
-  tatuadorId: string | null;
   direccion: string;
   nombre: string;
   /** @nullable */
@@ -175,8 +173,6 @@ export interface PublicacionResumen {
   portadaFotoId: string | null;
   cantidadFotos: number;
   visitas: number;
-  /** @nullable */
-  tatuadorId: string | null;
 }
 
 export interface PaginaOfPublicacionResumen {
@@ -231,8 +227,6 @@ export interface PublicacionDetalle {
   estiloId: string | null;
   /** @nullable */
   zonaCuerpoId: string | null;
-  /** @nullable */
-  tatuadorId: string | null;
   destacada: boolean;
   estado: EstadoPublicacion;
   tieneConsentimiento: boolean;
@@ -281,8 +275,6 @@ export interface SolicitudEditarPublicacion {
   estiloId: string | null;
   /** @nullable */
   zonaCuerpoId: string | null;
-  /** @nullable */
-  tatuadorId: string | null;
   destacada: boolean;
   tipo: TipoPublicacion;
   version: string;
@@ -299,7 +291,6 @@ export interface SolicitudOrdenFotos {
 }
 
 export interface SolicitudPagina {
-  delEstudio: boolean;
   nombre: string;
   /** @nullable */
   bio: string | null;
@@ -325,8 +316,6 @@ export interface SolicitudPublicacion {
   estiloId: string | null;
   /** @nullable */
   zonaCuerpoId: string | null;
-  /** @nullable */
-  tatuadorId: string | null;
   destacada: boolean;
   tipo?: TipoPublicacion;
 }
@@ -364,8 +353,7 @@ export interface UsuarioActualRespuesta {
   nombre: string;
   estudioId: string;
   roles: string[];
-  /** @nullable */
-  tatuadorId: string | null;
+  esTatuador: boolean;
 }
 
 export type SubirFotoBody = {
@@ -383,8 +371,6 @@ export type SubirFotoPaginaBody = {
 export type ListarPublicacionesParams = {
   estado?: EstadoPublicacion;
   tipo?: TipoPublicacion;
-  tatuadorId?: string;
-  delEstudio?: boolean;
   pagina?: number;
   tamanio?: number;
 };
@@ -1819,7 +1805,7 @@ export const getListarPublicacionesQueryKey = (params?: ListarPublicacionesParam
     }
 
 
-export const getListarPublicacionesQueryOptions = <TData = Awaited<ReturnType<typeof listarPublicaciones>>, TError = ErrorType<ProblemDetails>>(params?: ListarPublicacionesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarPublicaciones>>, TError, TData>>, request?: SecondParameter<typeof pedirApi>}
+export const getListarPublicacionesQueryOptions = <TData = Awaited<ReturnType<typeof listarPublicaciones>>, TError = ErrorType<unknown>>(params?: ListarPublicacionesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarPublicaciones>>, TError, TData>>, request?: SecondParameter<typeof pedirApi>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -1838,10 +1824,10 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type ListarPublicacionesQueryResult = NonNullable<Awaited<ReturnType<typeof listarPublicaciones>>>
-export type ListarPublicacionesQueryError = ErrorType<ProblemDetails>
+export type ListarPublicacionesQueryError = ErrorType<unknown>
 
 
-export function useListarPublicaciones<TData = Awaited<ReturnType<typeof listarPublicaciones>>, TError = ErrorType<ProblemDetails>>(
+export function useListarPublicaciones<TData = Awaited<ReturnType<typeof listarPublicaciones>>, TError = ErrorType<unknown>>(
  params: undefined |  ListarPublicacionesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarPublicaciones>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listarPublicaciones>>,
@@ -1851,7 +1837,7 @@ export function useListarPublicaciones<TData = Awaited<ReturnType<typeof listarP
       >, request?: SecondParameter<typeof pedirApi>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListarPublicaciones<TData = Awaited<ReturnType<typeof listarPublicaciones>>, TError = ErrorType<ProblemDetails>>(
+export function useListarPublicaciones<TData = Awaited<ReturnType<typeof listarPublicaciones>>, TError = ErrorType<unknown>>(
  params?: ListarPublicacionesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarPublicaciones>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listarPublicaciones>>,
@@ -1861,11 +1847,11 @@ export function useListarPublicaciones<TData = Awaited<ReturnType<typeof listarP
       >, request?: SecondParameter<typeof pedirApi>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListarPublicaciones<TData = Awaited<ReturnType<typeof listarPublicaciones>>, TError = ErrorType<ProblemDetails>>(
+export function useListarPublicaciones<TData = Awaited<ReturnType<typeof listarPublicaciones>>, TError = ErrorType<unknown>>(
  params?: ListarPublicacionesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarPublicaciones>>, TError, TData>>, request?: SecondParameter<typeof pedirApi>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListarPublicaciones<TData = Awaited<ReturnType<typeof listarPublicaciones>>, TError = ErrorType<ProblemDetails>>(
+export function useListarPublicaciones<TData = Awaited<ReturnType<typeof listarPublicaciones>>, TError = ErrorType<unknown>>(
  params?: ListarPublicacionesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarPublicaciones>>, TError, TData>>, request?: SecondParameter<typeof pedirApi>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {

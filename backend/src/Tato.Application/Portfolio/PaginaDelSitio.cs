@@ -5,8 +5,8 @@ namespace Tato.Application.Portfolio;
 /// relacionadas. Sin Ids internos ni datos que el sitio no muestra (RN-BLG-02).
 /// </summary>
 /// <param name="Mapa">El lugar en Google Maps, si se cargó (D-73).</param>
-/// <param name="Estudio">En la página de un artista, la de su estudio, si está visible (doc 07, 7.4).</param>
-/// <param name="Artistas">En la página del estudio, las de sus artistas que están visibles, por nombre.</param>
+/// <param name="Estudio">En la página de un tatuador, la de su estudio (doc 07, 7.4). Todavía no se llena (D-78).</param>
+/// <param name="Artistas">En la página de un estudio, las de sus tatuadores. Todavía no se llena (D-78).</param>
 public sealed record PaginaDelSitio(
     string Direccion,
     bool EsDelEstudio,

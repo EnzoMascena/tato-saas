@@ -1104,22 +1104,6 @@
             }
           },
           {
-            "name": "tatuadorId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "delEstudio",
-            "in": "query",
-            "schema": {
-              "type": "boolean",
-              "default": false
-            }
-          },
-          {
             "name": "pagina",
             "in": "query",
             "schema": {
@@ -1155,16 +1139,6 @@
               "text/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PaginaOfPublicacionResumen"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -2104,7 +2078,6 @@
         "required": [
           "id",
           "esDelEstudio",
-          "tatuadorId",
           "direccion",
           "nombre",
           "bio",
@@ -2128,13 +2101,6 @@
           },
           "esDelEstudio": {
             "type": "boolean"
-          },
-          "tatuadorId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
           },
           "direccion": {
             "type": "string"
@@ -2435,7 +2401,6 @@
           "fechaTrabajo",
           "estiloId",
           "zonaCuerpoId",
-          "tatuadorId",
           "destacada",
           "estado",
           "tieneConsentimiento",
@@ -2477,13 +2442,6 @@
             "format": "uuid"
           },
           "zonaCuerpoId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
-          },
-          "tatuadorId": {
             "type": [
               "null",
               "string"
@@ -2532,8 +2490,7 @@
           "actualizadaEn",
           "portadaFotoId",
           "cantidadFotos",
-          "visitas",
-          "tatuadorId"
+          "visitas"
         ],
         "type": "object",
         "properties": {
@@ -2578,13 +2535,6 @@
           "visitas": {
             "type": "integer",
             "format": "int32"
-          },
-          "tatuadorId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
           }
         }
       },
@@ -2685,7 +2635,6 @@
           "fechaTrabajo",
           "estiloId",
           "zonaCuerpoId",
-          "tatuadorId",
           "destacada",
           "tipo",
           "version"
@@ -2716,13 +2665,6 @@
             "format": "uuid"
           },
           "zonaCuerpoId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
-          },
-          "tatuadorId": {
             "type": [
               "null",
               "string"
@@ -2776,7 +2718,6 @@
       },
       "SolicitudPagina": {
         "required": [
-          "delEstudio",
           "nombre",
           "bio",
           "instagram",
@@ -2787,9 +2728,6 @@
         ],
         "type": "object",
         "properties": {
-          "delEstudio": {
-            "type": "boolean"
-          },
           "nombre": {
             "type": "string"
           },
@@ -2838,7 +2776,6 @@
           "fechaTrabajo",
           "estiloId",
           "zonaCuerpoId",
-          "tatuadorId",
           "destacada"
         ],
         "type": "object",
@@ -2867,13 +2804,6 @@
             "format": "uuid"
           },
           "zonaCuerpoId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
-          },
-          "tatuadorId": {
             "type": [
               "null",
               "string"
@@ -2959,7 +2889,7 @@
           "nombre",
           "estudioId",
           "roles",
-          "tatuadorId"
+          "esTatuador"
         ],
         "type": "object",
         "properties": {
@@ -2983,12 +2913,8 @@
               "type": "string"
             }
           },
-          "tatuadorId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
+          "esTatuador": {
+            "type": "boolean"
           }
         }
       }

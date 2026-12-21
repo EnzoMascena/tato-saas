@@ -4,8 +4,8 @@ using Tato.Domain.Portfolio;
 namespace Tato.IntegrationTests.Portfolio;
 
 /// <summary>
-/// Permisos por página contra SQL Server (D-51): la página de un artista la gestiona solo ese artista, ni siquiera
-/// un Dueño; la del estudio sigue los roles del doc 07, sección 5.
+/// Quién gestiona qué, contra SQL Server (doc 07, sección 5; D-79). Lo de otra cuenta no se ve: responde como si no
+/// existiera.
 /// </summary>
 public sealed class PanelPermisosPorPaginaTests : IClassFixture<BaseDeDatosFixture>
 {
@@ -17,122 +17,85 @@ public sealed class PanelPermisosPorPaginaTests : IClassFixture<BaseDeDatosFixtu
     }
 
     [Fact]
-    public async Task Crear_UnArtistaEnSuPropiaPagina_Puede()
+    public async Task UnTatuador_EnSuPagina_CreaYPublica()
     {
         // Arrange
-        var (_, belen, _) = await EstudioConDosArtistasAsync();
+        var tatuador = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Tatuador());
 
         // Act
-        var id = await belen.CrearPublicacionAsync(EnLaPaginaDe(belen, "Rosa en el antebrazo"));
+        var pagina = await tatuador.CrearPaginaAsync(new DatosPagina(NombreUnico()));
+        var id = await tatuador.PublicarNuevaAsync(new DatosPublicacion("Rosa en el antebrazo"));
 
         // Assert
-        Assert.Equal(belen.Usuario.TatuadorId, (await belen.ObtenerAsync(id)).TatuadorId);
+        Assert.False((await tatuador.ObtenerPaginaAsync(pagina)).EsDelEstudio);
+        Assert.Equal(EstadoPublicacion.Publicada, (await tatuador.ObtenerAsync(id)).Estado);
     }
 
     [Fact]
-    public async Task Crear_EnLaPaginaDeOtroArtista_LanzaAccesoDenegado()
+    public async Task UnEstudioYUnTatuador_NoVenNadaDelOtro()
     {
         // Arrange
-        var (_, belen, emma) = await EstudioConDosArtistasAsync();
+        var estudio = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Duenio());
+        var tatuador = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Tatuador());
+        var pagina = await tatuador.CrearPaginaAsync(new DatosPagina(NombreUnico()));
+        var deSuPagina = (await tatuador.ObtenerPaginaAsync(pagina)).Version;
+        var id = await tatuador.CrearPublicacionAsync("Del tatuador");
+        var version = (await tatuador.ObtenerAsync(id)).Version;
 
-        // Act & Assert
-        await Assert.ThrowsAsync<AccesoDenegadoException>(
-            () => belen.CrearPublicacionAsync(EnLaPaginaDe(emma, "Intento")));
+        // Act & Assert: aunque el Dueño conozca los Ids y las versiones (D-42).
+        Assert.Empty(await estudio.MisPaginasAsync());
+        await Assert.ThrowsAsync<NoEncontradoException>(
+            () => estudio.EditarPaginaAsync(pagina, new DatosPagina("Intento"), deSuPagina));
+        await Assert.ThrowsAsync<NoEncontradoException>(() => estudio.EditarAsync(id, "Intento", version));
+        await Assert.ThrowsAsync<NoEncontradoException>(() => estudio.EliminarAsync(id, version));
     }
 
     [Fact]
-    public async Task Editar_UnDuenioQueNoEsElArtista_LanzaAccesoDenegado()
+    public async Task UnAdministrativo_GestionaLasPublicacionesPeroNoLaPagina()
     {
-        // Arrange: la publicación es de la página de Emma; quien edita es un Dueño sin página propia.
-        var (duenio, _, emma) = await EstudioConDosArtistasAsync();
-        var id = await emma.CrearPublicacionAsync(EnLaPaginaDe(emma, "De Emma"));
-        var version = (await emma.ObtenerAsync(id)).Version;
-
-        // Act & Assert
-        await Assert.ThrowsAsync<AccesoDenegadoException>(
-            () => duenio.EditarAsync(id, EnLaPaginaDe(emma, "Intento"), version));
-    }
-
-    [Fact]
-    public async Task Editar_OtroArtistaAunqueSeaDuenio_LanzaAccesoDenegado()
-    {
-        // Arrange: Belén también es Dueña, pero la página es de Emma.
-        var (_, belen, emma) = await EstudioConDosArtistasAsync();
-        var id = await emma.CrearPublicacionAsync(EnLaPaginaDe(emma, "De Emma"));
-        var version = (await emma.ObtenerAsync(id)).Version;
-
-        // Act & Assert
-        await Assert.ThrowsAsync<AccesoDenegadoException>(
-            () => belen.EditarAsync(id, EnLaPaginaDe(emma, "Intento"), version));
-    }
-
-    [Fact]
-    public async Task Publicar_UnArtistaEnSuPagina_Puede()
-    {
-        // Arrange: con una foto y el consentimiento, que exigen RN-BLG-03 y RN-BLG-04.
-        var (_, belen, _) = await EstudioConDosArtistasAsync();
-        var id = await belen.CrearPublicacionAsync(EnLaPaginaDe(belen, "Rosa en el antebrazo"));
-        var subida = await belen.SubirFotoAsync(id, (await belen.ObtenerAsync(id)).Version);
-        var version = await belen.ConfirmarConsentimientoAsync(id, subida.Version);
+        // Arrange
+        var duenio = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Duenio());
+        var pagina = await duenio.CrearPaginaAsync(new DatosPagina(NombreUnico()));
+        var version = (await duenio.ObtenerPaginaAsync(pagina)).Version;
+        var administrativo = duenio.Como(UsuarioFalso.Administrativo());
 
         // Act
-        await belen.PublicarAsync(id, version);
+        var id = await administrativo.PublicarNuevaAsync(new DatosPublicacion("Rosa"));
 
         // Assert
-        Assert.Equal(EstadoPublicacion.Publicada, (await belen.ObtenerAsync(id)).Estado);
-    }
-
-    [Fact]
-    public async Task Publicar_UnDuenioEnLaPaginaDeUnArtista_LanzaAccesoDenegado()
-    {
-        // Arrange
-        var (duenio, _, emma) = await EstudioConDosArtistasAsync();
-        var id = await emma.CrearPublicacionAsync(EnLaPaginaDe(emma, "De Emma"));
-        var version = (await emma.ObtenerAsync(id)).Version;
-
-        // Act & Assert: el permiso se controla antes que las reglas del dominio (fotos y consentimiento).
-        await Assert.ThrowsAsync<AccesoDenegadoException>(() => duenio.PublicarAsync(id, version));
-    }
-
-    [Fact]
-    public async Task Editar_MoverALaPaginaDeOtroArtista_LanzaAccesoDenegado()
-    {
-        // Arrange: Belén crea en la página del estudio, que como Dueña puede editar.
-        var (_, belen, emma) = await EstudioConDosArtistasAsync();
-        var id = await belen.CrearPublicacionAsync("Del estudio");
-        var version = (await belen.ObtenerAsync(id)).Version;
-
-        // Act & Assert: pero no puede mandarla a la página de Emma.
+        Assert.Equal(EstadoPublicacion.Publicada, (await duenio.ObtenerAsync(id)).Estado);
+        Assert.Empty(await administrativo.MisPaginasAsync());
         await Assert.ThrowsAsync<AccesoDenegadoException>(
-            () => belen.EditarAsync(id, EnLaPaginaDe(emma, "Del estudio"), version));
+            () => administrativo.EditarPaginaAsync(pagina, new DatosPagina("Intento"), version));
+        await Assert.ThrowsAsync<AccesoDenegadoException>(
+            () => administrativo.SubirFotoPaginaAsync(pagina, LugarFotoPagina.Encabezado, version));
+        await Assert.ThrowsAsync<AccesoDenegadoException>(
+            () => administrativo.QuitarFotoPaginaAsync(pagina, LugarFotoPagina.Encabezado, version));
     }
 
     [Fact]
-    public async Task Editar_MoverASuPropiaPagina_Puede()
+    public async Task UnTatuadorSumadoAUnEstudio_NoGestionaNadaDelEstudio()
     {
-        // Arrange
-        var (_, belen, _) = await EstudioConDosArtistasAsync();
-        var id = await belen.CrearPublicacionAsync("Del estudio");
-        var version = (await belen.ObtenerAsync(id)).Version;
+        // Arrange: todavía nadie puede tener esta sesión; se prueba que, si la tuviera, no podría nada (D-79).
+        var duenio = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Duenio());
+        var id = await duenio.CrearPublicacionAsync("Del estudio");
+        var version = (await duenio.ObtenerAsync(id)).Version;
+        var sumado = duenio.Como(UsuarioFalso.Sumado());
 
-        // Act
-        await belen.EditarAsync(id, EnLaPaginaDe(belen, "Ahora es mía"), version);
-
-        // Assert
-        Assert.Equal(belen.Usuario.TatuadorId, (await belen.ObtenerAsync(id)).TatuadorId);
+        // Act & Assert: el permiso se controla antes que las reglas del dominio (fotos, consentimiento).
+        await Assert.ThrowsAsync<AccesoDenegadoException>(() => sumado.CrearPublicacionAsync("Intento"));
+        await Assert.ThrowsAsync<AccesoDenegadoException>(() => sumado.EditarAsync(id, "Intento", version));
+        await Assert.ThrowsAsync<AccesoDenegadoException>(() => sumado.SubirFotoAsync(id, version));
+        await Assert.ThrowsAsync<AccesoDenegadoException>(() => sumado.ConfirmarConsentimientoAsync(id, version));
+        await Assert.ThrowsAsync<AccesoDenegadoException>(() => sumado.PublicarAsync(id, version));
+        await Assert.ThrowsAsync<AccesoDenegadoException>(() => sumado.OcultarAsync(id, version));
+        await Assert.ThrowsAsync<AccesoDenegadoException>(() => sumado.EliminarAsync(id, version));
+        await Assert.ThrowsAsync<AccesoDenegadoException>(() => sumado.CrearPaginaAsync(new DatosPagina(NombreUnico())));
+        Assert.Equal("Del estudio", (await duenio.ObtenerAsync(id)).Titulo);
     }
 
     /// <summary>
-    /// Un estudio con un Dueño sin página propia y dos artistas que también son Dueños, como el estudio piloto.
+    /// Todos los tests de la clase comparten la base: cada página necesita un nombre, y una dirección, únicos.
     /// </summary>
-    private async Task<(Panel Duenio, Panel Belen, Panel Emma)> EstudioConDosArtistasAsync()
-    {
-        var duenio = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Duenio());
-        var belen = duenio.Como(await duenio.CrearArtistaAsync());
-        var emma = duenio.Como(await duenio.CrearArtistaAsync());
-        return (duenio, belen, emma);
-    }
-
-    private static DatosPublicacion EnLaPaginaDe(Panel artista, string titulo) =>
-        new(titulo, TatuadorId: artista.Usuario.TatuadorId);
+    private static string NombreUnico() => $"Pagina {Guid.NewGuid():N}";
 }

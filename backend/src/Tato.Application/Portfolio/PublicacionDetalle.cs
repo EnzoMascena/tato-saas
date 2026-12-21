@@ -18,7 +18,6 @@ public sealed record PublicacionDetalle(
     DateOnly? FechaTrabajo,
     Guid? EstiloId,
     Guid? ZonaCuerpoId,
-    Guid? TatuadorId,
     bool Destacada,
     EstadoPublicacion Estado,
     bool TieneConsentimiento,

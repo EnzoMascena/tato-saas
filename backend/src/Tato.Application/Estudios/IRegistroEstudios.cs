@@ -18,16 +18,24 @@ public interface IRegistroEstudios
         IReadOnlyCollection<ZonaCuerpo> zonasCuerpo,
         CancellationToken cancellationToken);
 
-    Task<bool> ExisteEstudioAsync(Guid estudioId, CancellationToken cancellationToken);
-
     /// <summary>
-    /// Guarda el usuario, en qué estudio está, su perfil de tatuador (si tiene) y su cuenta con la contraseña: todo o
-    /// nada.
+    /// Guarda el usuario, en qué estudio está y su cuenta con la contraseña: todo o nada.
     /// </summary>
     Task<ResultadoAlta> AgregarUsuarioAsync(
         Usuario usuario,
         Integrante integrante,
-        Tatuador? perfilTatuador,
+        string contrasenia,
+        CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Guarda la cuenta de un tatuador junto con su espacio nuevo y sus catálogos: todo o nada.
+    /// </summary>
+    Task<ResultadoAlta> AgregarTatuadorAsync(
+        Estudio espacio,
+        IReadOnlyCollection<Estilo> estilos,
+        IReadOnlyCollection<ZonaCuerpo> zonasCuerpo,
+        Usuario usuario,
+        Integrante integrante,
         string contrasenia,
         CancellationToken cancellationToken);
 
@@ -57,17 +65,14 @@ public interface IRegistroEstudios
     /// </summary>
     Task<Integrante> ObtenerIntegranteAsync(Guid usuarioId, CancellationToken cancellationToken);
 
-    Task<bool> TienePerfilTatuadorAsync(Guid usuarioId, CancellationToken cancellationToken);
-
     Task GuardarCambiosAsync(CancellationToken cancellationToken);
 
     /// <summary>
-    /// Guarda el usuario, su perfil de tatuador nuevo (si tiene) y su cuenta, que sigue a su email: todo o nada.
+    /// Guarda el usuario y su cuenta, que sigue a su email: todo o nada.
     /// </summary>
     /// <param name="cerrarSesiones">Si corta sus sesiones abiertas, por ejemplo al suspenderlo.</param>
     Task<ResultadoAlta> GuardarUsuarioAsync(
         Usuario usuario,
-        Tatuador? perfilNuevo,
         bool cerrarSesiones,
         CancellationToken cancellationToken);
 

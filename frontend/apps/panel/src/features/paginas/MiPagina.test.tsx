@@ -1,15 +1,15 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { administrativo, artista, escribir } from '@/features/publicaciones/pruebasPublicacion'
+import { administrativo, artista, duenio, escribir } from '@/features/publicaciones/pruebasPublicacion'
 import { json } from '@/pruebas'
-import { abrirMiPagina, delEstudio, duenioArtista, pagina } from './pruebasPagina'
+import { abrirMiPagina, delEstudio, pagina } from './pruebasPagina'
 
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
 })
 
-describe('elegir la página', () => {
+describe('ver la página', () => {
   it('quien no gestiona ninguna lo ve dicho, sin pedirlas', async () => {
     const pedidos = abrirMiPagina(administrativo)
 
@@ -17,34 +17,21 @@ describe('elegir la página', () => {
     expect(pedidos()).toHaveLength(0)
   })
 
-  it('un artista ve la suya, sin elegir', async () => {
+  it('un tatuador ve la suya', async () => {
     abrirMiPagina(artista, { 'GET /api/paginas': () => json([pagina()]) })
 
     await screen.findByRole('heading', { name: 'Ink' })
-    expect(screen.queryByRole('group', { name: 'Página' })).toBeNull()
     screen.getByText('Oculta: todavía no aparece en el sitio')
   })
 
-  it('un Dueño que también es artista elige entre la suya y la del estudio', async () => {
-    abrirMiPagina(duenioArtista, { 'GET /api/paginas': () => json([pagina()]) })
-    await screen.findByRole('heading', { name: 'Ink' })
+  it.each([
+    ['la de un tatuador', artista, pagina(), 'Sobre mí'],
+    ['la del estudio', duenio, delEstudio(), 'Sobre nosotros'],
+  ])('en %s, el «Sobre» se llama como en el sitio (doc 07, 7)', async (_cual, usuario, suya, nombre) => {
+    abrirMiPagina(usuario, { 'GET /api/paginas': () => json([suya]) })
 
-    fireEvent.click(screen.getByRole('button', { name: 'Estudio' }))
-
-    await screen.findByText(/El estudio todavía no tiene su página/)
-  })
-
-  it('el «Sobre» es «Sobre mí» en la de un artista y «Sobre nosotros» en la del estudio (doc 07, 7)', async () => {
-    abrirMiPagina(duenioArtista, { 'GET /api/paginas': () => json([pagina(), delEstudio()]) })
-    await screen.findByRole('heading', { name: 'Ink' })
-    screen.getByLabelText('Sobre mí')
-    screen.getByText('Foto de «Sobre mí»')
-
-    fireEvent.click(screen.getByRole('button', { name: 'Estudio' }))
-
-    await screen.findByRole('heading', { name: 'Estudio' })
-    screen.getByLabelText('Sobre nosotros')
-    screen.getByText('Foto de «Sobre nosotros»')
+    await screen.findByLabelText(nombre)
+    screen.getByText(`Foto de «${nombre}»`)
   })
 })
 
@@ -70,7 +57,6 @@ describe('crear la página', () => {
 
     await screen.findByRole('heading', { name: 'Ink' })
     expect(pedidos().find((p) => p.metodo === 'POST')?.cuerpo).toEqual({
-      delEstudio: false,
       nombre: 'Ink',
       bio: 'Black & grey',
       instagram: null,
@@ -82,14 +68,10 @@ describe('crear la página', () => {
   })
 
   it('la del estudio pide además la ubicación y los horarios', async () => {
-    const pedidos = abrirMiPagina(
-      duenioArtista,
-      {
-        'GET /api/paginas': () => json([pagina()]),
-        'POST /api/paginas': () => json({ id: 'pg2' }, 201),
-      },
-      '/mi-pagina?de=estudio',
-    )
+    const pedidos = abrirMiPagina(duenio, {
+      'GET /api/paginas': () => json([]),
+      'POST /api/paginas': () => json({ id: 'pg2' }, 201),
+    })
     await screen.findByText(/El estudio todavía no tiene su página/)
 
     escribir('Nombre', 'Estudio')
@@ -99,7 +81,6 @@ describe('crear la página', () => {
 
     await vi.waitFor(() =>
       expect(pedidos().find((p) => p.metodo === 'POST')?.cuerpo).toMatchObject({
-        delEstudio: true,
         nombre: 'Estudio',
         ubicacion: 'Calle 1 n.º 100',
         horarios: 'Martes a sábado, de 11 a 20',

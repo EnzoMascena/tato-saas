@@ -3,8 +3,8 @@ using Tato.Application.Estudios;
 namespace Tato.Application.Portfolio;
 
 /// <summary>
-/// Caso de uso: las páginas que gestiona la persona de la sesión, para la pantalla «Mi página». Primero la suya de
-/// artista y después, si es Dueño, la del estudio. Las que todavía no se crearon no aparecen.
+/// Caso de uso: la página que gestiona la persona de la sesión, para la pantalla «Mi página». La lista viene vacía si
+/// todavía no la creó, o si no la gestiona.
 /// </summary>
 public sealed class MisPaginas
 {
@@ -17,15 +17,6 @@ public sealed class MisPaginas
         _usuarioActual = usuarioActual;
     }
 
-    public async Task<IReadOnlyList<PaginaDetalle>> EjecutarAsync(CancellationToken cancellationToken = default)
-    {
-        var paginas = await _consultas.ListarAsync(cancellationToken);
-
-        return
-        [
-            .. paginas
-                .Where(p => PermisosPaginas.PuedeGestionar(_usuarioActual, p.TatuadorId))
-                .OrderBy(p => p.EsDelEstudio),
-        ];
-    }
+    public async Task<IReadOnlyList<PaginaDetalle>> EjecutarAsync(CancellationToken cancellationToken = default) =>
+        PermisosPaginas.PuedeGestionar(_usuarioActual) ? await _consultas.ListarAsync(cancellationToken) : [];
 }

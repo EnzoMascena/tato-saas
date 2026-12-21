@@ -187,7 +187,7 @@ public sealed class VisitasApiTests : IClassFixture<ApiFixture>
     private async Task<(Panel Panel, DireccionPublica Direccion, Guid Id)> PublicadaAsync()
     {
         var panel = await Panel.CrearAsync(_api.BaseDeDatos, UsuarioFalso.Duenio(), almacenamiento: _api.Almacenamiento);
-        var (_, direccion) = await panel.CrearPaginaVisibleAsync(delEstudio: true, $"Alkimya {Guid.NewGuid():N}");
+        var (_, direccion) = await panel.CrearPaginaVisibleAsync($"Alkimya {Guid.NewGuid():N}");
         return (panel, direccion, await panel.PublicarNuevaAsync(new DatosPublicacion("Espiral")));
     }
 

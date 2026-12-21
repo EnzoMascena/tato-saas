@@ -5,7 +5,7 @@ using Tato.Domain.Estudios;
 namespace Tato.Api.Estudios;
 
 /// <summary>
-/// Toma el Id, los roles y el perfil de tatuador del usuario de los claims que guarda la cookie al iniciar sesión.
+/// Toma el Id, los roles y si es de un tatuador de los claims que guarda la cookie al iniciar sesión.
 /// </summary>
 internal sealed class UsuarioActualDesdeSesion : IUsuarioActual
 {
@@ -27,8 +27,5 @@ internal sealed class UsuarioActualDesdeSesion : IUsuarioActual
 
     public bool EsAdministrativo => Usuario?.IsInRole(nameof(Rol.Administrativo)) ?? false;
 
-    public Guid? TatuadorId =>
-        Guid.TryParse(Usuario?.FindFirst(ClaimsTato.TatuadorId)?.Value, out var tatuadorId)
-            ? tatuadorId
-            : null;
+    public bool EsTatuador => Usuario?.HasClaim(c => c.Type == ClaimsTato.EsTatuador) ?? false;
 }

@@ -27,30 +27,21 @@ internal sealed class RegistroEstudios : IRegistroEstudios
         CancellationToken cancellationToken)
     {
         // Un solo SaveChanges, que EF hace en una transacción: no puede quedar un estudio sin sus catálogos.
-        _contexto.Estudios.Add(estudio);
-        _contexto.Estilos.AddRange(estilos);
-        _contexto.ZonasCuerpo.AddRange(zonasCuerpo);
+        Agregar(estudio, estilos, zonasCuerpo);
 
         await _contexto.SaveChangesAsync(cancellationToken);
     }
 
-    public Task<bool> ExisteEstudioAsync(Guid estudioId, CancellationToken cancellationToken) =>
-        _contexto.Estudios.AnyAsync(e => e.Id == estudioId, cancellationToken);
-
     public async Task<ResultadoAlta> AgregarUsuarioAsync(
         Usuario usuario,
         Integrante integrante,
-        Tatuador? perfilTatuador,
         string contrasenia,
         CancellationToken cancellationToken)
     {
         // Se agregan sin guardar. CreateAsync valida la contraseña y la cuenta, y solo si está todo bien
-        // guarda en un único SaveChanges el usuario, su lugar en el estudio, su perfil y la cuenta: una sola transacción.
+        // guarda en un único SaveChanges el usuario, su lugar en el estudio y la cuenta: una sola transacción.
         _contexto.Usuarios.Add(usuario);
         _contexto.Integrantes.Add(integrante);
-
-        if (perfilTatuador is not null)
-            _contexto.Tatuadores.Add(perfilTatuador);
 
         var resultado = await _userManager.CreateAsync(CuentaUsuario.Crear(usuario), contrasenia);
 
@@ -60,6 +51,21 @@ internal sealed class RegistroEstudios : IRegistroEstudios
         // No se guardó nada. Se descartan los cambios pendientes para que un SaveChanges posterior no los guarde.
         _contexto.ChangeTracker.Clear();
         return ResultadoAlta.Fallido(resultado.Errors.Select(e => e.Description));
+    }
+
+    public Task<ResultadoAlta> AgregarTatuadorAsync(
+        Estudio espacio,
+        IReadOnlyCollection<Estilo> estilos,
+        IReadOnlyCollection<ZonaCuerpo> zonasCuerpo,
+        Usuario usuario,
+        Integrante integrante,
+        string contrasenia,
+        CancellationToken cancellationToken)
+    {
+        // Sin guardar: el espacio entra en el mismo SaveChanges que la cuenta. Si la cuenta no sirve, no queda ninguno.
+        Agregar(espacio, estilos, zonasCuerpo);
+
+        return AgregarUsuarioAsync(usuario, integrante, contrasenia, cancellationToken);
     }
 
     public Task<bool> EstaSuspendidoAsync(Guid usuarioId, CancellationToken cancellationToken) =>
@@ -72,7 +78,7 @@ internal sealed class RegistroEstudios : IRegistroEstudios
         await _contexto.Estudios
             .AsNoTracking()
             .OrderBy(e => e.Nombre)
-            .Select(e => new EstudioResumen(e.Id, e.Nombre, e.Plan, e.ZonaHoraria, e.MaxFotosPorPublicacion))
+            .Select(e => new EstudioResumen(e.Id, e.Tipo, e.Nombre, e.Plan, e.ZonaHoraria, e.MaxFotosPorPublicacion))
             .ToListAsync(cancellationToken);
 
     public async Task<IReadOnlyList<UsuarioResumen>> ListarUsuariosAsync(
@@ -85,7 +91,7 @@ internal sealed class RegistroEstudios : IRegistroEstudios
             join e in _contexto.Estudios on i.EstudioId equals e.Id
             where estudioId == null || e.Id == estudioId
             orderby e.Nombre, u.Email
-            select new UsuarioResumen(u.Email, u.Nombre, i.Roles, u.Suspendido, e.Id, e.Nombre))
+            select new UsuarioResumen(u.Email, u.Nombre, i.Roles, u.Suspendido, e.Id, e.Nombre, e.Tipo))
             .ToListAsync(cancellationToken);
 
     public Task<Estudio?> ObtenerEstudioAsync(Guid estudioId, CancellationToken cancellationToken) =>
@@ -102,30 +108,21 @@ internal sealed class RegistroEstudios : IRegistroEstudios
             .IgnoreQueryFilters([TatoDbContext.FiltroEstudio])
             .SingleAsync(i => i.UsuarioId == usuarioId, cancellationToken);
 
-    public Task<bool> TienePerfilTatuadorAsync(Guid usuarioId, CancellationToken cancellationToken) =>
-        _contexto.Tatuadores
-            .IgnoreQueryFilters([TatoDbContext.FiltroEstudio])
-            .AnyAsync(t => t.UsuarioId == usuarioId, cancellationToken);
-
     public Task GuardarCambiosAsync(CancellationToken cancellationToken) =>
         _contexto.SaveChangesAsync(cancellationToken);
 
     public async Task<ResultadoAlta> GuardarUsuarioAsync(
         Usuario usuario,
-        Tatuador? perfilNuevo,
         bool cerrarSesiones,
         CancellationToken cancellationToken)
     {
-        if (perfilNuevo is not null)
-            _contexto.Tatuadores.Add(perfilNuevo);
-
         // La cuenta sigue al usuario: el email es también el nombre con el que inicia sesión.
         var cuenta = await BuscarCuentaAsync(usuario.Id);
         cuenta.Email = usuario.Email;
         cuenta.UserName = usuario.Email;
 
         // Los dos validan la cuenta (por ejemplo, que el email no sea de otra) y guardan en un único SaveChanges la
-        // cuenta, el usuario y su perfil. UpdateSecurityStampAsync, además, invalida sus cookies: Identity cierra cada
+        // cuenta y el usuario. UpdateSecurityStampAsync, además, invalida sus cookies: Identity cierra cada
         // sesión abierta la próxima vez que la valida, en hasta 30 minutos.
         var resultado = cerrarSesiones
             ? await _userManager.UpdateSecurityStampAsync(cuenta)
@@ -164,6 +161,16 @@ internal sealed class RegistroEstudios : IRegistroEstudios
 
         await transaccion.CommitAsync(cancellationToken);
         return ResultadoAlta.Exitoso();
+    }
+
+    private void Agregar(
+        Estudio estudio,
+        IReadOnlyCollection<Estilo> estilos,
+        IReadOnlyCollection<ZonaCuerpo> zonasCuerpo)
+    {
+        _contexto.Estudios.Add(estudio);
+        _contexto.Estilos.AddRange(estilos);
+        _contexto.ZonasCuerpo.AddRange(zonasCuerpo);
     }
 
     private async Task<CuentaUsuario> BuscarCuentaAsync(Guid usuarioId) =>

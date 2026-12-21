@@ -20,6 +20,7 @@ public static class ComandosEstudios
     {
         ["alta-estudio"] = AltaEstudioAsync,
         ["alta-usuario"] = AltaUsuarioAsync,
+        ["alta-tatuador"] = AltaTatuadorAsync,
         ["listar-estudios"] = ListarEstudiosAsync,
         ["editar-estudio"] = EditarEstudioAsync,
         ["listar-usuarios"] = ListarUsuariosAsync,
@@ -67,7 +68,7 @@ public static class ComandosEstudios
 
     private static async Task<int> AltaUsuarioAsync(IServiceProvider servicios)
     {
-        Console.WriteLine("Alta de usuario");
+        Console.WriteLine("Alta de usuario de un estudio (para un tatuador, alta-tatuador)");
 
         if (!Guid.TryParse(Preguntar("Id del estudio"), out var estudioId))
         {
@@ -78,8 +79,8 @@ public static class ComandosEstudios
         var email = Preguntar("Email");
         var nombre = Preguntar("Nombre");
 
-        // Enum.TryParse acepta varios roles separados por coma, por ejemplo "Duenio, Tatuador".
-        var textoRoles = Preguntar("Roles (Duenio, Tatuador, Administrativo; separados por coma)");
+        // Enum.TryParse acepta varios roles separados por coma, por ejemplo "Duenio, Administrativo".
+        var textoRoles = Preguntar("Roles (Duenio, Administrativo; separados por coma)");
 
         if (!Enum.TryParse<Rol>(textoRoles, ignoreCase: true, out var roles))
         {
@@ -87,22 +88,29 @@ public static class ComandosEstudios
             return 1;
         }
 
-        string? nombreArtistico = null;
-        string? instagram = null;
+        if (PedirContrasenia(servicios) is not { } contrasenia)
+            return 1;
 
-        if (roles.HasFlag(Rol.Tatuador))
-        {
-            nombreArtistico = Preguntar("Nombre artístico");
-            instagram = PreguntarOpcional("Instagram (Enter para omitir)");
-        }
+        var solicitud = new SolicitudAltaUsuario(estudioId, email, nombre, roles);
+        var resultado = await servicios.GetRequiredService<AltaUsuario>().EjecutarAsync(solicitud, contrasenia);
+
+        return Informar(resultado, "Usuario creado: ya puede iniciar sesión.");
+    }
+
+    private static async Task<int> AltaTatuadorAsync(IServiceProvider servicios)
+    {
+        Console.WriteLine("Alta de tatuador, con su propia página");
+
+        var email = Preguntar("Email");
+        var nombre = Preguntar("Nombre");
+        var plan = Preguntar("Plan (por ejemplo, piloto)");
 
         if (PedirContrasenia(servicios) is not { } contrasenia)
             return 1;
 
-        var solicitud = new SolicitudAltaUsuario(estudioId, email, nombre, roles, nombreArtistico, instagram);
-        var resultado = await servicios.GetRequiredService<AltaUsuario>().EjecutarAsync(solicitud, contrasenia);
+        var resultado = await servicios.GetRequiredService<AltaTatuador>().EjecutarAsync(email, nombre, plan, contrasenia);
 
-        return Informar(resultado, "Usuario creado: ya puede iniciar sesión.");
+        return Informar(resultado, "Tatuador creado: ya puede iniciar sesión y armar su página.");
     }
 
     private static async Task<int> ListarEstudiosAsync(IServiceProvider servicios)
@@ -110,7 +118,7 @@ public static class ComandosEstudios
         var estudios = await servicios.GetRequiredService<AdministracionPorConsola>().ListarEstudiosAsync();
 
         foreach (var e in estudios)
-            Console.WriteLine($"{e.Id}  {e.Nombre}  (plan {e.Plan}, {e.ZonaHoraria}, hasta {e.MaxFotosPorPublicacion} fotos)");
+            Console.WriteLine($"{e.Id}  {e.Nombre}  ({e.Tipo}, plan {e.Plan}, {e.ZonaHoraria}, hasta {e.MaxFotosPorPublicacion} fotos)");
 
         Console.WriteLine($"{estudios.Count} estudio(s).");
         return 0;
@@ -181,7 +189,8 @@ public static class ComandosEstudios
         foreach (var u in usuarios)
         {
             var suspendido = u.Suspendido ? "  SUSPENDIDO" : string.Empty;
-            Console.WriteLine($"{u.Email}  {u.Nombre}  ({u.Roles})  en {u.Estudio}{suspendido}");
+            var lugar = u.Tipo == TipoEspacio.Tatuador ? "(Tatuador, con su página)" : $"({u.Roles})  en {u.Estudio}";
+            Console.WriteLine($"{u.Email}  {u.Nombre}  {lugar}{suspendido}");
         }
 
         Console.WriteLine($"{usuarios.Count} usuario(s).");
@@ -205,10 +214,10 @@ public static class ComandosEstudios
 
         var emailNuevo = PreguntarOpcional($"Email para iniciar sesión (Enter para dejar {actual.Email})");
         var nombre = PreguntarOpcional($"Nombre (Enter para dejar «{actual.Nombre}»)");
-        var textoRoles = PreguntarOpcional(
-            $"Roles: Duenio, Tatuador, Administrativo, separados por coma (Enter para dejar «{actual.Roles}»)");
+        // La cuenta de un tatuador no tiene roles para elegir (D-79).
+        var textoRoles = actual.Tipo == TipoEspacio.Tatuador ? null : PreguntarOpcional(
+            $"Roles: Duenio, Administrativo, separados por coma (Enter para dejar «{actual.Roles}»)");
         Rol? roles = null;
-        string? nombreArtistico = null;
 
         if (textoRoles is not null)
         {
@@ -219,14 +228,10 @@ public static class ComandosEstudios
             }
 
             roles = rolesNuevos;
-
-            // Todo Tatuador tiene su perfil: si recién pasa a serlo, puede que haya que crearlo.
-            if (rolesNuevos.HasFlag(Rol.Tatuador) && !actual.Roles.HasFlag(Rol.Tatuador))
-                nombreArtistico = PreguntarOpcional("Nombre artístico (Enter si ya tenía perfil de tatuador)");
         }
 
         var resultado = await administracion.EditarUsuarioAsync(
-            actual.Email, new CambiosUsuario(emailNuevo, nombre, roles, nombreArtistico));
+            actual.Email, new CambiosUsuario(emailNuevo, nombre, roles));
 
         return Informar(resultado, "Usuario actualizado. Si tenía la sesión abierta, ve los cambios en hasta 30 minutos.");
     }

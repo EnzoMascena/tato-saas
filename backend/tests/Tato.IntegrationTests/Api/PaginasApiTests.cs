@@ -17,6 +17,25 @@ public sealed class PaginasApiTests : IClassFixture<ApiFixture>
         _api = api;
     }
 
+    [Fact]
+    public async Task UnTatuador_EntraASuPagina_YCrearlaOtraVezResponde422()
+    {
+        // Arrange (D-79)
+        using var panel = await _api.IniciarSesionAsync(deTatuador: true);
+        var yo = await panel.GetFromJsonAsync<JsonElement>("/api/auth/yo");
+
+        // Act
+        var creada = await panel.PostAsJsonAsync("/api/paginas", new { nombre = NombreUnico("Nico") });
+        var otra = await panel.PostAsJsonAsync("/api/paginas", new { nombre = NombreUnico("Otra") });
+        var paginas = await panel.GetFromJsonAsync<JsonElement>("/api/paginas");
+
+        // Assert
+        Assert.True(yo.GetProperty("esTatuador").GetBoolean());
+        Assert.Equal(HttpStatusCode.Created, creada.StatusCode);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, otra.StatusCode);
+        Assert.False(Assert.Single(paginas.EnumerateArray()).GetProperty("esDelEstudio").GetBoolean());
+    }
+
     [Theory]
     [InlineData("Encabezado")] // Como lo manda el cliente generado: el nombre del enum.
     [InlineData("sobre")] // Como lo escribe el README.
@@ -25,7 +44,7 @@ public sealed class PaginasApiTests : IClassFixture<ApiFixture>
         // Arrange: un Dueño crea la página del estudio, todavía sin fotos.
         using var panel = await _api.IniciarSesionAsync();
         var creada = await panel.PostAsJsonAsync(
-            "/api/paginas", new { delEstudio = true, nombre = NombreUnico("Alkimya") });
+            "/api/paginas", new { nombre = NombreUnico("Alkimya") });
         var id = (await creada.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
         var version = (await panel.GetFromJsonAsync<JsonElement>($"/api/paginas/{id}")).GetProperty("version").GetString();
 
@@ -42,7 +61,7 @@ public sealed class PaginasApiTests : IClassFixture<ApiFixture>
         // Arrange: D-73. La API de los tests usa un Google simulado (LectorDeMapasFalso).
         using var panel = await _api.IniciarSesionAsync();
         var nombre = NombreUnico("Alkimya");
-        var creada = await panel.PostAsJsonAsync("/api/paginas", new { delEstudio = true, nombre });
+        var creada = await panel.PostAsJsonAsync("/api/paginas", new { nombre });
         var id = (await creada.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
         var pagina = await panel.GetFromJsonAsync<JsonElement>($"/api/paginas/{id}");
         var version = pagina.GetProperty("version").GetString();

@@ -7,7 +7,7 @@ namespace Tato.Application.Portfolio;
 public interface IConsultasPaginas
 {
     /// <summary>
-    /// Las páginas del estudio: la del estudio y las de sus artistas, las que ya se crearon.
+    /// La página del espacio de la sesión, o ninguna si todavía no se creó.
     /// </summary>
     Task<IReadOnlyList<PaginaDetalle>> ListarAsync(CancellationToken cancellationToken);
 

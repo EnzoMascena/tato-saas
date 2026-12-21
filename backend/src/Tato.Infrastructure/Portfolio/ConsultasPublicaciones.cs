@@ -31,12 +31,6 @@ internal sealed class ConsultasPublicaciones : IConsultasPublicaciones
         if (filtro.Tipo is { } tipo)
             consulta = consulta.Where(p => p.Tipo == tipo);
 
-        if (filtro.TatuadorId is { } tatuadorId)
-            consulta = consulta.Where(p => p.TatuadorId == tatuadorId);
-
-        if (filtro.DelEstudio)
-            consulta = consulta.Where(p => p.TatuadorId == null);
-
         // Primero el total (para la paginación), después solo la página pedida.
         var total = await consulta.CountAsync(cancellationToken);
 
@@ -54,8 +48,7 @@ internal sealed class ConsultasPublicaciones : IConsultasPublicaciones
                 p.ActualizadaEn,
                 p.Fotos.OrderBy(f => f.Orden).Select(f => (Guid?)f.Id).FirstOrDefault(),
                 p.Fotos.Count(),
-                _db.ContadoresVisitas.Where(c => c.PublicacionId == p.Id).Select(c => c.Cantidad).FirstOrDefault(),
-                p.TatuadorId))
+                _db.ContadoresVisitas.Where(c => c.PublicacionId == p.Id).Select(c => c.Cantidad).FirstOrDefault()))
             .ToListAsync(cancellationToken);
 
         return new Pagina<PublicacionResumen>(
@@ -79,7 +72,6 @@ internal sealed class ConsultasPublicaciones : IConsultasPublicaciones
                 p.FechaTrabajo,
                 p.EstiloId,
                 p.ZonaCuerpoId,
-                p.TatuadorId,
                 p.Destacada,
                 p.Estado,
                 TieneConsentimiento = p.ConsentimientoConfirmadoEn != null,
@@ -106,7 +98,6 @@ internal sealed class ConsultasPublicaciones : IConsultasPublicaciones
             fila.FechaTrabajo,
             fila.EstiloId,
             fila.ZonaCuerpoId,
-            fila.TatuadorId,
             fila.Destacada,
             fila.Estado,
             fila.TieneConsentimiento,

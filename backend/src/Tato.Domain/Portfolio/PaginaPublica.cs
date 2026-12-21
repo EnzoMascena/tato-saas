@@ -3,8 +3,8 @@ using Tato.Domain.Comun;
 namespace Tato.Domain.Portfolio;
 
 /// <summary>
-/// La página pública de un estudio o de un artista (D-49): su dirección, su encabezado y su «Sobre». Las
-/// publicaciones no viven acá: cada una dice de qué página es con su TatuadorId (RN-BLG-12).
+/// La página pública de un estudio o de un tatuador (D-49): su dirección, su encabezado y su «Sobre». Cada espacio tiene
+/// una sola, y sus publicaciones son las de ese espacio (RN-BLG-12, D-79).
 /// <para>
 /// Arranca oculta: no aparece en el sitio hasta que alguien la completa y la muestra a propósito.
 /// </para>
@@ -27,13 +27,13 @@ public sealed class PaginaPublica : IPerteneceAEstudio
     private PaginaPublica(
         Guid id,
         Guid estudioId,
-        Guid? tatuadorId,
+        bool esDelEstudio,
         DireccionPublica direccion,
         DateTimeOffset creadaEn)
     {
         Id = id;
         EstudioId = estudioId;
-        TatuadorId = tatuadorId;
+        EsDelEstudio = esDelEstudio;
         Direccion = direccion;
         Nombre = string.Empty;
         CreadaEn = creadaEn;
@@ -48,12 +48,10 @@ public sealed class PaginaPublica : IPerteneceAEstudio
     public Guid EstudioId { get; }
 
     /// <summary>
-    /// Perfil del artista de la página, o null si es la página del estudio. No cambia: una página no pasa de un
-    /// artista a otro.
+    /// Si es de un estudio o de un tatuador, según la cuenta que la crea (D-79). No cambia. Se guarda acá porque este
+    /// módulo no usa las clases de Estudios.
     /// </summary>
-    public Guid? TatuadorId { get; }
-
-    public bool EsDelEstudio => TatuadorId is null;
+    public bool EsDelEstudio { get; }
 
     /// <summary>
     /// Dónde se ve: plataforma.com/{Direccion}. Sale del nombre al crear la página y después solo cambia a
@@ -81,12 +79,12 @@ public sealed class PaginaPublica : IPerteneceAEstudio
     public string? Sobre { get; private set; }
 
     /// <summary>
-    /// Dónde queda, en texto. Las páginas de los artistas también la tienen: hay quienes tatúan en su casa (D-73).
+    /// Dónde queda, en texto. Las páginas de los tatuadores también la tienen: hay quienes tatúan en su casa (D-73).
     /// </summary>
     public string? Ubicacion { get; private set; }
 
     /// <summary>
-    /// Horarios de atención, también en las páginas de los artistas (D-73).
+    /// Horarios de atención, también en las páginas de los tatuadores (D-73).
     /// </summary>
     public string? Horarios { get; private set; }
 
@@ -115,24 +113,21 @@ public sealed class PaginaPublica : IPerteneceAEstudio
     public DateTimeOffset ActualizadaEn { get; private set; }
 
     /// <summary>
-    /// Crea la página del estudio, oculta, con la dirección armada a partir del nombre.
+    /// Crea la página, oculta, con la dirección armada a partir del nombre.
     /// </summary>
-    public static PaginaPublica CrearDelEstudio(Guid estudioId, DatosPagina datos, DateTimeOffset ahora) =>
-        Crear(estudioId, tatuadorId: null, datos, ahora);
-
-    /// <summary>
-    /// Crea la página de un artista, oculta, con la dirección armada a partir de su nombre.
-    /// </summary>
-    public static PaginaPublica CrearDeArtista(
-        Guid estudioId,
-        Guid tatuadorId,
-        DatosPagina datos,
-        DateTimeOffset ahora)
+    public static PaginaPublica Crear(Guid estudioId, bool esDelEstudio, DatosPagina datos, DateTimeOffset ahora)
     {
-        if (tatuadorId == Guid.Empty)
-            throw new ArgumentException("El TatuadorId no puede estar vacío.", nameof(tatuadorId));
+        if (estudioId == Guid.Empty)
+            throw new ArgumentException("El EstudioId no puede estar vacío.", nameof(estudioId));
 
-        return Crear(estudioId, tatuadorId, datos, ahora);
+        ArgumentNullException.ThrowIfNull(datos);
+        FechaUtc.Validar(ahora, nameof(ahora));
+
+        var direccion = DireccionPublica.DesdeNombre(datos.Nombre);
+        var pagina = new PaginaPublica(Guid.NewGuid(), estudioId, esDelEstudio, direccion, ahora);
+        pagina.AplicarDatos(datos);
+
+        return pagina;
     }
 
     /// <summary>
@@ -225,21 +220,6 @@ public sealed class PaginaPublica : IPerteneceAEstudio
         ActualizadaEn = ahora;
 
         return anterior;
-    }
-
-    private static PaginaPublica Crear(Guid estudioId, Guid? tatuadorId, DatosPagina datos, DateTimeOffset ahora)
-    {
-        if (estudioId == Guid.Empty)
-            throw new ArgumentException("El EstudioId no puede estar vacío.", nameof(estudioId));
-
-        ArgumentNullException.ThrowIfNull(datos);
-        FechaUtc.Validar(ahora, nameof(ahora));
-
-        var direccion = DireccionPublica.DesdeNombre(datos.Nombre);
-        var pagina = new PaginaPublica(Guid.NewGuid(), estudioId, tatuadorId, direccion, ahora);
-        pagina.AplicarDatos(datos);
-
-        return pagina;
     }
 
     private void AplicarDatos(DatosPagina datos)

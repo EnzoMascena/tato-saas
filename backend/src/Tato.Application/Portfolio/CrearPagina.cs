@@ -1,4 +1,3 @@
-using Tato.Application.Comun;
 using Tato.Application.Estudios;
 using Tato.Domain.Comun;
 using Tato.Domain.Portfolio;
@@ -6,8 +5,8 @@ using Tato.Domain.Portfolio;
 namespace Tato.Application.Portfolio;
 
 /// <summary>
-/// Caso de uso: crear la página del estudio o la propia de artista. Nace oculta y su dirección sale del nombre
-/// (RN-BLG-07). Hay una sola por estudio y una sola por artista (D-49).
+/// Caso de uso: crear la página de la sesión, que es del estudio o del tatuador según la cuenta (D-79). Nace oculta y su
+/// dirección sale del nombre (RN-BLG-07). Cada espacio tiene una sola (D-49).
 /// </summary>
 public sealed class CrearPagina
 {
@@ -31,33 +30,19 @@ public sealed class CrearPagina
     /// <summary>
     /// Crea la página y devuelve su Id.
     /// </summary>
-    /// <param name="delEstudio">true para la del estudio; false para la del artista de la sesión.</param>
-    public async Task<Guid> EjecutarAsync(
-        bool delEstudio,
-        DatosPagina datos,
-        CancellationToken cancellationToken = default)
+    public async Task<Guid> EjecutarAsync(DatosPagina datos, CancellationToken cancellationToken = default)
     {
         var estudioId = _estudioActual.EstudioId
             ?? throw new InvalidOperationException("No hay un estudio en la sesión.");
 
-        // La página de artista es siempre la del perfil de la sesión, nunca la de un Id que mande el navegador
-        // (D-51). Sin perfil de tatuador no hay página de artista.
-        var tatuadorId = delEstudio ? null : _usuarioActual.TatuadorId;
-
-        if (!delEstudio && tatuadorId is null)
-            throw new AccesoDenegadoException("Para tener una página de artista hace falta un perfil de tatuador.");
-
-        PermisosPaginas.ExigirGestionar(_usuarioActual, tatuadorId);
+        PermisosPaginas.ExigirGestionar(_usuarioActual);
 
         // El dominio valida los datos y arma la dirección con el nombre, sin ir a la base.
-        var ahora = _reloj.GetUtcNow();
-        var pagina = tatuadorId is { } id
-            ? PaginaPublica.CrearDeArtista(estudioId, id, datos, ahora)
-            : PaginaPublica.CrearDelEstudio(estudioId, datos, ahora);
+        var pagina = PaginaPublica.Crear(estudioId, !_usuarioActual.EsTatuador, datos, _reloj.GetUtcNow());
 
-        if (await _repositorio.ExisteAsync(tatuadorId, cancellationToken))
+        if (await _repositorio.ExisteAsync(cancellationToken))
             throw new ReglaDeNegocioException(
-                "D-49", delEstudio ? "El estudio ya tiene su página." : "Ya tenés tu página de artista.");
+                "D-49", pagina.EsDelEstudio ? "El estudio ya tiene su página." : "Ya tenés tu página.");
 
         if (await _repositorio.DireccionEnUsoAsync(pagina.Direccion, cancellationToken))
             throw new ReglaDeNegocioException(

@@ -11,8 +11,8 @@ namespace Tato.Infrastructure.Portfolio;
 /// <para>
 /// Sin sesión no hay estudio, y el filtro por estudio (D-42) dejaría todo afuera. Por eso estas consultas lo saltean
 /// a propósito, y solo a ese filtro, y filtran a mano: la página por su dirección, que es única en toda la
-/// plataforma, y solo si está visible; sus publicaciones, por el estudio y el artista de la página, y solo las
-/// Publicadas (RN-BLG-01, RN-BLG-12). Los tests de ConsultasDelSitioTests prueban que no se vea nada de más.
+/// plataforma, y solo si está visible; sus publicaciones, por el espacio de la página, y solo las Publicadas
+/// (RN-BLG-01, RN-BLG-12). Los tests de ConsultasDelSitioTests prueban que no se vea nada de más.
 /// </para>
 /// </summary>
 internal sealed class ConsultasDelSitio : IConsultasDelSitio
@@ -41,8 +41,7 @@ internal sealed class ConsultasDelSitio : IConsultasDelSitio
             .Where(p => p.Direccion == direccion)
             .Select(p => new
             {
-                p.EstudioId,
-                p.TatuadorId,
+                p.EsDelEstudio,
                 p.Nombre,
                 p.Bio,
                 p.Foto,
@@ -59,26 +58,9 @@ internal sealed class ConsultasDelSitio : IConsultasDelSitio
         if (pagina is null)
             return null;
 
-        // Las relacionadas son siempre del mismo estudio (doc 07, 7.4): la del estudio trae las de sus artistas, y la de
-        // un artista, la del estudio.
-        var esDelEstudio = pagina.TatuadorId is null;
-        var delMismoEstudio = PaginasVisibles.Where(p => p.EstudioId == pagina.EstudioId);
-        var relacionadas = esDelEstudio
-            ? delMismoEstudio.Where(p => p.TatuadorId != null)
-            : delMismoEstudio.Where(p => p.TatuadorId == null);
-
-        var filas = await relacionadas
-            .OrderBy(p => p.Nombre)
-            .Select(p => new { p.Direccion, p.Nombre, p.Foto })
-            .ToListAsync(cancellationToken);
-
-        var enlaces = filas
-            .Select(p => new EnlacePagina(p.Direccion.Valor, p.Nombre, FotoConMedidas.De(p.Foto)))
-            .ToList();
-
         return new PaginaDelSitio(
             direccion.Valor,
-            esDelEstudio,
+            pagina.EsDelEstudio,
             pagina.Nombre,
             pagina.Bio,
             FotoConMedidas.De(pagina.Foto),
@@ -89,8 +71,9 @@ internal sealed class ConsultasDelSitio : IConsultasDelSitio
             pagina.Ubicacion,
             pagina.Horarios,
             MapaDelSitio.De(pagina.Mapa),
-            Estudio: esDelEstudio ? null : enlaces.FirstOrDefault(),
-            Artistas: esDelEstudio ? enlaces : []);
+            // shortcut: sin links entre un estudio y sus tatuadores, hasta que un tatuador se pueda sumar a uno (D-78).
+            Estudio: null,
+            Artistas: []);
     }
 
     public async Task<Pagina<PublicacionDelSitio>?> ListarPublicacionesAsync(
@@ -198,14 +181,12 @@ internal sealed class ConsultasDelSitio : IConsultasDelSitio
 
     public async Task<UbicacionFoto?> UbicarFotoAsync(Guid fotoId, CancellationToken cancellationToken)
     {
-        // De una publicación Publicada cuya página se ve: la de su artista o, sin artista, la del estudio
-        // (RN-BLG-12). Las dos comparaciones de TatuadorId aceptan null: EF las traduce con IS NULL.
+        // De una publicación Publicada cuya página se ve (RN-BLG-12).
         var paginasVisibles = PaginasVisibles;
         var deUnaPublicacion = await _db.Publicaciones
             .IgnoreQueryFilters([TatoDbContext.FiltroEstudio])
             .Where(p => p.Estado == EstadoPublicacion.Publicada && p.Fotos.Any(f => f.Id == fotoId))
-            .Where(p => paginasVisibles.Any(pagina =>
-                pagina.EstudioId == p.EstudioId && pagina.TatuadorId == p.TatuadorId))
+            .Where(p => paginasVisibles.Any(pagina => pagina.EstudioId == p.EstudioId))
             .Select(p => (Guid?)p.EstudioId)
             .FirstOrDefaultAsync(cancellationToken);
 
@@ -227,7 +208,7 @@ internal sealed class ConsultasDelSitio : IConsultasDelSitio
         // clase, saltea solo el filtro por estudio y deja afuera lo oculto (ConsultasDelSitioTests).
         var paginas = await PaginasVisibles
             .OrderBy(p => p.Direccion)
-            .Select(p => new { p.EstudioId, p.TatuadorId, p.Direccion, p.ActualizadaEn })
+            .Select(p => new { p.EstudioId, p.Direccion, p.ActualizadaEn })
             .ToListAsync(cancellationToken);
 
         var paginasVisibles = PaginasVisibles;
@@ -235,23 +216,20 @@ internal sealed class ConsultasDelSitio : IConsultasDelSitio
             .IgnoreQueryFilters([TatoDbContext.FiltroEstudio])
             .AsNoTracking()
             .Where(p => p.Estado == EstadoPublicacion.Publicada)
-            .Where(p => paginasVisibles.Any(pagina =>
-                pagina.EstudioId == p.EstudioId && pagina.TatuadorId == p.TatuadorId))
-            .Select(p => new { p.Id, p.EstudioId, p.TatuadorId, p.ActualizadaEn })
+            .Where(p => paginasVisibles.Any(pagina => pagina.EstudioId == p.EstudioId))
+            .Select(p => new { p.Id, p.EstudioId, p.ActualizadaEn })
             .ToListAsync(cancellationToken);
 
-        // Cada publicación va en la página de su artista o, sin artista, en la del estudio (RN-BLG-12). Las páginas
-        // visibles son pocas: el cruce se hace acá.
-        var direcciones = paginas.ToDictionary(p => (p.EstudioId, p.TatuadorId), p => p.Direccion.Valor);
+        // Cada publicación va en la página de su espacio (RN-BLG-12). Las visibles son pocas: el cruce se hace acá.
+        var direcciones = paginas.ToDictionary(p => p.EstudioId, p => p.Direccion.Valor);
 
         return
         [
             .. paginas.Select(p => new EntradaSitemap(p.Direccion.Valor, p.ActualizadaEn)),
             // Si la página se ocultó entre las dos consultas, sus publicaciones quedan afuera.
             .. publicaciones
-                .Where(p => direcciones.ContainsKey((p.EstudioId, p.TatuadorId)))
-                .Select(p => new EntradaSitemap(
-                    $"{direcciones[(p.EstudioId, p.TatuadorId)]}/publicaciones/{p.Id}", p.ActualizadaEn))
+                .Where(p => direcciones.ContainsKey(p.EstudioId))
+                .Select(p => new EntradaSitemap($"{direcciones[p.EstudioId]}/publicaciones/{p.Id}", p.ActualizadaEn))
                 .OrderBy(e => e.Ruta, StringComparer.Ordinal),
         ];
     }
@@ -280,27 +258,24 @@ internal sealed class ConsultasDelSitio : IConsultasDelSitio
     }
 
     /// <summary>
-    /// Las publicaciones Publicadas de la página con esa dirección, o null si la página no existe o no se ve. Una
-    /// publicación es de la página de su artista o, sin artista, de la del estudio (RN-BLG-12): por eso se compara
-    /// también el estudio, porque las páginas de todos los estudios tienen el artista vacío.
+    /// Las publicaciones Publicadas de la página con esa dirección, o null si la página no existe o no se ve. Son las del
+    /// espacio de la página, que tiene una sola (RN-BLG-12, D-79).
     /// </summary>
     private async Task<IQueryable<Publicacion>?> PublicadasDeAsync(
         DireccionPublica direccion,
         CancellationToken cancellationToken)
     {
-        var pagina = await PaginasVisibles
+        var estudioId = await PaginasVisibles
             .Where(p => p.Direccion == direccion)
-            .Select(p => new { p.EstudioId, p.TatuadorId })
+            .Select(p => (Guid?)p.EstudioId)
             .FirstOrDefaultAsync(cancellationToken);
 
-        if (pagina is null)
+        if (estudioId is null)
             return null;
 
         return _db.Publicaciones
             .IgnoreQueryFilters([TatoDbContext.FiltroEstudio])
             .AsNoTracking()
-            .Where(p => p.EstudioId == pagina.EstudioId
-                && p.TatuadorId == pagina.TatuadorId
-                && p.Estado == EstadoPublicacion.Publicada);
+            .Where(p => p.EstudioId == estudioId && p.Estado == EstadoPublicacion.Publicada);
     }
 }

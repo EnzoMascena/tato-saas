@@ -3,8 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { json, renderizarPanel, simularApi } from '@/pruebas'
 
 const antiforgery = () => json({ token: 'token', encabezado: 'X-XSRF-TOKEN' })
-const artista = { id: 'u1', email: 'ink@ejemplo.com', nombre: 'Ink', estudioId: 'e1', roles: ['Tatuador'], tatuadorId: 't1' }
-const administrativo = { ...artista, roles: ['Administrativo'], tatuadorId: null }
+const artista = { id: 'u1', email: 'ink@ejemplo.com', nombre: 'Ink', estudioId: 'e1', roles: ['Duenio'], esTatuador: true }
 
 const publicacion = (id: string, cambios: object = {}) => ({
   id,
@@ -17,7 +16,6 @@ const publicacion = (id: string, cambios: object = {}) => ({
   portadaFotoId: null,
   cantidadFotos: 0,
   visitas: 0,
-  tatuadorId: 't1',
   ...cambios,
 })
 
@@ -53,25 +51,6 @@ describe('Mis publicaciones', () => {
 
     expect((await screen.findByRole('link', { name: /Trabajo p1/ })).textContent).toContain('1.234visitas')
     expect(screen.getByRole('link', { name: /Trabajo p2/ }).textContent).toContain('0visitas')
-  })
-
-  it('un artista elige entre su página y la del estudio, y cada una pide solo lo suyo', async () => {
-    const pedidos = abrirPublicaciones(artista)
-    await screen.findByText('Trabajo p1')
-
-    expect(pedidos()[0].get('tatuadorId')).toBe('t1')
-    fireEvent.click(screen.getByRole('button', { name: 'Estudio' }))
-
-    await waitFor(() => expect(pedidos().at(-1)?.get('delEstudio')).toBe('true'))
-    expect(pedidos().at(-1)?.has('tatuadorId')).toBe(false)
-  })
-
-  it('un Administrativo ve solo la del estudio, sin elegir página', async () => {
-    const pedidos = abrirPublicaciones(administrativo)
-    await screen.findByText('Trabajo p1')
-
-    expect(screen.queryByRole('group', { name: 'Página' })).toBeNull()
-    expect(pedidos()[0].get('delEstudio')).toBe('true')
   })
 
   it('los filtros piden por estado y por tipo', async () => {
@@ -122,19 +101,15 @@ describe('Mis publicaciones', () => {
     expect(screen.queryByRole('button', { name: 'Ver más' })).toBeNull()
   })
 
-  it('los botones para crear llevan a la página elegida', async () => {
+  it('los botones para crear llevan el tipo', async () => {
     abrirPublicaciones(artista)
     await screen.findByText('Trabajo p1')
 
     expect(screen.getByRole('link', { name: 'Nuevo trabajo' }).getAttribute('href')).toBe(
       '/publicaciones/nueva?tipo=Trabajo',
     )
-    fireEvent.click(screen.getByRole('button', { name: 'Estudio' }))
-
-    await waitFor(() =>
-      expect(screen.getByRole('link', { name: 'Nueva entrada de blog' }).getAttribute('href')).toBe(
-        '/publicaciones/nueva?tipo=Blog&de=estudio',
-      ),
+    expect(screen.getByRole('link', { name: 'Nueva entrada de blog' }).getAttribute('href')).toBe(
+      '/publicaciones/nueva?tipo=Blog',
     )
   })
 })

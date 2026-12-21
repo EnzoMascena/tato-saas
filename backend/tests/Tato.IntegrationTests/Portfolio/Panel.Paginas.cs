@@ -11,11 +11,11 @@ namespace Tato.IntegrationTests.Portfolio;
 /// </summary>
 internal sealed partial class Panel
 {
-    public async Task<Guid> CrearPaginaAsync(bool delEstudio, DatosPagina datos)
+    public async Task<Guid> CrearPaginaAsync(DatosPagina datos)
     {
         await using var db = Contexto();
         var crear = new CrearPagina(new RepositorioPaginas(db), _estudio, Usuario, Reloj);
-        return await crear.EjecutarAsync(delEstudio, datos);
+        return await crear.EjecutarAsync(datos);
     }
 
     public async Task<IReadOnlyList<PaginaDetalle>> MisPaginasAsync()
@@ -56,7 +56,7 @@ internal sealed partial class Panel
     public async Task AgregarPaginaSinControlesAsync(DatosPagina datos)
     {
         await using var db = Contexto();
-        var pagina = PaginaPublica.CrearDelEstudio(EstudioId, datos, Reloj.GetUtcNow());
+        var pagina = PaginaPublica.Crear(EstudioId, esDelEstudio: true, datos, Reloj.GetUtcNow());
         await new RepositorioPaginas(db).AgregarAsync(pagina, CancellationToken.None);
     }
 

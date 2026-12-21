@@ -5,7 +5,7 @@ Plataforma SaaS multi-tenant para la gestión de estudios de tatuajes.
 La primera entrega es el **blog y portfolio público**: una página parecida a un perfil de Instagram para cada estudio y para cada artista. Sobre la misma base llega después el **MVP de gestión**: agenda, señas, clientes, tatuajes y sesiones.
 
 > **Estado:** en desarrollo. La versión 1 (blog) tenía que estar online el **17 de noviembre de 2026** (D-46). Esa fecha venció, y no hay una nueva (D-60): lo que falta se ordena por prioridad en la [hoja de ruta](#hoja-de-ruta-de-la-versión-1) y en el [doc 09](docs/09_Estado_y_Rumbo.md). Hasta que el producto esté terminado, todo corre en local con Docker y no se contrata hosting (D-61).
-> Listo: login, estudios, usuarios, aislamiento por estudio y el backend del panel: publicaciones con fotos, tipo Trabajo o Blog, permisos por página y «Mi página», con la foto o logo y la foto de «Sobre». También los endpoints del sitio público, con caché, y en el panel, el inicio de sesión, «Mis publicaciones», crear, editar y eliminar publicaciones (D-65), con fotos, consentimiento en los trabajos (D-66) y publicar, y «Mi página»: los datos, las dos fotos, la dirección y mostrarla u ocultarla. También la preparación para producción, en local (D-61): Docker Compose con SQL Server Express, la API y Caddy, la IP real detrás del proxy, `/api/salud`, claves de sesión persistentes (D-62), migraciones con un bundle (D-63), backups con copia a otro disco (D-64) y un túnel para el estudio piloto. Y el sitio público, para el celular y el escritorio: las páginas con Trabajos, Blog y «Sobre», y el detalle, todavía sin diseño visual. El panel también se adapta a la computadora. Y las vistas previas de los links, el sitemap y `robots.txt`. De la ampliación de la versión 1 (D-71) ya están los comandos de consola para administrar estudios y usuarios (D-76), la suspensión (D-69), la negrita y la cursiva en los textos largos (D-72), el mapa de Google Maps en «Sobre» (D-73) y las visitas de cada publicación (D-74, D-77). Siguen los tatuadores en varios estudios y los temas a medida.
+> Listo: login, estudios, usuarios, aislamiento por estudio y el backend del panel: publicaciones con fotos, tipo Trabajo o Blog, permisos por página y «Mi página», con la foto o logo y la foto de «Sobre». También los endpoints del sitio público, con caché, y en el panel, el inicio de sesión, «Mis publicaciones», crear, editar y eliminar publicaciones (D-65), con fotos, consentimiento en los trabajos (D-66) y publicar, y «Mi página»: los datos, las dos fotos, la dirección y mostrarla u ocultarla. También la preparación para producción, en local (D-61): Docker Compose con SQL Server Express, la API y Caddy, la IP real detrás del proxy, `/api/salud`, claves de sesión persistentes (D-62), migraciones con un bundle (D-63), backups con copia a otro disco (D-64) y un túnel para el estudio piloto. Y el sitio público, para el celular y el escritorio: las páginas con Trabajos, Blog y «Sobre», y el detalle, todavía sin diseño visual. El panel también se adapta a la computadora. Y las vistas previas de los links, el sitemap y `robots.txt`. De la ampliación de la versión 1 (D-71) ya están los comandos de consola para administrar estudios y usuarios (D-76), la suspensión (D-69), la negrita y la cursiva en los textos largos (D-72), el mapa de Google Maps en «Sobre» (D-73) las visitas de cada publicación (D-74, D-77) y la cuenta propia de cada tatuador, con su página (D-79). Siguen la invitación a un estudio, el crédito en los trabajos y los temas a medida.
 
 ---
 
@@ -19,7 +19,7 @@ Cada estudio que usa la plataforma es un *tenant* aislado: sus usuarios, conteni
 - **Tres pestañas** en cada página:
   - **Trabajos:** una grilla de fotos.
   - **Blog:** publicaciones con más texto.
-  - **Sobre mí / Sobre nosotros:** la del estudio muestra a sus artistas, y la de cada artista enlaza a su estudio.
+  - **Sobre mí / Sobre nosotros:** el texto, la foto, la ubicación con su mapa y los horarios.
 - **Publicaciones** de tipo Trabajo o Blog, con hasta 10 fotos y 2200 caracteres de texto, como en Instagram.
 - **Panel privado** con login, diseñado primero para el celular: publicaciones con fotos y los datos de cada página. Cada artista gestiona su página, y los Dueños, la del estudio.
 - **Fotos optimizadas** al subirlas (tamaño de galería, de detalle y miniatura). El sitio nunca sirve los originales.
@@ -117,20 +117,20 @@ Todo exige sesión, y todo es del estudio de la sesión. Los pedidos que modific
 | `GET` | `/api/auth/antiforgery` | Entrega el token antiforgery. Se pide al cargar el panel y otra vez después de iniciar o cerrar sesión |
 | `POST` | `/api/auth/login` | Inicia sesión (`204`). Límite de 5 intentos por minuto por IP. Con la contraseña correcta y la cuenta suspendida, `403` con el motivo (D-69) |
 | `POST` | `/api/auth/logout` | Cierra la sesión |
-| `GET` | `/api/auth/yo` | Usuario logueado, su estudio y sus roles |
+| `GET` | `/api/auth/yo` | Usuario logueado, su estudio, sus roles y si la cuenta es de un tatuador (`esTatuador`, D-79) |
 
 ### Publicaciones y fotos
 
 | Método | Ruta | Qué hace |
 | --- | --- | --- |
-| `GET` | `/api/publicaciones?estado=&tipo=&tatuadorId=&delEstudio=&pagina=&tamanio=` | «Mis publicaciones», de la modificada más recientemente a la más vieja. Por página (RN-BLG-12): `tatuadorId` para la de un artista y `delEstudio=true` para la del estudio; sin ninguno, todas, y con los dos, `400`. Cada fila trae su `tatuadorId`: null si es de la del estudio |
+| `GET` | `/api/publicaciones?estado=&tipo=&pagina=&tamanio=` | «Mis publicaciones», de la modificada más recientemente a la más vieja. Son las de la página de la cuenta (RN-BLG-12) |
 | `GET` | `/api/publicaciones/{id}` | Detalle, con sus fotos en orden y su `version` |
 | `POST` | `/api/publicaciones` | Crea en Borrador (`201`) |
 | `PUT` | `/api/publicaciones/{id}` | Reemplaza los datos (manda el formulario completo y la `version`) |
 | `POST` | `/api/publicaciones/{id}/consentimiento` | Confirma el consentimiento del cliente (RN-BLG-03) |
-| `POST` | `/api/publicaciones/{id}/publicar` | La publica: necesita fotos y, si es un trabajo, el consentimiento (D-66). En la página de un artista, solo su artista; en la del estudio, un Dueño o un Administrativo (D-51) |
-| `POST` | `/api/publicaciones/{id}/ocultar` | La saca del sitio sin borrarla (RN-BLG-06). Los mismos permisos que para publicar |
-| `POST` | `/api/publicaciones/{id}/eliminar` | La borra con sus fotos y sus archivos, y no se puede deshacer (D-65). Lleva la versión, responde `204` y pide los mismos permisos que para publicar |
+| `POST` | `/api/publicaciones/{id}/publicar` | La publica: necesita fotos y, si es un trabajo, el consentimiento (D-66) |
+| `POST` | `/api/publicaciones/{id}/ocultar` | La saca del sitio sin borrarla (RN-BLG-06) |
+| `POST` | `/api/publicaciones/{id}/eliminar` | La borra con sus fotos y sus archivos, y no se puede deshacer (D-65). Lleva la versión y responde `204` |
 | `POST` | `/api/publicaciones/{id}/fotos` | Sube una foto (`multipart/form-data`: `archivo` y `version`) |
 | `POST` | `/api/publicaciones/{id}/fotos/{fotoId}/quitar` | Quita la foto y borra sus archivos |
 | `PUT` | `/api/publicaciones/{id}/fotos/orden` | Reordena: la primera queda como portada |
@@ -143,9 +143,9 @@ Cada cambio recibe la `version` que tenía el panel y devuelve la nueva, para se
 
 | Método | Ruta | Qué hace |
 | --- | --- | --- |
-| `GET` | `/api/paginas` | Las páginas que gestiona la persona: la suya de artista y, si es Dueño, la del estudio |
+| `GET` | `/api/paginas` | La página de la cuenta, en una lista que viene vacía si todavía no la creó o si no la gestiona |
 | `GET` | `/api/paginas/{id}` | Detalle, con su `direccion`, sus fotos (`foto` y `fotoSobre`, con Id, ancho y alto) y su `version` |
-| `POST` | `/api/paginas` | Crea la del estudio (`delEstudio: true`) o la propia de artista (`201`). Nace oculta y la dirección sale del nombre |
+| `POST` | `/api/paginas` | Crea la página de la cuenta (`201`). Nace oculta y la dirección sale del nombre. Si ya la tiene, `422` (D-49) |
 | `PUT` | `/api/paginas/{id}` | Reemplaza los datos. La dirección no cambia (RN-BLG-07). Con `linkMapa`, la API lee el lugar del link de Google Maps; si no tiene uno, `422` (RN-BLG-19) |
 | `PUT` | `/api/paginas/{id}/direccion` | Cambia la dirección a propósito. Única en toda la plataforma |
 | `POST` | `/api/paginas/{id}/mostrar` | La muestra en el sitio |
@@ -155,13 +155,12 @@ Cada cambio recibe la `version` que tenía el panel y devuelve la nueva, para se
 
 ### Permisos
 
-Por página (D-51, doc 07). Cada artista gestiona su propia página, y nadie más la edita, ni siquiera un Dueño. En la página del estudio:
+Una cuenta es de un estudio o de un tatuador, nunca de los dos (D-79, doc 07). Cada tatuador gestiona su propia página, y nadie más la edita. En la página del estudio:
 
-| Rol | Crear | Editar | Publicar, ocultar y eliminar | Datos de la página |
-| --- | --- | --- | --- | --- |
-| Dueño | Sí | Todas | Sí | Sí |
-| Administrativo | Sí | Todas | Sí | No |
-| Tatuador | Sí | Solo las que creó | No | No |
+| Rol | Publicaciones: crear, editar, publicar, ocultar y eliminar | Datos de la página |
+| --- | --- | --- |
+| Dueño | Sí | Sí |
+| Administrativo | Sí | No |
 
 ### Errores
 
@@ -268,7 +267,8 @@ dotnet ef database update --project src/Tato.Infrastructure --startup-project sr
 
 # Dar de alta el estudio y sus usuarios (en la versión 1 no hay registro, P-19)
 dotnet run --project src/Tato.Api -- alta-estudio
-dotnet run --project src/Tato.Api -- alta-usuario
+dotnet run --project src/Tato.Api -- alta-usuario          # una cuenta del estudio
+dotnet run --project src/Tato.Api -- alta-tatuador         # la de un tatuador, con su propia página (D-79)
 
 # Administrarlos (D-76). Al editar, Enter deja cada dato como está
 dotnet run --project src/Tato.Api -- listar-estudios
@@ -307,7 +307,7 @@ pnpm api:generate            # regenera el cliente desde openapi.json, sin la AP
 Para usar el panel, levantá la API y el panel en dos terminales:
 
 1. Desde `backend/`: `dotnet run --project src/Tato.Api --launch-profile https`.
-2. Desde `frontend/`: `pnpm dev:panel`, y abrí `https://localhost:5173`. Las cuentas se crean con `alta-estudio` y `alta-usuario` (ver «Backend»).
+2. Desde `frontend/`: `pnpm dev:panel`, y abrí `https://localhost:5173`. Las cuentas se crean con `alta-estudio` y `alta-usuario`, o con `alta-tatuador` (ver «Backend»).
 
 Vite sirve el panel por HTTPS con el certificado de desarrollo de .NET, que exporta la primera vez a `%APPDATA%\ASP.NET\https`, fuera del repo, y le pasa `/api` a la API. Así la cookie de sesión `__Host-` es del mismo origen y no hace falta CORS.
 

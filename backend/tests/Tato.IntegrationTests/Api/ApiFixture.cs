@@ -79,9 +79,10 @@ public sealed class ApiFixture : IAsyncLifetime
     /// el token antiforgery, inicia sesión y pide otro. Devuelve un cliente que manda la cookie y el token en cada
     /// pedido. Ojo: el login tiene un límite de 5 por minuto, y en los tests todos los pedidos llegan sin IP.
     /// </summary>
-    public async Task<HttpClient> IniciarSesionAsync()
+    /// <param name="deTatuador">Con la cuenta de un tatuador en lugar de la de un estudio (D-79).</param>
+    public async Task<HttpClient> IniciarSesionAsync(bool deTatuador = false)
     {
-        var cuenta = await CrearDuenioAsync();
+        var cuenta = deTatuador ? await CrearTatuadorAsync() : await CrearDuenioAsync();
         var cliente = CrearCliente();
 
         var login = await IntentarLoginAsync(cliente, cuenta.Email, cuenta.Contrasenia);
@@ -110,6 +111,24 @@ public sealed class ApiFixture : IAsyncLifetime
 
         Assert.True(alta.Exito, string.Join(" ", alta.Errores));
         return new CuentaDePrueba(estudioId, email, contrasenia);
+    }
+
+    /// <summary>
+    /// Da de alta un tatuador con su espacio, como el comando alta-tatuador.
+    /// </summary>
+    private async Task<CuentaDePrueba> CrearTatuadorAsync()
+    {
+        var email = $"{Guid.NewGuid():N}@tato.test";
+        var contrasenia = Guid.NewGuid().ToString("N");
+
+        using var alcance = _fabrica!.Services.CreateScope();
+        var alta = await alcance.ServiceProvider.GetRequiredService<AltaTatuador>()
+            .EjecutarAsync(email, "Tatuador de prueba", "starter", contrasenia);
+        Assert.True(alta.Exito, string.Join(" ", alta.Errores));
+
+        var usuarios = await alcance.ServiceProvider.GetRequiredService<AdministracionPorConsola>()
+            .ListarUsuariosAsync(estudioId: null);
+        return new CuentaDePrueba(usuarios.Single(u => u.Email == email).EstudioId, email, contrasenia);
     }
 
     /// <summary>

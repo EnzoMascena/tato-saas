@@ -26,7 +26,7 @@ public sealed class AccionesPublicacion
     }
 
     /// <summary>
-    /// Registra que el cliente aceptó difundir las fotos (RN-BLG-03). Puede hacerlo quien puede editarla.
+    /// Registra que el cliente aceptó difundir las fotos (RN-BLG-03).
     /// </summary>
     public Task<string> ConfirmarConsentimientoAsync(
         Guid id,
@@ -34,7 +34,7 @@ public sealed class AccionesPublicacion
         CancellationToken cancellationToken = default) =>
         AplicarAsync(id, version, (publicacion, ahora) =>
         {
-            PermisosPublicaciones.ExigirEditar(_usuarioActual, publicacion);
+            PermisosPublicaciones.ExigirGestionar(_usuarioActual);
 
             var usuarioId = _usuarioActual.UsuarioId
                 ?? throw new InvalidOperationException("No hay un usuario en la sesión.");
@@ -43,24 +43,22 @@ public sealed class AccionesPublicacion
         }, cancellationToken);
 
     /// <summary>
-    /// La muestra en el sitio público. Puede su artista o, en la página del estudio, un Dueño o un Administrativo
-    /// (D-51).
+    /// La muestra en el sitio público.
     /// </summary>
     public Task<string> PublicarAsync(Guid id, string version, CancellationToken cancellationToken = default) =>
         AplicarAsync(id, version, (publicacion, ahora) =>
         {
-            PermisosPublicaciones.ExigirPublicarUOcultar(_usuarioActual, publicacion);
+            PermisosPublicaciones.ExigirGestionar(_usuarioActual);
             publicacion.Publicar(ahora);
         }, cancellationToken);
 
     /// <summary>
-    /// La saca del sitio público sin borrarla (RN-BLG-06). Puede su artista o, en la página del estudio, un Dueño
-    /// o un Administrativo (D-51).
+    /// La saca del sitio público sin borrarla (RN-BLG-06).
     /// </summary>
     public Task<string> OcultarAsync(Guid id, string version, CancellationToken cancellationToken = default) =>
         AplicarAsync(id, version, (publicacion, ahora) =>
         {
-            PermisosPublicaciones.ExigirPublicarUOcultar(_usuarioActual, publicacion);
+            PermisosPublicaciones.ExigirGestionar(_usuarioActual);
             publicacion.Ocultar(ahora);
         }, cancellationToken);
 

@@ -10,7 +10,7 @@ namespace Tato.Infrastructure.Estudios;
 
 /// <summary>
 /// Arma los claims de la cookie al iniciar sesión: los de Identity (Id, email y security stamp)
-/// más el estudio, el nombre, los roles y el perfil de tatuador, que salen del dominio.
+/// más el espacio, el nombre, los roles y si es de un tatuador, que salen del dominio.
 /// </summary>
 public sealed class FabricaClaimsCuenta : UserClaimsPrincipalFactory<CuentaUsuario>
 {
@@ -49,16 +49,8 @@ public sealed class FabricaClaimsCuenta : UserClaimsPrincipalFactory<CuentaUsuar
         foreach (var rol in Enum.GetValues<Rol>().Where(r => integrante.Roles.HasFlag(r)))
             identidad.AddClaim(new Claim(Options.ClaimsIdentity.RoleClaimType, rol.ToString()));
 
-        // El perfil de tatuador define cuál es su página pública (D-51). Quien no tatúa no tiene.
-        var tatuadorId = await _contexto.Tatuadores
-            .AsNoTracking()
-            .IgnoreQueryFilters([TatoDbContext.FiltroEstudio])
-            .Where(t => t.UsuarioId == cuenta.Id)
-            .Select(t => (Guid?)t.Id)
-            .SingleOrDefaultAsync();
-
-        if (tatuadorId is { } id)
-            identidad.AddClaim(new Claim(ClaimsTato.TatuadorId, id.ToString()));
+        if (await _contexto.Estudios.AnyAsync(e => e.Id == integrante.EstudioId && e.Tipo == TipoEspacio.Tatuador))
+            identidad.AddClaim(new Claim(ClaimsTato.EsTatuador, bool.TrueString));
 
         return identidad;
     }

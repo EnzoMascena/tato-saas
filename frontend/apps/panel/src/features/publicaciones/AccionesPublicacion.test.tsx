@@ -1,9 +1,8 @@
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { json } from '@/pruebas'
-import { abrir, administrativo, artista, detalle, escribir, foto } from './pruebasPublicacion'
+import { abrir, administrativo, artista, detalle, duenio, escribir, foto } from './pruebasPublicacion'
 
-const duenioYArtista = { ...artista, roles: ['Duenio', 'Tatuador'] }
 const lista = { fotos: [foto(1)], tieneConsentimiento: true }
 
 const publicar = () => screen.getByRole('button', { name: /^(Publicar|Volver a publicar)$/ })
@@ -33,7 +32,7 @@ describe('consentimiento (RN-BLG-03)', () => {
     expect(cambios(pedidos)[0].cuerpo).toEqual({ version: 'v1' })
 
     fireEvent.click(publicar())
-    await screen.findByText('Mi página · Publicada')
+    await screen.findByText('Publicada')
     expect(cambios(pedidos)[1].cuerpo).toEqual({ version: 'v2' })
   })
 
@@ -50,14 +49,14 @@ describe('consentimiento (RN-BLG-03)', () => {
     abrir('/publicaciones/p1', artista, {
       'GET /api/publicaciones/p1': () => json(detalle()),
       'POST /api/publicaciones/p1/consentimiento': () =>
-        json({ status: 403, detail: 'Solo el artista de esta página puede editar sus publicaciones.' }, 403),
+        json({ status: 403, detail: 'Solo un Dueño o un Administrativo puede gestionar las publicaciones del estudio.' }, 403),
     })
     const casilla = (await screen.findByLabelText('El cliente aceptó que se publiquen las fotos')) as HTMLInputElement
 
     fireEvent.click(casilla)
 
     expect((await screen.findByRole('alert')).textContent).toBe(
-      'Solo el artista de esta página puede editar sus publicaciones.',
+      'Solo un Dueño o un Administrativo puede gestionar las publicaciones del estudio.',
     )
     expect(casilla.checked).toBe(false)
   })
@@ -95,7 +94,7 @@ describe('publicar y ocultar (RN-BLG-06)', () => {
     expect(screen.queryByText('Para publicar falta:')).toBeNull()
     fireEvent.click(publicar())
 
-    await screen.findByText('Mi página · Publicada')
+    await screen.findByText('Publicada')
     expect(cambios(pedidos).map((p) => p.ruta)).toEqual(['/api/publicaciones/p1/publicar'])
   })
 
@@ -110,9 +109,9 @@ describe('publicar y ocultar (RN-BLG-06)', () => {
 
     fireEvent.click(publicar())
 
-    await screen.findByText('Mi página · Publicada')
+    await screen.findByText('Publicada')
     fireEvent.click(screen.getByRole('button', { name: 'Ocultar' }))
-    await screen.findByText('Mi página · Oculta')
+    await screen.findByText('Oculta')
 
     expect(cambios(pedidos).map((p) => [p.ruta, p.cuerpo.version])).toEqual([
       ['/api/publicaciones/p1/publicar', 'v1'],
@@ -145,47 +144,22 @@ describe('publicar y ocultar (RN-BLG-06)', () => {
     fireEvent.click(publicar())
 
     expect((await screen.findByRole('alert')).textContent).toBe('Falta el consentimiento del cliente.')
-    screen.getByText('Mi página · Borrador')
+    screen.getByText('Borrador')
   })
 })
 
 describe('los botones según el rol y la página (D-51)', () => {
-  it('el artista ve Publicar en su página', async () => {
-    abrir('/publicaciones/p1', artista, { 'GET /api/publicaciones/p1': () => json(detalle(lista)) })
-
-    await screen.findByRole('button', { name: 'Publicar' })
-  })
-
-  it('un Tatuador no puede publicar en la página del estudio, y ve por qué', async () => {
-    abrir('/publicaciones/p1', artista, {
-      'GET /api/publicaciones/p1': () => json(detalle({ ...lista, tatuadorId: null })),
-    })
-
-    await screen.findByText('Solo un Dueño o un Administrativo puede publicar u ocultar las publicaciones del estudio.')
-    expect(screen.queryByRole('button', { name: 'Publicar' })).toBeNull()
-  })
-
   it('un Dueño o un Administrativo puede publicar en la página del estudio', async () => {
-    abrir('/publicaciones/p1', duenioYArtista, {
-      'GET /api/publicaciones/p1': () => json(detalle({ ...lista, tatuadorId: null })),
+    abrir('/publicaciones/p1', duenio, {
+      'GET /api/publicaciones/p1': () => json(detalle({ ...lista })),
     })
     await screen.findByRole('button', { name: 'Publicar' })
     cleanup()
 
     abrir('/publicaciones/p1', administrativo, {
-      'GET /api/publicaciones/p1': () => json(detalle({ ...lista, tatuadorId: null })),
+      'GET /api/publicaciones/p1': () => json(detalle({ ...lista })),
     })
     await screen.findByRole('button', { name: 'Publicar' })
-  })
-
-  it('ni un Dueño publica ni oculta en la página de otro artista', async () => {
-    abrir('/publicaciones/p1', { ...duenioYArtista, tatuadorId: 't-otra' }, {
-      'GET /api/publicaciones/p1': () => json(detalle({ ...lista, estado: 'Publicada' })),
-    })
-
-    await screen.findByText('Solo el artista de esta página puede publicar u ocultar sus publicaciones.')
-    expect(screen.queryByRole('button', { name: 'Ocultar' })).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Publicar' })).toBeNull()
   })
 })
 
@@ -231,14 +205,5 @@ describe('eliminar (D-65)', () => {
 
     await screen.findByText(/Alguien cambió esta publicación/)
     screen.getByRole('heading', { name: 'Publicar' })
-  })
-
-  it('quien no puede publicar ni ocultar tampoco ve Eliminar', async () => {
-    abrir('/publicaciones/p1', artista, {
-      'GET /api/publicaciones/p1': () => json(detalle({ ...lista, tatuadorId: null })),
-    })
-    await screen.findByText('Solo un Dueño o un Administrativo puede publicar u ocultar las publicaciones del estudio.')
-
-    expect(screen.queryByRole('button', { name: 'Eliminar la publicación' })).toBeNull()
   })
 })
