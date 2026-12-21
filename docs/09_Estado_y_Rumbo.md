@@ -4,7 +4,7 @@ Dónde está el proyecto, qué falta para la versión 1 y en qué orden se sigue
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 1.20 | 21 de diciembre de 2026 | Propuesta | Docs 01 a 08 |
+| 1.21 | 21 de diciembre de 2026 | Propuesta | Docs 01 a 08 |
 
 > **Sin fechas comprometidas (D-60).** La fecha de la versión 1 (D-46, 17/11/2026) venció. Este documento ordena lo que falta por prioridad y dependencia, sin fechas nuevas. Las fechas que aparecen en la sección 7 son historia, no compromisos.
 
@@ -17,7 +17,7 @@ Dónde está el proyecto, qué falta para la versión 1 y en qué orden se sigue
 ## 1. Resumen
 
 - **Qué es:** un SaaS multi-tenant para estudios de tatuajes. La primera entrega es el **blog y portfolio público**, parecido a Instagram, con un **panel** para cargar el contenido. Después llega el **MVP de gestión**: agenda, señas, clientes, tatuajes y sesiones.
-- **Qué está hecho:** todo lo planeado al principio para la versión 1, incluidas las vistas previas y el sitemap, y la preparación para producción, en local (D-61). En el panel: inicio de sesión, «Mis publicaciones», crear y editar publicaciones con fotos, y «Mi página». El sitio público, para el celular y el escritorio, sin diseño visual. De la ampliación (D-71): los comandos de consola para administrar (D-76), la suspensión de usuarios (D-69), la negrita y la cursiva en los textos largos (D-72), el mapa con la ubicación y los horarios en todas las páginas (D-73), y las visitas, con un registro de cada una (D-74, D-77).
+- **Qué está hecho:** todo lo planeado al principio para la versión 1, incluidas las vistas previas y el sitemap, y la preparación para producción, en local (D-61). En el panel: inicio de sesión, «Mis publicaciones», crear y editar publicaciones con fotos, «Mi página», y **Ver página** y **Verla en el sitio**, que no suman visitas durante una hora (D-80). El sitio público, para el celular y el escritorio, sin diseño visual. De la ampliación (D-71): los comandos de consola para administrar (D-76), la suspensión de usuarios (D-69), la negrita y la cursiva en los textos largos (D-72), el mapa con la ubicación y los horarios en todas las páginas (D-73), y las visitas, con un registro de cada una (D-74, D-77).
 - **Qué falta para terminar la versión 1:** el resto de la ampliación (D-71), en este orden:
   1. Los tatuadores en varios estudios (D-75, D-78, D-79): cada tatuador ya tiene su propia cuenta y su página. Faltan la invitación y el crédito en los trabajos.
   2. Los temas a medida (D-70), con el diseño de alta fidelidad aprobado.
@@ -366,6 +366,7 @@ Opción A, en orden de prioridad. Cada paso depende de los anteriores, salvo don
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.21 | 21/12/2026 | **Ver página** y **Verla en el sitio** en el panel (D-80), hechos: resumen. |
 | 1.20 | 21/12/2026 | La cuenta y la página propias de cada tatuador (D-79), hechas: resumen, permisos, decisiones y próximos pasos. |
 | 1.19 | 21/12/2026 | Los tatuadores en varios estudios, diseñados (D-78) y en curso, en cuatro PR. Hecho el primero: las cuentas y sus espacios. |
 | 1.18 | 21/12/2026 | Las visitas (D-74, D-77), hechas: resumen, entregas y próximos pasos. Siguen los tatuadores en varios estudios (D-75). |

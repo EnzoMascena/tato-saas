@@ -18,7 +18,7 @@ COPY apps/sitio/ apps/sitio/
 COPY packages/api-client/ packages/api-client/
 COPY packages/formato/ packages/formato/
 
-# La dirección del sitio, para «Verla en el sitio». Es pública: termina en el código que baja el navegador.
+# La dirección del sitio, para «Ver página» y «Verla en el sitio» (D-80). Es pública: termina en el código que baja el navegador.
 ARG VITE_URL_SITIO=
 RUN pnpm --filter @tato/panel build && pnpm --filter @tato/sitio build
 
