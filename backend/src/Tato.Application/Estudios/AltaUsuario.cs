@@ -27,7 +27,7 @@ public sealed class AltaUsuario
     {
         ArgumentNullException.ThrowIfNull(solicitud);
 
-        var usuario = Usuario.Crear(solicitud.EstudioId, solicitud.Email, solicitud.Nombre, solicitud.Roles);
+        var usuario = Usuario.Crear(solicitud.Email, solicitud.Nombre);
         var integrante = Integrante.Crear(solicitud.EstudioId, usuario.Id, solicitud.Roles);
 
         // Todo Tatuador tiene su perfil: es lo que muestra el blog (doc 07).

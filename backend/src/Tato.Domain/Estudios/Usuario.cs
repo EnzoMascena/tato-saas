@@ -1,43 +1,25 @@
-using Tato.Domain.Comun;
-
 namespace Tato.Domain.Estudios;
 
 /// <summary>
-/// Un usuario del estudio, con email, nombre y roles (D-03).
+/// Una persona con cuenta en la plataforma. En qué estudio está, y con qué roles, lo dice <see cref="Integrante"/>
+/// (D-78).
 /// </summary>
-public sealed class Usuario : IPerteneceAEstudio
+public sealed class Usuario
 {
     public const int MaxEmail = 256;
     public const int MaxNombre = 100;
 
-    /// <summary>
-    /// Todos los roles que existen. Sirve para rechazar valores que no corresponden a ninguno.
-    /// </summary>
-    private const Rol RolesValidos = Rol.Duenio | Rol.Tatuador | Rol.Administrativo;
-
-    private Usuario(
-        Guid id,
-        Guid estudioId,
-        string email,
-        string nombre,
-        Rol roles)
+    private Usuario(Guid id, string email, string nombre)
     {
         Id = id;
-        EstudioId = estudioId;
         Email = email;
         Nombre = nombre;
-        Roles = roles;
     }
 
     /// <summary>
     /// Identificador único del usuario (UUID). Lo genera el dominio al crearlo.
     /// </summary>
     public Guid Id { get; }
-
-    /// <summary>
-    /// Estudio al que pertenece el usuario (D-42).
-    /// </summary>
-    public Guid EstudioId { get; }
 
     /// <summary>
     /// Email del usuario. Lo usa para iniciar sesión.
@@ -50,30 +32,12 @@ public sealed class Usuario : IPerteneceAEstudio
     public string Nombre { get; private set; }
 
     /// <summary>
-    /// Roles del usuario en el estudio (D-03).
-    /// </summary>
-    public Rol Roles { get; private set; }
-
-    /// <summary>
     /// Si está suspendido, no puede iniciar sesión; sus páginas siguen visibles en el sitio (D-69).
     /// </summary>
     public bool Suspendido { get; private set; }
 
-    public static Usuario Crear(
-        Guid estudioId,
-        string email,
-        string nombre,
-        Rol roles)
-    {
-        if (estudioId == Guid.Empty)
-            throw new ArgumentException("El EstudioId no puede estar vacío.", nameof(estudioId));
-
-        var emailLimpio = ValidarEmail(email);
-        var nombreLimpio = ValidarNombre(nombre);
-        ValidarRoles(roles);
-
-        return new Usuario(Guid.NewGuid(), estudioId, emailLimpio, nombreLimpio, roles);
-    }
+    public static Usuario Crear(string email, string nombre) =>
+        new(Guid.NewGuid(), ValidarEmail(email), ValidarNombre(nombre));
 
     /// <summary>
     /// Cambia el email, que es también con el que inicia sesión (D-76).
@@ -88,15 +52,6 @@ public sealed class Usuario : IPerteneceAEstudio
     public void Suspender() => Suspendido = true;
 
     public void Reactivar() => Suspendido = false;
-
-    /// <summary>
-    /// Cambia los roles del usuario. Solo el Dueño puede hacer esto.
-    /// </summary>
-    public void CambiarRoles(Rol nuevosRoles)
-    {
-        ValidarRoles(nuevosRoles);
-        Roles = nuevosRoles;
-    }
 
     private static string ValidarEmail(string email)
     {
@@ -122,27 +77,5 @@ public sealed class Usuario : IPerteneceAEstudio
             throw new ArgumentException($"El nombre no puede exceder {MaxNombre} caracteres.", nameof(nombre));
 
         return nombreLimpio;
-    }
-
-    /// <summary>
-    /// Valida que los roles cumplan con las reglas de negocio (D-03).
-    /// </summary>
-    private static void ValidarRoles(Rol roles)
-    {
-        if (roles == 0)
-            throw new ArgumentException("El usuario debe tener al menos un rol.", nameof(roles));
-
-        // Si quedan bits prendidos fuera de los roles válidos, es un valor como (Rol)8.
-        if ((roles & ~RolesValidos) != 0)
-            throw new ArgumentException("El usuario tiene un rol desconocido.", nameof(roles));
-
-        bool esDuenio = roles.HasFlag(Rol.Duenio);
-        bool esTatuador = roles.HasFlag(Rol.Tatuador);
-        bool esAdministrativo = roles.HasFlag(Rol.Administrativo);
-
-        // Si no es Dueño, no puede ser Tatuador y Administrativo juntos.
-        if (!esDuenio && esTatuador && esAdministrativo)
-            throw new ArgumentException(
-                "Un usuario que no es Dueño no puede ser Tatuador y Administrativo a la vez.", nameof(roles));
     }
 }

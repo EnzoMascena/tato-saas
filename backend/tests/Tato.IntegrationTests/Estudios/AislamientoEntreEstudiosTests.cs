@@ -25,8 +25,8 @@ public sealed class AislamientoEntreEstudiosTests : IClassFixture<BaseDeDatosFix
 
     public async Task InitializeAsync()
     {
-        _usuarioA = CrearUsuario(_estudioA);
-        _usuarioB = CrearUsuario(_estudioB);
+        _usuarioA = CrearUsuario();
+        _usuarioB = CrearUsuario();
 
         // Sin estudio en la sesión, como los comandos de consola: puede dar de alta en cualquier estudio.
         await using var contexto = _baseDeDatos.CrearContexto(estudioId: null);
@@ -138,6 +138,6 @@ public sealed class AislamientoEntreEstudiosTests : IClassFixture<BaseDeDatosFix
         Assert.Empty(sinFiltro);
     }
 
-    private static Usuario CrearUsuario(Estudio estudio) =>
-        Usuario.Crear(estudio.Id, $"{Guid.NewGuid()}@ejemplo.com", "Usuario de prueba", Rol.Duenio | Rol.Tatuador);
+    private static Usuario CrearUsuario() =>
+        Usuario.Crear($"{Guid.NewGuid()}@ejemplo.com", "Usuario de prueba");
 }

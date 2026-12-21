@@ -207,16 +207,10 @@ namespace Tato.Infrastructure.Persistencia.Migraciones
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
 
-                    b.Property<Guid>("EstudioId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
-
-                    b.Property<int>("Roles")
-                        .HasColumnType("int");
 
                     b.Property<bool>("Suspendido")
                         .HasColumnType("bit");
@@ -225,8 +219,6 @@ namespace Tato.Infrastructure.Persistencia.Migraciones
 
                     b.HasIndex("Email")
                         .IsUnique();
-
-                    b.HasIndex("EstudioId");
 
                     b.ToTable("Usuarios", (string)null);
                 });
@@ -644,15 +636,6 @@ namespace Tato.Infrastructure.Persistencia.Migraciones
                     b.HasOne("Tato.Domain.Estudios.Usuario", null)
                         .WithOne()
                         .HasForeignKey("Tato.Domain.Estudios.Tatuador", "UsuarioId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("Tato.Domain.Estudios.Usuario", b =>
-                {
-                    b.HasOne("Tato.Domain.Estudios.Estudio", null)
-                        .WithMany()
-                        .HasForeignKey("EstudioId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
