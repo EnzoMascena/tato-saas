@@ -4,7 +4,7 @@ Por qué se decidió cada cosa, vocabulario del dominio y temas abiertos.
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 1.16 | 20 de diciembre de 2026 | Documento vivo | Docs 01 a 04 y 06 a 09 |
+| 1.17 | 20 de diciembre de 2026 | Documento vivo | Docs 01 a 04 y 06 a 09 |
 
 > **Novedades de la versión 1.3:** se cierran las preguntas del documento 07 (blog y portfolio). Se suman las decisiones D-46 a D-56 y los pendientes P-19 a P-30, y el glosario incorpora el vocabulario del blog. Pasa a Markdown, en `docs/` del repositorio.
 
@@ -192,7 +192,7 @@ Las reglas vigentes están en los documentos 02, 03 y 07. Este registro explica 
 El orden detallado, con el estado de cada parte, está en el doc 09 (D-60). En resumen:
 
 1. Hecho: el panel con «Mi página», la preparación para producción en local (D-61), el sitio público y las vistas previas con el sitemap.
-2. La ampliación de la versión 1 (D-71), en este orden: los comandos de consola (D-76), el formato de texto (D-72), el mapa (D-73), las visitas (D-74), la suspensión (D-69), los tatuadores en varios estudios (D-75) y los temas a medida (D-70). Hechos: los comandos de consola y la suspensión, en el mismo bloque, y el formato de texto.
+2. La ampliación de la versión 1 (D-71), en este orden: los comandos de consola (D-76), el formato de texto (D-72), el mapa (D-73), las visitas (D-74), la suspensión (D-69), los tatuadores en varios estudios (D-75) y los temas a medida (D-70). Hechos: los comandos de consola y la suspensión, en el mismo bloque, el formato de texto y el mapa.
 3. En paralelo, el estudio piloto carga su contenido con lo que hay, y se definen los precios y el cobro (P-31).
 4. Prueba del estudio piloto, desde el celular, con el túnel temporal.
 5. Con la app vendible y probada, reabrir P-18: el nombre de la plataforma, el dominio y el servidor.
@@ -204,6 +204,7 @@ El orden detallado, con el estado de cada parte, está en el doc 09 (D-60). En r
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.17 | 20/12/2026 | Próximos pasos: el mapa (D-73), hecho. |
 | 1.16 | 20/12/2026 | Próximos pasos: el formato de texto (D-72), hecho. |
 | 1.15 | 17/12/2026 | Próximos pasos: los comandos de consola (D-76) y la suspensión (D-69), hechos. |
 | 1.14 | 17/12/2026 | Decisiones D-69 a D-76: la ampliación de la versión 1 (D-71), con la suspensión de usuarios, los temas a medida, el formato de texto, el mapa, las visitas, los tatuadores en varios estudios y las cuentas por consola con el modelo de venta. Se resuelve P-29 y se suma P-31 (precios y cobro). Glosario: tema, visita, invitación, crédito y suspensión. |
