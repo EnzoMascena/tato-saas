@@ -22,16 +22,16 @@ public sealed class FotosDelSitioTests : IClassFixture<BaseDeDatosFixture>
     {
         // Arrange: una en la página del estudio y otra en la de una artista.
         var duenio = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Duenio());
-        var artista = duenio.Como(await duenio.CrearArtistaAsync());
-        await duenio.CrearPaginaVisibleAsync(delEstudio: true, NombreUnico("Alkimya"));
-        await artista.CrearPaginaVisibleAsync(delEstudio: false, NombreUnico("Ink Mortal"));
+        var artista = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Tatuador());
+        await duenio.CrearPaginaVisibleAsync(NombreUnico("Alkimya"));
+        await artista.CrearPaginaVisibleAsync(NombreUnico("Ink Mortal"));
         var delEstudio = await duenio.PublicarNuevaAsync(new DatosPublicacion("Del estudio"));
         var deLaArtista = await artista.PublicarNuevaAsync(
-            new DatosPublicacion("De la artista", TatuadorId: artista.Usuario.TatuadorId));
+            new DatosPublicacion("De la artista"));
 
         // Act & Assert
         Assert.True(await SeVeAsync(duenio, await PortadaAsync(duenio, delEstudio)));
-        Assert.True(await SeVeAsync(duenio, await PortadaAsync(artista, deLaArtista)));
+        Assert.True(await SeVeAsync(artista, await PortadaAsync(artista, deLaArtista)));
     }
 
     [Fact]
@@ -39,7 +39,7 @@ public sealed class FotosDelSitioTests : IClassFixture<BaseDeDatosFixture>
     {
         // Arrange
         var duenio = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Duenio());
-        await duenio.CrearPaginaVisibleAsync(delEstudio: true, NombreUnico("Alkimya"));
+        await duenio.CrearPaginaVisibleAsync(NombreUnico("Alkimya"));
         var borrador = await duenio.CrearPublicacionAsync("Borrador");
         await duenio.SubirFotoAsync(borrador, (await duenio.ObtenerAsync(borrador)).Version);
         var oculta = await duenio.PublicarNuevaAsync(new DatosPublicacion("Oculta"));
@@ -55,15 +55,15 @@ public sealed class FotosDelSitioTests : IClassFixture<BaseDeDatosFixture>
     {
         // Arrange: la artista oculta su página, y el estudio nunca creó la suya.
         var duenio = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Duenio());
-        var artista = duenio.Como(await duenio.CrearArtistaAsync());
-        var (idDeLaArtista, _) = await artista.CrearPaginaVisibleAsync(delEstudio: false, NombreUnico("Ink Mortal"));
+        var artista = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Tatuador());
+        var (idDeLaArtista, _) = await artista.CrearPaginaVisibleAsync(NombreUnico("Ink Mortal"));
         var deLaArtista = await artista.PublicarNuevaAsync(
-            new DatosPublicacion("De la artista", TatuadorId: artista.Usuario.TatuadorId));
+            new DatosPublicacion("De la artista"));
         await artista.OcultarPaginaAsync(idDeLaArtista, (await artista.ObtenerPaginaAsync(idDeLaArtista)).Version);
         var delEstudio = await duenio.PublicarNuevaAsync(new DatosPublicacion("Del estudio, sin página"));
 
         // Act & Assert
-        Assert.False(await SeVeAsync(duenio, await PortadaAsync(artista, deLaArtista)));
+        Assert.False(await SeVeAsync(artista, await PortadaAsync(artista, deLaArtista)));
         Assert.False(await SeVeAsync(duenio, await PortadaAsync(duenio, delEstudio)));
     }
 
@@ -72,7 +72,7 @@ public sealed class FotosDelSitioTests : IClassFixture<BaseDeDatosFixture>
     {
         // Arrange: la del estudio, con sus dos fotos.
         var duenio = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Duenio());
-        var (id, _) = await duenio.CrearPaginaVisibleAsync(delEstudio: true, NombreUnico("Alkimya"));
+        var (id, _) = await duenio.CrearPaginaVisibleAsync(NombreUnico("Alkimya"));
         var encabezado = await duenio.SubirFotoPaginaAsync(
             id, LugarFotoPagina.Encabezado, (await duenio.ObtenerPaginaAsync(id)).Version);
         var sobre = await duenio.SubirFotoPaginaAsync(id, LugarFotoPagina.Sobre, encabezado.Version);

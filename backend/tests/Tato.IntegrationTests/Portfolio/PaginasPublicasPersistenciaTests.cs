@@ -22,7 +22,7 @@ public sealed class PaginasPublicasPersistenciaTests : IClassFixture<BaseDeDatos
     }
 
     [Fact]
-    public async Task Guardar_PaginaDeArtista_SeLeeIgual()
+    public async Task Guardar_LaPaginaDeUnTatuador_SeLeeIgual()
     {
         // Arrange
         var datos = new DatosPagina(
@@ -31,7 +31,7 @@ public sealed class PaginasPublicasPersistenciaTests : IClassFixture<BaseDeDatos
             Instagram: "@ink.mortall",
             WhatsApp: "+54 9 221 555-0000",
             Sobre: "Tatúo en La Plata.");
-        var pagina = PaginaPublica.CrearDeArtista(_estudioId, Guid.NewGuid(), datos, Ahora);
+        var pagina = PaginaPublica.Crear(_estudioId, esDelEstudio: false, datos, Ahora);
 
         // Act
         await GuardarAsync(_estudioId, pagina);
@@ -41,7 +41,7 @@ public sealed class PaginasPublicasPersistenciaTests : IClassFixture<BaseDeDatos
         var leida = await contexto.PaginasPublicas.SingleAsync(p => p.Id == pagina.Id);
 
         Assert.Equal(pagina.Direccion, leida.Direccion);
-        Assert.Equal(pagina.TatuadorId, leida.TatuadorId);
+        Assert.False(leida.EsDelEstudio);
         Assert.Equal("Blackwork · Ornamental · Freehand", leida.Bio);
         Assert.Equal("ink.mortall", leida.Instagram);
         Assert.Equal("+5492215550000", leida.WhatsApp);
@@ -53,25 +53,27 @@ public sealed class PaginasPublicasPersistenciaTests : IClassFixture<BaseDeDatos
     {
         // Arrange: D-73, el mapa es opcional; sin él, sus cuatro columnas quedan en null.
         var mapa = UbicacionEnMapa.Crear("https://maps.app.goo.gl/AohD1tG48APhTdUM8", -34.951616m, -58.000106m, 12);
-        var conMapa = PaginaPublica.CrearDeArtista(
-            _estudioId, Guid.NewGuid(), new DatosPagina(NombreUnico(), Ubicacion: "City Bell", Mapa: mapa), Ahora);
-        var sinMapa = PaginaPublica.CrearDelEstudio(_estudioId, new DatosPagina(NombreUnico()), Ahora);
+        var conMapa = PaginaPublica.Crear(
+            _estudioId, esDelEstudio: false, new DatosPagina(NombreUnico(), Ubicacion: "City Bell", Mapa: mapa), Ahora);
+        var otroEstudio = Guid.NewGuid();
+        var sinMapa = PaginaPublica.Crear(otroEstudio, esDelEstudio: true, new DatosPagina(NombreUnico()), Ahora);
 
         // Act
         await GuardarAsync(_estudioId, conMapa);
-        await GuardarAsync(_estudioId, sinMapa);
+        await GuardarAsync(otroEstudio, sinMapa);
 
         // Assert
         await using var contexto = _baseDeDatos.CrearContexto(_estudioId);
         Assert.Equal(mapa, (await contexto.PaginasPublicas.SingleAsync(p => p.Id == conMapa.Id)).Mapa);
-        Assert.Null((await contexto.PaginasPublicas.SingleAsync(p => p.Id == sinMapa.Id)).Mapa);
+        await using var delOtro = _baseDeDatos.CrearContexto(otroEstudio);
+        Assert.Null((await delOtro.PaginasPublicas.SingleAsync(p => p.Id == sinMapa.Id)).Mapa);
     }
 
     [Fact]
     public async Task Buscar_PorDireccion_LaEncuentra()
     {
         // Arrange
-        var pagina = PaginaPublica.CrearDelEstudio(_estudioId, new DatosPagina(NombreUnico()), Ahora);
+        var pagina = PaginaPublica.Crear(_estudioId, esDelEstudio: true, new DatosPagina(NombreUnico()), Ahora);
         await GuardarAsync(_estudioId, pagina);
 
         // Act: EF convierte la dirección a texto también en el WHERE.
@@ -88,61 +90,31 @@ public sealed class PaginasPublicasPersistenciaTests : IClassFixture<BaseDeDatos
     {
         // Arrange: el mismo nombre arma la misma dirección.
         var nombre = NombreUnico();
-        await GuardarAsync(_estudioId, PaginaPublica.CrearDelEstudio(_estudioId, new DatosPagina(nombre), Ahora));
+        await GuardarAsync(_estudioId, PaginaPublica.Crear(_estudioId, esDelEstudio: true, new DatosPagina(nombre), Ahora));
 
         var otroEstudio = Guid.NewGuid();
-        var repetida = PaginaPublica.CrearDelEstudio(otroEstudio, new DatosPagina(nombre), Ahora);
+        var repetida = PaginaPublica.Crear(otroEstudio, esDelEstudio: true, new DatosPagina(nombre), Ahora);
 
         // Act & Assert: la dirección es única en toda la plataforma, no solo en el estudio.
         await Assert.ThrowsAsync<DbUpdateException>(() => GuardarAsync(otroEstudio, repetida));
     }
 
     [Fact]
-    public async Task Guardar_DosPaginasDelMismoArtista_LaBaseLoRechaza()
+    public async Task Guardar_DosPaginasEnElMismoEspacio_LaBaseLoRechaza()
     {
         // Arrange
-        var tatuadorId = Guid.NewGuid();
-        await GuardarAsync(_estudioId, PaginaDeArtista(tatuadorId));
-
-        // Act & Assert
-        await Assert.ThrowsAsync<DbUpdateException>(() => GuardarAsync(_estudioId, PaginaDeArtista(tatuadorId)));
-    }
-
-    [Fact]
-    public async Task Guardar_DosPaginasDelEstudio_LaBaseLoRechaza()
-    {
-        // Arrange
-        await GuardarAsync(_estudioId, PaginaPublica.CrearDelEstudio(_estudioId, new DatosPagina(NombreUnico()), Ahora));
-        var segunda = PaginaPublica.CrearDelEstudio(_estudioId, new DatosPagina(NombreUnico()), Ahora);
+        await GuardarAsync(_estudioId, PaginaPublica.Crear(_estudioId, esDelEstudio: true, new DatosPagina(NombreUnico()), Ahora));
+        var segunda = PaginaPublica.Crear(_estudioId, esDelEstudio: true, new DatosPagina(NombreUnico()), Ahora);
 
         // Act & Assert
         await Assert.ThrowsAsync<DbUpdateException>(() => GuardarAsync(_estudioId, segunda));
     }
 
     [Fact]
-    public async Task Guardar_LaDelEstudioYLasDeDosArtistas_Puede()
-    {
-        // Arrange: como el estudio piloto, con su página y la de cada artista.
-        var paginas = new[]
-        {
-            PaginaPublica.CrearDelEstudio(_estudioId, new DatosPagina(NombreUnico()), Ahora),
-            PaginaDeArtista(Guid.NewGuid()),
-            PaginaDeArtista(Guid.NewGuid()),
-        };
-
-        // Act
-        await GuardarAsync(_estudioId, paginas);
-
-        // Assert
-        await using var contexto = _baseDeDatos.CrearContexto(_estudioId);
-        Assert.Equal(3, await contexto.PaginasPublicas.CountAsync());
-    }
-
-    [Fact]
     public async Task Leer_ConSesionDeOtroEstudio_NoLaVe()
     {
         // Arrange
-        await GuardarAsync(_estudioId, PaginaPublica.CrearDelEstudio(_estudioId, new DatosPagina(NombreUnico()), Ahora));
+        await GuardarAsync(_estudioId, PaginaPublica.Crear(_estudioId, esDelEstudio: true, new DatosPagina(NombreUnico()), Ahora));
 
         // Act
         await using var contexto = _baseDeDatos.CrearContexto(Guid.NewGuid());
@@ -156,7 +128,7 @@ public sealed class PaginasPublicasPersistenciaTests : IClassFixture<BaseDeDatos
     public async Task Guardar_ConSusDosFotos_SeLeenIgual()
     {
         // Arrange
-        var pagina = PaginaDeArtista(Guid.NewGuid());
+        var pagina = PaginaPublica.Crear(_estudioId, esDelEstudio: false, new DatosPagina(NombreUnico()), Ahora);
         var foto = FotoPagina.Crear(400, 400);
         var sobre = FotoPagina.Crear(1080, 1350);
         pagina.CambiarFoto(LugarFotoPagina.Encabezado, foto, Ahora);
@@ -177,7 +149,7 @@ public sealed class PaginasPublicasPersistenciaTests : IClassFixture<BaseDeDatos
     public async Task Guardar_SinFotos_LasLeeComoNull()
     {
         // Arrange
-        var pagina = PaginaDeArtista(Guid.NewGuid());
+        var pagina = PaginaPublica.Crear(_estudioId, esDelEstudio: false, new DatosPagina(NombreUnico()), Ahora);
 
         // Act
         await GuardarAsync(_estudioId, pagina);
@@ -194,7 +166,7 @@ public sealed class PaginasPublicasPersistenciaTests : IClassFixture<BaseDeDatos
     public async Task QuitarFoto_YGuardar_LaDejaEnNull()
     {
         // Arrange
-        var pagina = PaginaDeArtista(Guid.NewGuid());
+        var pagina = PaginaPublica.Crear(_estudioId, esDelEstudio: false, new DatosPagina(NombreUnico()), Ahora);
         pagina.CambiarFoto(LugarFotoPagina.Encabezado, FotoPagina.Crear(400, 400), Ahora);
         await GuardarAsync(_estudioId, pagina);
 
@@ -217,9 +189,6 @@ public sealed class PaginasPublicasPersistenciaTests : IClassFixture<BaseDeDatos
     /// Todos los tests de la clase comparten la base: cada página necesita un nombre, y una dirección, únicos.
     /// </summary>
     private static string NombreUnico() => $"Pagina {Guid.NewGuid():N}";
-
-    private PaginaPublica PaginaDeArtista(Guid tatuadorId) =>
-        PaginaPublica.CrearDeArtista(_estudioId, tatuadorId, new DatosPagina(NombreUnico()), Ahora);
 
     private async Task GuardarAsync(Guid estudioId, params PaginaPublica[] paginas)
     {

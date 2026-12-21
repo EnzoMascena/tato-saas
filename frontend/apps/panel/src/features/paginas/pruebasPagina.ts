@@ -1,11 +1,8 @@
-import { abrir, artista } from '@/features/publicaciones/pruebasPublicacion'
-
-export const duenioArtista = { ...artista, roles: ['Duenio', 'Tatuador'] }
+import { abrir } from '@/features/publicaciones/pruebasPublicacion'
 
 export const pagina = (cambios: object = {}) => ({
   id: 'pg1',
   esDelEstudio: false,
-  tatuadorId: 't1',
   direccion: 'ink',
   nombre: 'Ink',
   bio: 'Black & grey',
@@ -27,7 +24,6 @@ export const delEstudio = (cambios: object = {}) =>
   pagina({
     id: 'pg2',
     esDelEstudio: true,
-    tatuadorId: null,
     direccion: 'estudio',
     nombre: 'Estudio',
     ubicacion: 'Calle 1 n.º 100',
@@ -41,5 +37,4 @@ export const delEstudio = (cambios: object = {}) =>
 export const abrirMiPagina = (
   usuario: object,
   rutas: Record<string, (url: URL) => Response | Promise<Response>> = {},
-  ruta = '/mi-pagina',
-) => abrir(ruta, usuario, rutas, '/api/paginas')
+) => abrir('/mi-pagina', usuario, rutas, '/api/paginas')

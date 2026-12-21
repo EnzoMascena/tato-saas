@@ -18,11 +18,6 @@ public interface IReferenciasDelEstudio
     Task<bool> ZonaCuerpoDisponibleAsync(Guid zonaCuerpoId, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Si el perfil de tatuador existe.
-    /// </summary>
-    Task<bool> TatuadorExisteAsync(Guid tatuadorId, CancellationToken cancellationToken);
-
-    /// <summary>
     /// Máximo de fotos por publicación que configuró el estudio (RN-BLG-04, D-34).
     /// </summary>
     Task<int> MaxFotosPorPublicacionAsync(CancellationToken cancellationToken);

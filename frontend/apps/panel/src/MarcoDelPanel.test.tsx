@@ -1,7 +1,7 @@
 import { cleanup, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { duenioArtista, pagina } from '@/features/paginas/pruebasPagina'
-import { abrir, administrativo, artista } from '@/features/publicaciones/pruebasPublicacion'
+import { pagina } from '@/features/paginas/pruebasPagina'
+import { abrir, administrativo, artista, duenio } from '@/features/publicaciones/pruebasPublicacion'
 import { json } from '@/pruebas'
 
 afterEach(() => {
@@ -26,11 +26,10 @@ describe('la barra del panel', () => {
     screen.getByRole('button', { name: 'Cerrar sesión' })
   })
 
-  it('un Dueño que no es artista ve la foto del estudio', async () => {
-    const duenio = { ...duenioArtista, roles: ['Duenio'], tatuadorId: null }
+  it('la cuenta de un estudio ve la foto del estudio', async () => {
     abrir('/publicaciones', duenio, {
       'GET /api/publicaciones': sinPublicaciones,
-      'GET /api/paginas': () => json([pagina({ esDelEstudio: true, tatuadorId: null, ...conFoto })]),
+      'GET /api/paginas': () => json([pagina({ esDelEstudio: true, ...conFoto })]),
     })
 
     await vi.waitFor(() => expect(fotoDeLaBarra()).toBe('/api/fotos/logo/miniatura'))

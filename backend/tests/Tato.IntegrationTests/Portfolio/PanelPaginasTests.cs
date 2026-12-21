@@ -31,7 +31,7 @@ public sealed class PanelPaginasTests : IClassFixture<BaseDeDatosFixture>
         var datos = new DatosPagina(nombre, Horarios: "Lun a sáb, 11 a 20");
 
         // Act
-        var id = await duenio.CrearPaginaAsync(delEstudio: true, datos);
+        var id = await duenio.CrearPaginaAsync(datos);
 
         // Assert
         var pagina = await duenio.ObtenerPaginaAsync(id);
@@ -42,38 +42,15 @@ public sealed class PanelPaginasTests : IClassFixture<BaseDeDatosFixture>
     }
 
     [Fact]
-    public async Task Crear_LaDelEstudio_UnTatuadorQueNoEsDuenio_LanzaAccesoDenegado()
-    {
-        // Arrange
-        var duenio = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Duenio());
-        var tatuador = duenio.Como(await duenio.CrearArtistaAsync(esDuenio: false));
-
-        // Act & Assert
-        await Assert.ThrowsAsync<AccesoDenegadoException>(
-            () => tatuador.CrearPaginaAsync(delEstudio: true, new DatosPagina(NombreUnico("Intento"))));
-    }
-
-    [Fact]
-    public async Task Crear_LaPropia_SinPerfilDeTatuador_LanzaAccesoDenegado()
-    {
-        // Arrange: un Dueño que no tatúa no tiene página de artista.
-        var duenio = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Duenio());
-
-        // Act & Assert
-        await Assert.ThrowsAsync<AccesoDenegadoException>(
-            () => duenio.CrearPaginaAsync(delEstudio: false, new DatosPagina(NombreUnico("Intento"))));
-    }
-
-    [Fact]
     public async Task Crear_LaDelEstudioPorSegundaVez_LanzaReglaD49()
     {
         // Arrange
         var duenio = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Duenio());
-        await duenio.CrearPaginaAsync(delEstudio: true, new DatosPagina(NombreUnico("Alkimya")));
+        await duenio.CrearPaginaAsync(new DatosPagina(NombreUnico("Alkimya")));
 
         // Act
         var excepcion = await Assert.ThrowsAsync<ReglaDeNegocioException>(
-            () => duenio.CrearPaginaAsync(delEstudio: true, new DatosPagina(NombreUnico("Otra"))));
+            () => duenio.CrearPaginaAsync(new DatosPagina(NombreUnico("Otra"))));
 
         // Assert
         Assert.Equal("D-49", excepcion.Regla);
@@ -85,34 +62,15 @@ public sealed class PanelPaginasTests : IClassFixture<BaseDeDatosFixture>
         // Arrange: la dirección es única en toda la plataforma, no solo dentro del estudio.
         var nombre = NombreUnico("Ink Mortal");
         var otroEstudio = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Duenio());
-        await otroEstudio.CrearPaginaAsync(delEstudio: true, new DatosPagina(nombre));
-        var duenio = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Duenio());
-        var artista = duenio.Como(await duenio.CrearArtistaAsync());
+        await otroEstudio.CrearPaginaAsync(new DatosPagina(nombre));
+        var artista = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Tatuador());
 
         // Act
         var excepcion = await Assert.ThrowsAsync<ReglaDeNegocioException>(
-            () => artista.CrearPaginaAsync(delEstudio: false, new DatosPagina(nombre)));
+            () => artista.CrearPaginaAsync(new DatosPagina(nombre)));
 
         // Assert
         Assert.Equal("RN-BLG-07", excepcion.Regla);
-    }
-
-    [Fact]
-    public async Task MisPaginas_UnArtistaDuenio_VeLaSuyaYLaDelEstudio_PeroNoLaDeOtroArtista()
-    {
-        // Arrange: como el estudio piloto, dos artistas que también son Dueños.
-        var duenio = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Duenio());
-        var belen = duenio.Como(await duenio.CrearArtistaAsync());
-        var emma = duenio.Como(await duenio.CrearArtistaAsync());
-        var deBelen = await belen.CrearPaginaAsync(delEstudio: false, new DatosPagina(NombreUnico("Ink Mortal")));
-        var delEstudio = await belen.CrearPaginaAsync(delEstudio: true, new DatosPagina(NombreUnico("Alkimya")));
-        await emma.CrearPaginaAsync(delEstudio: false, new DatosPagina(NombreUnico("Emma")));
-
-        // Act
-        var paginas = await belen.MisPaginasAsync();
-
-        // Assert: primero la suya y después la del estudio.
-        Assert.Equal(new[] { deBelen, delEstudio }, paginas.Select(p => p.Id));
     }
 
     [Fact]
@@ -131,21 +89,6 @@ public sealed class PanelPaginasTests : IClassFixture<BaseDeDatosFixture>
         Assert.StartsWith("Nuevo nombre", pagina.Nombre);
         Assert.Equal("ink.mortall", pagina.Instagram);
         Assert.Equal(direccion, pagina.Direccion);
-    }
-
-    [Fact]
-    public async Task Editar_LaPaginaDeOtroArtistaAunqueSeaDuenio_LanzaAccesoDenegado()
-    {
-        // Arrange: Belén es Dueña, pero la página es de Emma.
-        var duenio = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Duenio());
-        var belen = duenio.Como(await duenio.CrearArtistaAsync());
-        var emma = duenio.Como(await duenio.CrearArtistaAsync());
-        var id = await emma.CrearPaginaAsync(delEstudio: false, new DatosPagina(NombreUnico("Emma")));
-        var version = (await emma.ObtenerPaginaAsync(id)).Version;
-
-        // Act & Assert
-        await Assert.ThrowsAsync<AccesoDenegadoException>(
-            () => belen.EditarPaginaAsync(id, new DatosPagina("Intento"), version));
     }
 
     [Fact]
@@ -177,10 +120,11 @@ public sealed class PanelPaginasTests : IClassFixture<BaseDeDatosFixture>
     [Fact]
     public async Task CambiarDireccion_AUnaEnUso_LanzaReglaRNBLG07()
     {
-        // Arrange: la dirección ya la usa la página del estudio.
+        // Arrange: la dirección ya la usa la página de otra cuenta.
         var (artista, id, version) = await ArtistaConSuPaginaAsync();
-        var delEstudio = await artista.CrearPaginaAsync(delEstudio: true, new DatosPagina(NombreUnico("Alkimya")));
-        var enUso = (await artista.ObtenerPaginaAsync(delEstudio)).Direccion;
+        var estudio = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Duenio());
+        var delEstudio = await estudio.CrearPaginaAsync(new DatosPagina(NombreUnico("Alkimya")));
+        var enUso = (await estudio.ObtenerPaginaAsync(delEstudio)).Direccion;
 
         // Act
         var excepcion = await Assert.ThrowsAsync<ReglaDeNegocioException>(
@@ -274,11 +218,11 @@ public sealed class PanelPaginasTests : IClassFixture<BaseDeDatosFixture>
     }
 
     [Fact]
-    public async Task Editar_LaPaginaDeOtroArtista_NoLePreguntaAGoogle()
+    public async Task Editar_SinPermiso_NoLePreguntaAGoogle()
     {
         // Arrange: los permisos van antes que el pedido a Google.
         var (artista, id, version) = await ArtistaConSuPaginaAsync();
-        var otro = artista.Como(await artista.CrearArtistaAsync(esDuenio: false));
+        var otro = artista.Como(UsuarioFalso.Administrativo());
 
         // Act & Assert
         await Assert.ThrowsAsync<AccesoDenegadoException>(() => otro.EditarPaginaAsync(
@@ -291,9 +235,8 @@ public sealed class PanelPaginasTests : IClassFixture<BaseDeDatosFixture>
     /// </summary>
     private async Task<(Panel Artista, Guid Id, string Version)> ArtistaConSuPaginaAsync()
     {
-        var duenio = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Duenio());
-        var artista = duenio.Como(await duenio.CrearArtistaAsync());
-        var id = await artista.CrearPaginaAsync(delEstudio: false, new DatosPagina(NombreUnico("Ink Mortal")));
+        var artista = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Tatuador());
+        var id = await artista.CrearPaginaAsync(new DatosPagina(NombreUnico("Ink Mortal")));
         return (artista, id, (await artista.ObtenerPaginaAsync(id)).Version);
     }
 

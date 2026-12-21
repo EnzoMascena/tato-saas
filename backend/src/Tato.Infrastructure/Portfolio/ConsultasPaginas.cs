@@ -33,7 +33,7 @@ internal sealed class ConsultasPaginas : IConsultasPaginas
             .Select(p => new
             {
                 p.Id,
-                p.TatuadorId,
+                p.EsDelEstudio,
                 p.Direccion,
                 p.Nombre,
                 p.Bio,
@@ -57,8 +57,7 @@ internal sealed class ConsultasPaginas : IConsultasPaginas
         [
             .. filas.Select(f => new PaginaDetalle(
                 f.Id,
-                EsDelEstudio: f.TatuadorId is null,
-                f.TatuadorId,
+                f.EsDelEstudio,
                 f.Direccion.Valor,
                 f.Nombre,
                 f.Bio,

@@ -17,7 +17,7 @@ public static class ClaimsTato
     public const string Nombre = "nombre";
 
     /// <summary>
-    /// Perfil de tatuador del usuario, si tiene el rol Tatuador. Define cuál es su página pública (D-51).
+    /// Está solo si la cuenta es de un tatuador, y no de un estudio (D-79).
     /// </summary>
-    public const string TatuadorId = "tatuador_id";
+    public const string EsTatuador = "es_tatuador";
 }

@@ -23,7 +23,7 @@ internal sealed class PaginaPublicaConfiguration : IEntityTypeConfiguration<Pagi
         builder.Property(p => p.Id).ValueGeneratedNever();
 
         builder.Property(p => p.EstudioId).IsRequired();
-        builder.Property(p => p.TatuadorId);
+        builder.Property(p => p.EsDelEstudio).IsRequired();
 
         // La dirección se guarda como texto y, al leerla, se vuelve a validar. Si algún día se reserva una palabra
         // que ya usa una página, hay que cambiarle la dirección a esa página antes de desplegar.
@@ -66,15 +66,8 @@ internal sealed class PaginaPublicaConfiguration : IEntityTypeConfiguration<Pagi
         // RN-BLG-07: la dirección es única en toda la plataforma, no solo dentro del estudio.
         builder.HasIndex(p => p.Direccion).IsUnique();
 
-        // Una sola página por artista. El filtro deja afuera las páginas de estudio, que no tienen artista.
-        builder.HasIndex(p => p.TatuadorId)
-            .IsUnique()
-            .HasFilter("[TatuadorId] IS NOT NULL");
-
-        // Una sola página propia por estudio: la que no tiene artista.
-        builder.HasIndex(p => p.EstudioId)
-            .IsUnique()
-            .HasFilter("[TatuadorId] IS NULL");
+        // D-49, D-79: cada espacio, de un estudio o de un tatuador, tiene una sola página.
+        builder.HasIndex(p => p.EstudioId).IsUnique();
     }
 
     // Las propiedades no tienen setter: EF las mapea solo si se nombran acá.

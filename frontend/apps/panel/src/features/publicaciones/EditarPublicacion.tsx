@@ -8,14 +8,12 @@ import {
 } from '@tato/api-client'
 import { useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
-import { useSesion } from '@/features/sesion/sesion'
 import { elegido } from '@/lib/elegido'
 import { AccionesPublicacion } from './AccionesPublicacion'
 import { AvisoDeError } from '@/components/AvisoDeError'
 import { AvisoDeSalida } from '@/components/AvisoDeSalida'
 import { FormularioPublicacion, type ValoresPublicacion } from './FormularioPublicacion'
 import { FotosPublicacion } from './FotosPublicacion'
-import { Opciones } from '@/components/Opciones'
 import { useAvisos } from '@/components/useAvisos'
 import { useCacheDePublicacion, useDetallePublicacion } from './useDetallePublicacion'
 
@@ -54,19 +52,15 @@ function Pantalla({ id }: { id?: string }) {
 }
 
 /**
- * Una publicación nueva. La página se elige acá y después no cambia: un artista elige entre la suya y la del estudio; los
- * demás publican en la del estudio (D-51). Se crea al primer guardado, porque hace falta el título; ahí pasa a la pantalla
- * de edición, donde ya se pueden agregar fotos.
+ * Una publicación nueva. Se crea al primer guardado, porque hace falta el título; ahí pasa a la pantalla de edición, donde
+ * ya se pueden agregar fotos.
  */
 function Creacion() {
-  const { data: usuario } = useSesion()
   const [busqueda] = useSearchParams()
   const navigate = useNavigate()
   const { aviso, intentar } = useAvisos()
 
   const tipo = elegido(busqueda.get('tipo'), Object.values(TipoPublicacion)) ?? TipoPublicacion.Trabajo
-  const tatuadorDelUsuario = usuario?.tatuadorId ?? null
-  const [enElEstudio, setEnElEstudio] = useState(!tatuadorDelUsuario || busqueda.get('de') === 'estudio')
   const [sucio, setSucio] = useState(false)
   // Al crear, la pantalla se va a propósito a la de edición: no tiene que frenarse a sí misma.
   const salidaLibre = useRef(false)
@@ -79,7 +73,6 @@ function Creacion() {
         fechaTrabajo: null,
         estiloId: null,
         zonaCuerpoId: null,
-        tatuadorId: enElEstudio ? null : tatuadorDelUsuario,
         destacada: valores.destacada,
         tipo,
       }),
@@ -96,18 +89,6 @@ function Creacion() {
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-4">
       {volver}
       <h1 className="text-xl font-semibold">{tipo === TipoPublicacion.Blog ? 'Nueva entrada de blog' : 'Nuevo trabajo'}</h1>
-
-      {tatuadorDelUsuario && (
-        <Opciones
-          nombre="Página"
-          opciones={[
-            { valor: 'mia', nombre: 'Mi página' },
-            { valor: 'estudio', nombre: 'Estudio' },
-          ]}
-          elegida={enElEstudio ? 'estudio' : 'mia'}
-          alElegir={(valor) => setEnElEstudio(valor === 'estudio')}
-        />
-      )}
 
       <AvisoDeSalida
         hayCambios={sucio}
@@ -139,7 +120,6 @@ function Edicion({
   detalle: PublicacionDetalle
   recargar: () => Promise<PublicacionDetalle | undefined>
 }) {
-  const { data: usuario } = useSesion()
   const cache = useCacheDePublicacion(detalle.id)
   const { aviso, avisar, intentar, limpiar } = useAvisos()
   const [trabajando, setTrabajando] = useState(0)
@@ -172,7 +152,6 @@ function Edicion({
         fechaTrabajo: actual.fechaTrabajo,
         estiloId: actual.estiloId,
         zonaCuerpoId: actual.zonaCuerpoId,
-        tatuadorId: actual.tatuadorId,
         destacada: valores.destacada,
         tipo: actual.tipo,
         version: actual.version,
@@ -209,20 +188,12 @@ function Edicion({
   }
 
   const esBlog = detalle.tipo === TipoPublicacion.Blog
-  const pagina =
-    detalle.tatuadorId === null
-      ? 'Página del estudio'
-      : detalle.tatuadorId === usuario?.tatuadorId
-        ? 'Mi página'
-        : 'Página de otro artista'
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-4">
       {volver}
       <h1 className="text-xl font-semibold">{esBlog ? 'Editar entrada de blog' : 'Editar trabajo'}</h1>
-      <p className="text-sm text-muted-foreground">
-        {pagina} · {detalle.estado}
-      </p>
+      <p className="text-sm text-muted-foreground">{detalle.estado}</p>
 
       <AvisoDeSalida
         hayCambios={sucio || trabajando > 0}
@@ -253,17 +224,14 @@ function Edicion({
         avisar={avisar}
       />
 
-      {usuario && (
-        <AccionesPublicacion
-          detalle={detalle}
-          usuario={usuario}
-          cache={cache}
-          ocupado={trabajando > 0}
-          haySinGuardar={sucio}
-          trabajar={trabajar}
-          alEliminar={alEliminar}
-        />
-      )}
+      <AccionesPublicacion
+        detalle={detalle}
+        cache={cache}
+        ocupado={trabajando > 0}
+        haySinGuardar={sucio}
+        trabajar={trabajar}
+        alEliminar={alEliminar}
+      />
     </div>
   )
 }

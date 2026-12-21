@@ -8,10 +8,11 @@ export const artista = {
   email: 'ink@ejemplo.com',
   nombre: 'Ink',
   estudioId: 'e1',
-  roles: ['Tatuador'],
-  tatuadorId: 't1',
+  roles: ['Duenio'],
+  esTatuador: true,
 }
-export const administrativo = { ...artista, roles: ['Administrativo'], tatuadorId: null }
+export const duenio = { ...artista, nombre: 'Alkimya', esTatuador: false }
+export const administrativo = { ...duenio, roles: ['Administrativo'] }
 
 export const foto = (n: number) => ({ id: `f${n}`, orden: n, ancho: 1200, alto: 1600 })
 
@@ -23,7 +24,6 @@ export const detalle = (cambios: object = {}) => ({
   fechaTrabajo: '2026-10-01',
   estiloId: 'estilo1',
   zonaCuerpoId: 'zona1',
-  tatuadorId: 't1',
   destacada: false,
   estado: 'Borrador',
   tieneConsentimiento: false,

@@ -149,7 +149,7 @@ public sealed class AccionesPagina
         var pagina = await _repositorio.ObtenerAsync(id, cancellationToken)
             ?? throw new NoEncontradoException("La página no existe.");
 
-        PermisosPaginas.ExigirGestionar(_usuarioActual, pagina.TatuadorId);
+        PermisosPaginas.ExigirGestionar(_usuarioActual);
 
         return pagina;
     }

@@ -35,8 +35,8 @@ internal sealed class RepositorioPaginas : IRepositorioPaginas
     public Task<PaginaPublica?> ObtenerAsync(Guid id, CancellationToken cancellationToken) =>
         _db.PaginasPublicas.FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
 
-    public Task<bool> ExisteAsync(Guid? tatuadorId, CancellationToken cancellationToken) =>
-        _db.PaginasPublicas.AnyAsync(p => p.TatuadorId == tatuadorId, cancellationToken);
+    public Task<bool> ExisteAsync(CancellationToken cancellationToken) =>
+        _db.PaginasPublicas.AnyAsync(cancellationToken);
 
     public Task<bool> DireccionEnUsoAsync(DireccionPublica direccion, CancellationToken cancellationToken) =>
         _db.PaginasPublicas

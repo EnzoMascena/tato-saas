@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { json } from '@/pruebas'
-import { abrir, administrativo, artista, detalle, escribir } from './pruebasPublicacion'
+import { abrir, artista, detalle, escribir } from './pruebasPublicacion'
 
 afterEach(() => {
   cleanup()
@@ -10,9 +10,9 @@ afterEach(() => {
 
 describe('crear una publicación', () => {
   it('crea con el tipo y la página elegidos, conserva los saltos de línea y pasa a la pantalla de edición', async () => {
-    const pedidos = abrir('/publicaciones/nueva?tipo=Blog&de=estudio', artista, {
+    const pedidos = abrir('/publicaciones/nueva?tipo=Blog', artista, {
       'POST /api/publicaciones': () => json({ id: 'nueva1' }, 201),
-      'GET /api/publicaciones/nueva1': () => json(detalle({ id: 'nueva1', tipo: 'Blog', tatuadorId: null })),
+      'GET /api/publicaciones/nueva1': () => json(detalle({ id: 'nueva1', tipo: 'Blog' })),
     })
     await screen.findByRole('heading', { name: 'Nueva entrada de blog' })
 
@@ -28,16 +28,15 @@ describe('crear una publicación', () => {
       fechaTrabajo: null,
       estiloId: null,
       zonaCuerpoId: null,
-      tatuadorId: null,
       destacada: true,
       tipo: 'Blog',
     })
   })
 
   it('Negrita y Cursiva marcan el texto elegido, que se guarda con las marcas (D-72)', async () => {
-    const pedidos = abrir('/publicaciones/nueva?tipo=Blog&de=estudio', artista, {
+    const pedidos = abrir('/publicaciones/nueva?tipo=Blog', artista, {
       'POST /api/publicaciones': () => json({ id: 'nueva1' }, 201),
-      'GET /api/publicaciones/nueva1': () => json(detalle({ id: 'nueva1', tipo: 'Blog', tatuadorId: null })),
+      'GET /api/publicaciones/nueva1': () => json(detalle({ id: 'nueva1', tipo: 'Blog' })),
     })
     await screen.findByRole('heading', { name: 'Nueva entrada de blog' })
     escribir('Título', 'Mi viaje')
@@ -66,9 +65,9 @@ describe('crear una publicación', () => {
   })
 
   it('las marcas que quedaron vacías no se guardan, ni molestan si después se elige el texto (D-72)', async () => {
-    const pedidos = abrir('/publicaciones/nueva?tipo=Blog&de=estudio', artista, {
+    const pedidos = abrir('/publicaciones/nueva?tipo=Blog', artista, {
       'POST /api/publicaciones': () => json({ id: 'nueva1' }, 201),
-      'GET /api/publicaciones/nueva1': () => json(detalle({ id: 'nueva1', tipo: 'Blog', tatuadorId: null })),
+      'GET /api/publicaciones/nueva1': () => json(detalle({ id: 'nueva1', tipo: 'Blog' })),
     })
     await screen.findByRole('heading', { name: 'Nueva entrada de blog' })
     escribir('Título', 'Mi viaje')
@@ -99,35 +98,6 @@ describe('crear una publicación', () => {
 
     await screen.findByRole('heading', { name: 'Editar entrada de blog' })
     expect(pedidos().find((p) => p.metodo === 'POST')?.cuerpo).toMatchObject({ descripcion: 'Un *viaje*.' })
-  })
-
-  it('un artista crea por defecto en su página, y puede cambiarla por la del estudio', async () => {
-    const pedidos = abrir('/publicaciones/nueva', artista, {
-      'POST /api/publicaciones': () => json({ id: 'nueva1' }, 201),
-      'GET /api/publicaciones/nueva1': () => json(detalle({ id: 'nueva1' })),
-    })
-    await screen.findByRole('heading', { name: 'Nuevo trabajo' })
-
-    escribir('Título', 'Mi trabajo')
-    fireEvent.click(screen.getByRole('button', { name: 'Crear publicación' }))
-    await screen.findByRole('heading', { name: 'Editar trabajo' })
-
-    expect(pedidos().find((p) => p.metodo === 'POST')?.cuerpo.tatuadorId).toBe('t1')
-  })
-
-  it('quien no es artista ve solo la página del estudio, sin elegir', async () => {
-    const pedidos = abrir('/publicaciones/nueva', administrativo, {
-      'POST /api/publicaciones': () => json({ id: 'nueva1' }, 201),
-      'GET /api/publicaciones/nueva1': () => json(detalle({ id: 'nueva1', tatuadorId: null })),
-    })
-    await screen.findByRole('heading', { name: 'Nuevo trabajo' })
-    expect(screen.queryByRole('group', { name: 'Página' })).toBeNull()
-
-    escribir('Título', 'Del estudio')
-    fireEvent.click(screen.getByRole('button', { name: 'Crear publicación' }))
-    await screen.findByRole('heading', { name: 'Editar trabajo' })
-
-    expect(pedidos().find((p) => p.metodo === 'POST')?.cuerpo.tatuadorId).toBeNull()
   })
 })
 
@@ -179,7 +149,7 @@ describe('editar una publicación', () => {
     await screen.findByRole('heading', { name: 'Editar trabajo' })
     expect((screen.getByLabelText('Título') as HTMLInputElement).value).toBe('Rosa en el antebrazo')
     expect((screen.getByLabelText('Texto') as HTMLTextAreaElement).value).toBe('Primera línea\nsegunda línea')
-    screen.getByText('Mi página · Borrador')
+    screen.getByText('Borrador')
 
     escribir('Título', 'Rosa en el brazo')
     fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }))
@@ -191,7 +161,6 @@ describe('editar una publicación', () => {
       fechaTrabajo: '2026-10-01',
       estiloId: 'estilo1',
       zonaCuerpoId: 'zona1',
-      tatuadorId: 't1',
       destacada: false,
       tipo: 'Trabajo',
       version: 'v1',
@@ -221,7 +190,7 @@ describe('editar una publicación', () => {
     let recargada = false
     abrir('/publicaciones/p1', artista, {
       'GET /api/publicaciones/p1': () =>
-        json(recargada ? detalle({ titulo: 'Título del otro artista', version: 'v9' }) : detalle()),
+        json(recargada ? detalle({ titulo: 'Título de otra persona', version: 'v9' }) : detalle()),
       'PUT /api/publicaciones/p1': () => json({ status: 409, detail: 'La modificó otra persona.' }, 409),
     })
     await screen.findByRole('heading', { name: 'Editar trabajo' })
@@ -234,15 +203,15 @@ describe('editar una publicación', () => {
     recargada = true
     fireEvent.click(screen.getByRole('button', { name: 'Recargar' }))
 
-    await waitFor(() => expect((screen.getByLabelText('Título') as HTMLInputElement).value).toBe('Título del otro artista'))
+    await waitFor(() => expect((screen.getByLabelText('Título') as HTMLInputElement).value).toBe('Título de otra persona'))
     expect(screen.queryByRole('alert')).toBeNull()
   })
 
   it('si no tiene permiso (403), muestra el mensaje de la API', async () => {
     abrir('/publicaciones/p1', artista, {
-      'GET /api/publicaciones/p1': () => json(detalle({ tatuadorId: null })),
+      'GET /api/publicaciones/p1': () => json(detalle()),
       'PUT /api/publicaciones/p1': () =>
-        json({ status: 403, detail: 'Solo podés editar las publicaciones del estudio que creaste vos.' }, 403),
+        json({ status: 403, detail: 'Solo un Dueño o un Administrativo puede gestionar las publicaciones del estudio.' }, 403),
     })
     await screen.findByRole('heading', { name: 'Editar trabajo' })
 
@@ -250,7 +219,7 @@ describe('editar una publicación', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }))
 
     expect((await screen.findByRole('alert')).textContent).toBe(
-      'Solo podés editar las publicaciones del estudio que creaste vos.',
+      'Solo un Dueño o un Administrativo puede gestionar las publicaciones del estudio.',
     )
   })
 })

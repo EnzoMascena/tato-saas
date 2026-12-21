@@ -114,5 +114,5 @@ public class PaginaPublicaFotosTests
     }
 
     private static PaginaPublica CrearPagina() =>
-        PaginaPublica.CrearDeArtista(Guid.NewGuid(), Guid.NewGuid(), new DatosPagina("Ink Mortal"), Ahora);
+        PaginaPublica.Crear(Guid.NewGuid(), esDelEstudio: false, new DatosPagina("Ink Mortal"), Ahora);
 }

@@ -86,7 +86,7 @@ public sealed class AccionesFotos
         var publicacion = await _repositorio.ObtenerAsync(publicacionId, cancellationToken)
             ?? throw new NoEncontradoException("La publicación no existe.");
 
-        PermisosPublicaciones.ExigirEditar(_usuarioActual, publicacion);
+        PermisosPublicaciones.ExigirGestionar(_usuarioActual);
 
         return publicacion;
     }

@@ -70,11 +70,6 @@ public sealed class Publicacion : IPerteneceAEstudio
     public Guid? ZonaCuerpoId { get; private set; }
 
     /// <summary>
-    /// Artista de cuya página es la publicación. Sin artista, es de la página del estudio (RN-BLG-12).
-    /// </summary>
-    public Guid? TatuadorId { get; private set; }
-
-    /// <summary>
     /// Si está fijada: aparece primero en su página (RN-BLG-13).
     /// </summary>
     public bool Destacada { get; private set; }
@@ -312,7 +307,6 @@ public sealed class Publicacion : IPerteneceAEstudio
 
         ValidarId(datos.EstiloId, nameof(datos.EstiloId));
         ValidarId(datos.ZonaCuerpoId, nameof(datos.ZonaCuerpoId));
-        ValidarId(datos.TatuadorId, nameof(datos.TatuadorId));
 
         if (!Enum.IsDefined(datos.Tipo))
             throw new ArgumentException("El tipo de publicación no es válido.", nameof(datos.Tipo));
@@ -322,7 +316,6 @@ public sealed class Publicacion : IPerteneceAEstudio
         FechaTrabajo = datos.FechaTrabajo;
         EstiloId = datos.EstiloId;
         ZonaCuerpoId = datos.ZonaCuerpoId;
-        TatuadorId = datos.TatuadorId;
         Destacada = datos.Destacada;
         Tipo = datos.Tipo;
     }

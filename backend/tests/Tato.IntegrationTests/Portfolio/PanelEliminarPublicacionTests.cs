@@ -23,7 +23,7 @@ public sealed class PanelEliminarPublicacionTests : IClassFixture<BaseDeDatosFix
     {
         // Arrange: una publicada, con dos fotos, en la página visible del estudio.
         var duenio = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Duenio());
-        var (_, direccion) = await duenio.CrearPaginaVisibleAsync(delEstudio: true, $"Alkimya {Guid.NewGuid():N}");
+        var (_, direccion) = await duenio.CrearPaginaVisibleAsync($"Alkimya {Guid.NewGuid():N}");
         var id = await duenio.PublicarNuevaAsync(new DatosPublicacion("Rosa"), fotos: 2);
         var fotos = (await duenio.ObtenerAsync(id)).Fotos.Select(f => f.Id).ToList();
         Assert.All(fotos, foto => Assert.NotEmpty(duenio.Almacenamiento.DeLaFoto(foto)));
@@ -74,33 +74,6 @@ public sealed class PanelEliminarPublicacionTests : IClassFixture<BaseDeDatosFix
         await Assert.ThrowsAsync<ConflictoDeVersionException>(() => duenio.EliminarAsync(id, vieja));
         Assert.Equal("Rosa, corregida", (await duenio.ObtenerAsync(id)).Titulo);
         Assert.NotEmpty(duenio.Almacenamiento.DeLaFoto(foto));
-    }
-
-    [Fact]
-    public async Task Eliminar_UnTatuadorEnLaPaginaDelEstudio_LanzaAccesoDenegado()
-    {
-        // Arrange: puede editarla, pero publicar, ocultar y eliminar en la del estudio es de un Dueño o un
-        // Administrativo (D-51).
-        var tatuador = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Tatuador());
-        var id = await tatuador.CrearPublicacionAsync("Mi trabajo");
-        var version = (await tatuador.ObtenerAsync(id)).Version;
-
-        // Act & Assert
-        await Assert.ThrowsAsync<AccesoDenegadoException>(() => tatuador.EliminarAsync(id, version));
-        Assert.Equal("Mi trabajo", (await tatuador.ObtenerAsync(id)).Titulo);
-    }
-
-    [Fact]
-    public async Task Eliminar_EnLaPaginaDeOtroArtista_LanzaAccesoDenegadoAunqueSeaDuenio()
-    {
-        // Arrange: la publicación es de la página de Emma; quien elimina es un Dueño.
-        var duenio = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Duenio());
-        var emma = duenio.Como(await duenio.CrearArtistaAsync());
-        var id = await emma.CrearPublicacionAsync(new DatosPublicacion("De Emma", TatuadorId: emma.Usuario.TatuadorId));
-        var version = (await emma.ObtenerAsync(id)).Version;
-
-        // Act & Assert
-        await Assert.ThrowsAsync<AccesoDenegadoException>(() => duenio.EliminarAsync(id, version));
     }
 
     [Fact]

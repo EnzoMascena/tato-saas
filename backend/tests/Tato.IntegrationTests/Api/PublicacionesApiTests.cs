@@ -20,23 +20,6 @@ public sealed class PublicacionesApiTests : IClassFixture<ApiFixture>
     }
 
     [Fact]
-    public async Task Listar_ConLaPaginaDeUnArtistaYLaDelEstudio_Responde400()
-    {
-        // Arrange
-        using var cliente = await _api.IniciarSesionAsync();
-
-        // Act
-        var respuesta = await cliente.GetAsync($"/api/publicaciones?tatuadorId={Guid.NewGuid()}&delEstudio=true");
-
-        // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, respuesta.StatusCode);
-        var problema = await respuesta.Content.ReadFromJsonAsync<JsonElement>();
-        Assert.Equal(
-            "Elegí una sola página: la de un artista o la del estudio.",
-            problema.GetProperty("detail").GetString());
-    }
-
-    [Fact]
     public async Task Eliminar_Responde204YDespuesLaPublicacionNoExiste()
     {
         // Arrange: un Dueño con sesión, y una publicación de su estudio.

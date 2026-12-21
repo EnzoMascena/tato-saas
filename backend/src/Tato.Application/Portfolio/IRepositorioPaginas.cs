@@ -13,9 +13,9 @@ public interface IRepositorioPaginas
     Task<PaginaPublica?> ObtenerAsync(Guid id, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Si ya existe la página del estudio de la sesión (con <paramref name="tatuadorId"/> null) o la de ese artista.
+    /// Si el espacio de la sesión ya tiene su página.
     /// </summary>
-    Task<bool> ExisteAsync(Guid? tatuadorId, CancellationToken cancellationToken);
+    Task<bool> ExisteAsync(CancellationToken cancellationToken);
 
     /// <summary>
     /// Si alguna página de la plataforma, de cualquier estudio, ya usa esa dirección (RN-BLG-07).

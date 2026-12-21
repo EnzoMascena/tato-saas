@@ -9,11 +9,21 @@ namespace Tato.IntegrationTests.Portfolio;
 /// <summary>
 /// Reemplaza a la sesión: un usuario con los roles que elige cada test.
 /// </summary>
-internal sealed record UsuarioFalso(Guid? UsuarioId, bool EsDuenio, bool EsAdministrativo, Guid? TatuadorId = null) : IUsuarioActual
+internal sealed record UsuarioFalso(Guid? UsuarioId, bool EsDuenio, bool EsAdministrativo, bool EsTatuador = false) : IUsuarioActual
 {
     public static UsuarioFalso Duenio() => new(Guid.NewGuid(), EsDuenio: true, EsAdministrativo: false);
 
-    public static UsuarioFalso Tatuador() => new(Guid.NewGuid(), EsDuenio: false, EsAdministrativo: false);
+    public static UsuarioFalso Administrativo() => new(Guid.NewGuid(), EsDuenio: false, EsAdministrativo: true);
+
+    /// <summary>
+    /// La cuenta de un tatuador, que es el Dueño de su espacio (D-79).
+    /// </summary>
+    public static UsuarioFalso Tatuador() => new(Guid.NewGuid(), EsDuenio: true, EsAdministrativo: false, EsTatuador: true);
+
+    /// <summary>
+    /// Un tatuador con la sesión de un estudio al que se sumó: no gestiona nada (D-79).
+    /// </summary>
+    public static UsuarioFalso Sumado() => new(Guid.NewGuid(), EsDuenio: false, EsAdministrativo: false);
 }
 
 /// <summary>

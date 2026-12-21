@@ -60,7 +60,7 @@ public sealed class SuspensionApiTests : IClassFixture<ApiFixture>
         // Arrange: por ahora la suspensión no castiga la página pública (D-69).
         var cuenta = await _api.CrearDuenioAsync();
         var panel = Panel.DelEstudio(_api.BaseDeDatos, cuenta.EstudioId, UsuarioFalso.Duenio(), _api.Almacenamiento);
-        var (_, direccion) = await panel.CrearPaginaVisibleAsync(delEstudio: true, $"Alkimya {Guid.NewGuid():N}");
+        var (_, direccion) = await panel.CrearPaginaVisibleAsync($"Alkimya {Guid.NewGuid():N}");
         await CambiarSuspensionAsync(cuenta, suspendido: true);
         using var cliente = _api.CrearCliente();
 

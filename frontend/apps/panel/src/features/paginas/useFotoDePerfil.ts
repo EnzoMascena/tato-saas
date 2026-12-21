@@ -9,20 +9,17 @@ import { useSesion } from '@/features/sesion/sesion'
 export const claveFotoDePerfil = ['foto-de-perfil']
 
 /**
- * La foto o logo para la barra: la de su página si es artista; si no, la del estudio, si es Dueño (D-51). Quien no
- * gestiona ninguna página no la pide.
+ * La foto o logo de su página, para la barra. Un Administrativo no gestiona la página del estudio, y no la pide (D-51).
  */
 export function useFotoDePerfil() {
   const { data: usuario } = useSesion()
-  const tatuadorId = usuario?.tatuadorId
   const esDuenio = usuario?.roles.includes('Duenio') ?? false
 
   const { data } = useQuery({
     queryKey: claveFotoDePerfil,
     queryFn: ({ signal }) => listarPaginas({ signal }),
-    enabled: Boolean(tatuadorId) || esDuenio,
-    select: (paginas) =>
-      paginas.find((p) => (tatuadorId ? p.tatuadorId === tatuadorId : p.esDelEstudio))?.foto ?? null,
+    enabled: esDuenio,
+    select: (paginas) => paginas[0]?.foto ?? null,
   })
 
   return data ?? null

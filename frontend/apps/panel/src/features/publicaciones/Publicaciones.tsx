@@ -9,7 +9,6 @@ import {
 import { Eye, Pin } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
 import { Button, buttonVariants } from '@/components/ui/button'
-import { useSesion } from '@/features/sesion/sesion'
 import { elegido } from '@/lib/elegido'
 import { cn } from '@/lib/utils'
 import { Opciones } from '@/components/Opciones'
@@ -27,8 +26,6 @@ const tipos = [
   { valor: TipoPublicacion.Blog, nombre: 'Blog' },
 ]
 
-const paginas = [{ nombre: 'Mi página' }, { valor: 'estudio', nombre: 'Estudio' }]
-
 // shortcut: la hora de Argentina para todos (D-43); si hay estudios en otra zona, que yo traiga la del estudio.
 const formatoNumero = new Intl.NumberFormat('es-AR')
 const formatoFecha = new Intl.DateTimeFormat('es-AR', {
@@ -42,20 +39,15 @@ const formatoFecha = new Intl.DateTimeFormat('es-AR', {
 })
 
 /**
- * «Mis publicaciones» (doc 07, 8): las de una página, de la modificada más recientemente a la más vieja. La página y
- * los filtros van en la URL, así se conservan al volver de una publicación.
+ * «Mis publicaciones» (doc 07, 8): las de su página, de la modificada más recientemente a la más vieja. Los filtros van en
+ * la URL, así se conservan al volver de una publicación.
  */
 export function Publicaciones() {
-  const { data: usuario } = useSesion()
   const [busqueda, setBusqueda] = useSearchParams()
 
-  // Un artista elige entre su página y la del estudio; los demás solo tienen la del estudio (D-51). Las opciones
-  // salen de la sesión, no de las páginas creadas: se puede publicar en una página que todavía no existe.
-  const tatuadorId = usuario?.tatuadorId
-  const enElEstudio = !tatuadorId || busqueda.get('de') === 'estudio'
   const estado = elegido(busqueda.get('estado'), Object.values(EstadoPublicacion))
   const tipo = elegido(busqueda.get('tipo'), Object.values(TipoPublicacion))
-  const filtro = { ...(enElEstudio || !tatuadorId ? { delEstudio: true } : { tatuadorId }), estado, tipo }
+  const filtro = { estado, tipo }
 
   const lista = useInfiniteQuery({
     queryKey: getListarPublicacionesQueryKey(filtro),
@@ -80,9 +72,7 @@ export function Publicaciones() {
   }
 
   const publicaciones = lista.data?.pages.flatMap((pagina) => pagina.items) ?? []
-  // La publicación nueva va a la página elegida.
-  const nueva = (tipoNueva: TipoPublicacion) =>
-    `/publicaciones/nueva?tipo=${tipoNueva}${enElEstudio ? '&de=estudio' : ''}`
+  const nueva = (tipoNueva: TipoPublicacion) => `/publicaciones/nueva?tipo=${tipoNueva}`
 
   return (
     <div className="flex flex-col gap-4 p-4">
@@ -99,14 +89,6 @@ export function Publicaciones() {
         </div>
       </div>
 
-      {tatuadorId && (
-        <Opciones
-          nombre="Página"
-          opciones={paginas}
-          elegida={enElEstudio ? 'estudio' : undefined}
-          alElegir={(valor) => elegir('de', valor)}
-        />
-      )}
       <div className="flex flex-col gap-4 md:flex-row md:justify-between">
         <Opciones nombre="Estado" opciones={estados} elegida={estado} alElegir={(valor) => elegir('estado', valor)} />
         <Opciones nombre="Tipo" opciones={tipos} elegida={tipo} alElegir={(valor) => elegir('tipo', valor)} />

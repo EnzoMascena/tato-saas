@@ -6,27 +6,24 @@ import {
   publicarPublicacion,
   TipoPublicacion,
   type PublicacionDetalle,
-  type UsuarioActualRespuesta,
 } from '@tato/api-client'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { puedePublicarOcultar } from './permisos'
 import type { CacheDePublicacion } from './useDetallePublicacion'
 
 /**
  * El consentimiento del cliente (RN-BLG-03) y publicar u ocultar (RN-BLG-06). Ocultar no borra: la publicación cambia de
- * estado. Los botones de publicar y ocultar los ve solo quien puede usarlos (D-51).
+ * estado. Quien entra al panel de una página puede todo con sus publicaciones (D-79).
  *
  * Publicar necesita al menos una foto y que lo escrito esté guardado; un trabajo, además, el consentimiento. Una entrada
  * del blog no lo pide, porque no muestra necesariamente el trabajo de un cliente (D-66). Si falta algo, la pantalla dice
  * qué. La API lo controla igual.
  *
- * Eliminar la borra con sus fotos y no se puede deshacer (D-65), así que pide confirmar. Lo ve quien puede publicarla u
- * ocultarla. alEliminar: la pantalla se va a la lista.
+ * Eliminar la borra con sus fotos y no se puede deshacer (D-65), así que pide confirmar. alEliminar: la pantalla se va a la
+ * lista.
  */
 export function AccionesPublicacion({
   detalle,
-  usuario,
   cache,
   ocupado,
   haySinGuardar,
@@ -34,7 +31,6 @@ export function AccionesPublicacion({
   alEliminar,
 }: {
   detalle: PublicacionDetalle
-  usuario: UsuarioActualRespuesta
   cache: CacheDePublicacion
   ocupado: boolean
   haySinGuardar: boolean
@@ -43,7 +39,6 @@ export function AccionesPublicacion({
 }) {
   const [porEliminar, setPorEliminar] = useState(false)
   const publicada = detalle.estado === EstadoPublicacion.Publicada
-  const puede = puedePublicarOcultar(usuario, detalle)
   const pideConsentimiento = detalle.tipo === TipoPublicacion.Trabajo
 
   const faltan = [
@@ -104,13 +99,7 @@ export function AccionesPublicacion({
         </>
       )}
 
-      {!puede ? (
-        <p className="text-sm text-muted-foreground">
-          {detalle.tatuadorId === null
-            ? 'Solo un Dueño o un Administrativo puede publicar u ocultar las publicaciones del estudio.'
-            : 'Solo el artista de esta página puede publicar u ocultar sus publicaciones.'}
-        </p>
-      ) : publicada ? (
+      {publicada ? (
         <Button type="button" variant="outline" disabled={ocupado} onClick={() => void cambiarEstado(EstadoPublicacion.Oculta)}>
           Ocultar
         </Button>
@@ -136,29 +125,27 @@ export function AccionesPublicacion({
         </>
       )}
 
-      {puede && (
-        <div className="flex flex-col items-start gap-2 border-t pt-4">
-          {porEliminar ? (
-            <>
-              <p className="text-sm">
-                Se borra con sus fotos y no se puede deshacer. Para sacarla del sitio sin perderla, ocultala.
-              </p>
-              <div className="flex flex-wrap gap-2">
-                <Button type="button" variant="destructive" disabled={ocupado} onClick={() => void eliminar()}>
-                  Sí, eliminar
-                </Button>
-                <Button type="button" variant="outline" onClick={() => setPorEliminar(false)}>
-                  Cancelar
-                </Button>
-              </div>
-            </>
-          ) : (
-            <Button type="button" variant="destructive" disabled={ocupado} onClick={() => setPorEliminar(true)}>
-              Eliminar la publicación
-            </Button>
-          )}
-        </div>
-      )}
+      <div className="flex flex-col items-start gap-2 border-t pt-4">
+        {porEliminar ? (
+          <>
+            <p className="text-sm">
+              Se borra con sus fotos y no se puede deshacer. Para sacarla del sitio sin perderla, ocultala.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" variant="destructive" disabled={ocupado} onClick={() => void eliminar()}>
+                Sí, eliminar
+              </Button>
+              <Button type="button" variant="outline" onClick={() => setPorEliminar(false)}>
+                Cancelar
+              </Button>
+            </div>
+          </>
+        ) : (
+          <Button type="button" variant="destructive" disabled={ocupado} onClick={() => setPorEliminar(true)}>
+            Eliminar la publicación
+          </Button>
+        )}
+      </div>
     </section>
   )
 }

@@ -6,7 +6,7 @@ import { json, renderizarPanel, simularApi } from '@/pruebas'
 const antiforgery = () => json({ token: 'token', encabezado: 'X-XSRF-TOKEN' })
 const sinSesion = () => json({ status: 401 }, 401)
 const usuario = () =>
-  json({ id: 'u1', email: 'ink@ejemplo.com', nombre: 'Ink', estudioId: 'e1', roles: ['Duenio'], tatuadorId: null })
+  json({ id: 'u1', email: 'ink@ejemplo.com', nombre: 'Ink', estudioId: 'e1', roles: ['Duenio'], esTatuador: false })
 
 afterEach(() => {
   cleanup()

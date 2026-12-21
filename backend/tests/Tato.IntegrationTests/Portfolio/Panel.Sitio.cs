@@ -9,11 +9,11 @@ namespace Tato.IntegrationTests.Portfolio;
 internal sealed partial class Panel
 {
     /// <summary>
-    /// Crea la página del estudio o la propia de artista y la muestra. Devuelve su Id y su dirección.
+    /// Crea la página y la muestra. Devuelve su Id y su dirección.
     /// </summary>
-    public async Task<(Guid Id, DireccionPublica Direccion)> CrearPaginaVisibleAsync(bool delEstudio, string nombre)
+    public async Task<(Guid Id, DireccionPublica Direccion)> CrearPaginaVisibleAsync(string nombre)
     {
-        var id = await CrearPaginaAsync(delEstudio, new DatosPagina(nombre));
+        var id = await CrearPaginaAsync(new DatosPagina(nombre));
         var pagina = await ObtenerPaginaAsync(id);
         await MostrarPaginaAsync(id, pagina.Version);
 

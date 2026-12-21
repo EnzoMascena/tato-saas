@@ -26,7 +26,7 @@ public sealed class SitioApiTests : IClassFixture<ApiFixture>
     {
         // Arrange
         var duenio = await PanelAsync();
-        await duenio.CrearPaginaVisibleAsync(delEstudio: true, NombreUnico("Alkimya"));
+        await duenio.CrearPaginaVisibleAsync(NombreUnico("Alkimya"));
         var id = await duenio.PublicarNuevaAsync(new DatosPublicacion("Espiral"));
         var foto = (await duenio.ObtenerAsync(id)).Fotos[0].Id;
         using var cliente = _api.CrearCliente();
@@ -45,7 +45,7 @@ public sealed class SitioApiTests : IClassFixture<ApiFixture>
     {
         // Arrange
         var duenio = await PanelAsync();
-        await duenio.CrearPaginaVisibleAsync(delEstudio: true, NombreUnico("Alkimya"));
+        await duenio.CrearPaginaVisibleAsync(NombreUnico("Alkimya"));
         var id = await duenio.PublicarNuevaAsync(new DatosPublicacion("Oculta"));
         await duenio.OcultarAsync(id, (await duenio.ObtenerAsync(id)).Version);
         var foto = (await duenio.ObtenerAsync(id)).Fotos[0].Id;
@@ -63,7 +63,7 @@ public sealed class SitioApiTests : IClassFixture<ApiFixture>
     {
         // Arrange
         var duenio = await PanelAsync();
-        var (_, direccion) = await duenio.CrearPaginaVisibleAsync(delEstudio: true, NombreUnico("Alkimya"));
+        var (_, direccion) = await duenio.CrearPaginaVisibleAsync(NombreUnico("Alkimya"));
         using var cliente = _api.CrearCliente();
 
         // Act
@@ -94,7 +94,7 @@ public sealed class SitioApiTests : IClassFixture<ApiFixture>
     {
         // Arrange: la página tenía una publicación publicada cuando se ocultó.
         var duenio = await PanelAsync();
-        var (id, direccion) = await duenio.CrearPaginaVisibleAsync(delEstudio: true, NombreUnico("Alkimya"));
+        var (id, direccion) = await duenio.CrearPaginaVisibleAsync(NombreUnico("Alkimya"));
         var publicacion = await duenio.PublicarNuevaAsync(new DatosPublicacion("Publicada"));
         await duenio.OcultarPaginaAsync(id, (await duenio.ObtenerPaginaAsync(id)).Version);
         using var cliente = _api.CrearCliente();
@@ -114,7 +114,7 @@ public sealed class SitioApiTests : IClassFixture<ApiFixture>
     {
         // Arrange: una publicación con datos internos cargados, como la fecha del trabajo y el consentimiento.
         var duenio = await PanelAsync();
-        var (_, direccion) = await duenio.CrearPaginaVisibleAsync(delEstudio: true, NombreUnico("Alkimya"));
+        var (_, direccion) = await duenio.CrearPaginaVisibleAsync(NombreUnico("Alkimya"));
         var id = await duenio.PublicarNuevaAsync(
             new DatosPublicacion("Espiral", Descripcion: "Dos sesiones.", FechaTrabajo: new DateOnly(2026, 10, 1)));
         using var cliente = _api.CrearCliente();
@@ -148,7 +148,7 @@ public sealed class SitioApiTests : IClassFixture<ApiFixture>
     {
         // Arrange: la primera visita queda en la caché.
         var duenio = await PanelAsync();
-        var (id, direccion) = await duenio.CrearPaginaVisibleAsync(delEstudio: true, NombreUnico("Alkimya"));
+        var (id, direccion) = await duenio.CrearPaginaVisibleAsync(NombreUnico("Alkimya"));
         var ruta = $"/api/publico/paginas/{direccion}";
         using var visitante = _api.CrearCliente();
         Assert.Equal(HttpStatusCode.OK, (await visitante.GetAsync(ruta)).StatusCode);
@@ -166,7 +166,7 @@ public sealed class SitioApiTests : IClassFixture<ApiFixture>
         // Arrange: un Dueño crea y muestra la página del estudio desde el panel, por HTTP.
         using var panel = await _api.IniciarSesionAsync();
         var creada = await panel.PostAsJsonAsync(
-            "/api/paginas", new { delEstudio = true, nombre = NombreUnico("Alkimya") });
+            "/api/paginas", new { nombre = NombreUnico("Alkimya") });
         Assert.Equal(HttpStatusCode.Created, creada.StatusCode);
         var id = (await creada.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
         var detalle = await panel.GetFromJsonAsync<JsonElement>($"/api/paginas/{id}");
@@ -194,7 +194,7 @@ public sealed class SitioApiTests : IClassFixture<ApiFixture>
         var yo = await panel.GetFromJsonAsync<JsonElement>("/api/auth/yo");
         var duenio = Panel.DelEstudio(
             _api.BaseDeDatos, yo.GetProperty("estudioId").GetGuid(), UsuarioFalso.Duenio(), _api.Almacenamiento);
-        var (_, direccion) = await duenio.CrearPaginaVisibleAsync(delEstudio: true, NombreUnico("Alkimya"));
+        var (_, direccion) = await duenio.CrearPaginaVisibleAsync(NombreUnico("Alkimya"));
         var fijada = await duenio.PublicarNuevaAsync(new DatosPublicacion("Fijada", Destacada: true));
 
         var lista = $"/api/publico/paginas/{direccion}/publicaciones";
@@ -218,7 +218,7 @@ public sealed class SitioApiTests : IClassFixture<ApiFixture>
     {
         // Arrange
         var duenio = await PanelAsync();
-        var (_, direccion) = await duenio.CrearPaginaVisibleAsync(delEstudio: true, NombreUnico("Alkimya"));
+        var (_, direccion) = await duenio.CrearPaginaVisibleAsync(NombreUnico("Alkimya"));
         var id = await duenio.PublicarNuevaAsync(new DatosPublicacion("Espiral"));
         using var cliente = _api.CrearCliente();
 

@@ -133,44 +133,11 @@ public sealed class PanelFotosPaginaTests : IClassFixture<BaseDeDatosFixture>
     }
 
     [Fact]
-    public async Task Subir_EnLaPaginaDeOtroArtistaAunqueSeaDuenio_LanzaAccesoDenegadoYNoGuardaNada()
-    {
-        // Arrange: Belén es Dueña, pero la página es de Emma (D-51).
-        var duenio = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Duenio());
-        var belen = duenio.Como(await duenio.CrearArtistaAsync());
-        var emma = duenio.Como(await duenio.CrearArtistaAsync());
-        var id = await emma.CrearPaginaAsync(delEstudio: false, new DatosPagina(NombreUnico("Emma")));
-        var version = (await emma.ObtenerPaginaAsync(id)).Version;
-
-        // Act & Assert
-        await Assert.ThrowsAsync<AccesoDenegadoException>(
-            () => belen.SubirFotoPaginaAsync(id, LugarFotoPagina.Encabezado, version));
-        await Assert.ThrowsAsync<AccesoDenegadoException>(
-            () => belen.QuitarFotoPaginaAsync(id, LugarFotoPagina.Encabezado, version));
-
-        Assert.Empty(belen.Almacenamiento.Archivos);
-    }
-
-    [Fact]
-    public async Task Subir_EnLaDelEstudio_UnTatuadorQueNoEsDuenio_LanzaAccesoDenegado()
-    {
-        // Arrange: los datos de la página del estudio son de los Dueños (doc 07, 5).
-        var duenio = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Duenio());
-        var tatuador = duenio.Como(await duenio.CrearArtistaAsync(esDuenio: false));
-        var id = await duenio.CrearPaginaAsync(delEstudio: true, new DatosPagina(NombreUnico("Alkimya")));
-        var version = (await duenio.ObtenerPaginaAsync(id)).Version;
-
-        // Act & Assert
-        await Assert.ThrowsAsync<AccesoDenegadoException>(
-            () => tatuador.SubirFotoPaginaAsync(id, LugarFotoPagina.Encabezado, version));
-    }
-
-    [Fact]
     public async Task Subir_EnUnaPaginaDeOtroEstudio_LanzaNoEncontrado()
     {
         // Arrange: un Dueño de otro estudio, que en el suyo sí podría gestionar la página del estudio.
         var duenio = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Duenio());
-        var id = await duenio.CrearPaginaAsync(delEstudio: true, new DatosPagina(NombreUnico("Alkimya")));
+        var id = await duenio.CrearPaginaAsync(new DatosPagina(NombreUnico("Alkimya")));
         var version = (await duenio.ObtenerPaginaAsync(id)).Version;
         var otroEstudio = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Duenio());
 
@@ -203,9 +170,8 @@ public sealed class PanelFotosPaginaTests : IClassFixture<BaseDeDatosFixture>
     /// </summary>
     private async Task<(Panel Artista, Guid Id, string Version)> ArtistaConSuPaginaAsync()
     {
-        var duenio = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Duenio());
-        var artista = duenio.Como(await duenio.CrearArtistaAsync());
-        var id = await artista.CrearPaginaAsync(delEstudio: false, new DatosPagina(NombreUnico("Ink Mortal")));
+        var artista = await Panel.CrearAsync(_baseDeDatos, UsuarioFalso.Tatuador());
+        var id = await artista.CrearPaginaAsync(new DatosPagina(NombreUnico("Ink Mortal")));
         return (artista, id, (await artista.ObtenerPaginaAsync(id)).Version);
     }
 

@@ -25,9 +25,6 @@ internal sealed class ReferenciasDelEstudio : IReferenciasDelEstudio
     public Task<bool> ZonaCuerpoDisponibleAsync(Guid zonaCuerpoId, CancellationToken cancellationToken) =>
         _db.ZonasCuerpo.AnyAsync(z => z.Id == zonaCuerpoId && z.Activo, cancellationToken);
 
-    public Task<bool> TatuadorExisteAsync(Guid tatuadorId, CancellationToken cancellationToken) =>
-        _db.Tatuadores.AnyAsync(t => t.Id == tatuadorId, cancellationToken);
-
     public async Task<int> MaxFotosPorPublicacionAsync(CancellationToken cancellationToken)
     {
         // Estudios no tiene filtro por estudio (cada fila es un estudio): se filtra con el de la sesión.

@@ -47,7 +47,7 @@ public sealed class SubirFoto
         var publicacion = await _repositorio.ObtenerAsync(publicacionId, cancellationToken)
             ?? throw new NoEncontradoException("La publicación no existe.");
 
-        PermisosPublicaciones.ExigirEditar(_usuarioActual, publicacion);
+        PermisosPublicaciones.ExigirGestionar(_usuarioActual);
 
         // Procesar antes de guardar nada: si la foto no sirve (400), no queda ningún rastro.
         var procesada = await _procesador.ProcesarAsync(archivo, cancellationToken);

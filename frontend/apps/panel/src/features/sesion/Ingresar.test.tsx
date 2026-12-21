@@ -7,8 +7,8 @@ const usuario = {
   email: 'ink@ejemplo.com',
   nombre: 'Ink',
   estudioId: 'e1',
-  roles: ['Duenio', 'Tatuador'],
-  tatuadorId: 't1',
+  roles: ['Duenio'],
+  esTatuador: true,
 }
 
 /**

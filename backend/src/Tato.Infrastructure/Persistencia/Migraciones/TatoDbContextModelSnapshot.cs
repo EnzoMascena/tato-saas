@@ -316,6 +316,9 @@ namespace Tato.Infrastructure.Persistencia.Migraciones
                         .HasMaxLength(40)
                         .HasColumnType("nvarchar(40)");
 
+                    b.Property<bool>("EsDelEstudio")
+                        .HasColumnType("bit");
+
                     b.Property<Guid>("EstudioId")
                         .HasColumnType("uniqueidentifier");
 
@@ -340,9 +343,6 @@ namespace Tato.Infrastructure.Persistencia.Migraciones
                     b.Property<string>("Sobre")
                         .HasMaxLength(2200)
                         .HasColumnType("nvarchar(2200)");
-
-                    b.Property<Guid?>("TatuadorId")
-                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Ubicacion")
                         .HasMaxLength(200)
@@ -404,12 +404,7 @@ namespace Tato.Infrastructure.Persistencia.Migraciones
                         .IsUnique();
 
                     b.HasIndex("EstudioId")
-                        .IsUnique()
-                        .HasFilter("[TatuadorId] IS NULL");
-
-                    b.HasIndex("TatuadorId")
-                        .IsUnique()
-                        .HasFilter("[TatuadorId] IS NOT NULL");
+                        .IsUnique();
 
                     b.ToTable("PaginasPublicas", (string)null);
                 });
@@ -460,9 +455,6 @@ namespace Tato.Infrastructure.Persistencia.Migraciones
                         .IsConcurrencyToken()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
-
-                    b.Property<Guid?>("TatuadorId")
-                        .HasColumnType("uniqueidentifier");
 
                     b.Property<int>("Tipo")
                         .HasColumnType("int");

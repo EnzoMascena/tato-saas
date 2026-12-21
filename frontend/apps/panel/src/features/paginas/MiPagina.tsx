@@ -1,10 +1,8 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { crearPagina, getListarPaginasQueryKey } from '@tato/api-client'
 import { useState } from 'react'
-import { useSearchParams } from 'react-router'
 import { AvisoDeError } from '@/components/AvisoDeError'
 import { AvisoDeSalida } from '@/components/AvisoDeSalida'
-import { Opciones } from '@/components/Opciones'
 import { useAvisos } from '@/components/useAvisos'
 import { useSesion } from '@/features/sesion/sesion'
 import { datosDe, valoresDe } from './datosPagina'
@@ -13,43 +11,27 @@ import { FormularioPagina, type ValoresPagina } from './FormularioPagina'
 import { usePaginas } from './usePaginas'
 
 /**
- * «Mi página» (doc 07, 8). Cada artista gestiona la suya, y un Dueño, además, la del estudio (D-51). Quien puede las dos
- * elige cuál con ?de=estudio, como en «Mis publicaciones». Si la página todavía no existe, se crea acá.
+ * «Mi página» (doc 07, 8): la del estudio o la del tatuador, según la cuenta (D-79). La gestiona un Dueño, y un tatuador es
+ * el Dueño de la suya. Si todavía no existe, se crea acá.
  */
 export function MiPagina() {
   const { data: usuario } = useSesion()
-  const [busqueda, setBusqueda] = useSearchParams()
+  const esDuenio = usuario?.roles.includes('Duenio') ?? false
+  const paginas = usePaginas(esDuenio)
 
-  const puedeLaPropia = Boolean(usuario?.tatuadorId)
-  const puedeLaDelEstudio = usuario?.roles.includes('Duenio') ?? false
-  const paginas = usePaginas(puedeLaPropia || puedeLaDelEstudio)
-
-  if (!puedeLaPropia && !puedeLaDelEstudio)
+  if (!esDuenio)
     return (
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-4">
         <h1 className="text-xl font-semibold">Mi página</h1>
-        <p>No gestionás ninguna página: la del estudio la edita un Dueño, y cada artista la suya.</p>
+        <p>No gestionás ninguna página: la del estudio la edita un Dueño.</p>
       </div>
     )
 
-  const delEstudio = !puedeLaPropia || (puedeLaDelEstudio && busqueda.get('de') === 'estudio')
-  const pagina = paginas.data?.find((p) => (delEstudio ? p.esDelEstudio : p.tatuadorId === usuario?.tatuadorId))
+  const pagina = paginas.data?.[0]
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-4">
       <h1 className="text-xl font-semibold">Mi página</h1>
-
-      {puedeLaPropia && puedeLaDelEstudio && (
-        <Opciones
-          nombre="Página"
-          opciones={[
-            { valor: 'mia', nombre: 'Mi página' },
-            { valor: 'estudio', nombre: 'Estudio' },
-          ]}
-          elegida={delEstudio ? 'estudio' : 'mia'}
-          alElegir={(valor) => setBusqueda(valor === 'estudio' ? { de: 'estudio' } : {}, { replace: true })}
-        />
-      )}
 
       {paginas.isPending ? (
         <p>Cargando…</p>
@@ -58,7 +40,7 @@ export function MiPagina() {
       ) : pagina ? (
         <EdicionPagina key={pagina.id} pagina={pagina} recargar={async () => (await paginas.refetch()).data} />
       ) : (
-        <Creacion key={String(delEstudio)} delEstudio={delEstudio} />
+        <Creacion delEstudio={!usuario?.esTatuador} />
       )}
     </div>
   )
@@ -74,7 +56,7 @@ function Creacion({ delEstudio }: { delEstudio: boolean }) {
   const [sucio, setSucio] = useState(false)
 
   async function crear(valores: ValoresPagina) {
-    const creada = await intentar(() => crearPagina({ delEstudio, ...datosDe(valores) }))
+    const creada = await intentar(() => crearPagina(datosDe(valores)))
 
     if (!creada) return false
 
