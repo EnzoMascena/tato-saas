@@ -219,6 +219,73 @@ public sealed class PanelPaginasTests : IClassFixture<BaseDeDatosFixture>
             () => segundo.AgregarPaginaSinControlesAsync(new DatosPagina(nombre)));
     }
 
+    [Fact]
+    public async Task Editar_ConUnLinkDeGoogleMaps_GuardaElLugarConLaUbicacionYLosHorariosDelArtista()
+    {
+        // Arrange: D-73, las páginas de los artistas también tienen ubicación, horarios y mapa.
+        var (artista, id, version) = await ArtistaConSuPaginaAsync();
+        var nombre = (await artista.ObtenerPaginaAsync(id)).Nombre;
+        const string Link = "https://maps.app.goo.gl/AohD1tG48APhTdUM8";
+
+        // Act
+        await artista.EditarPaginaAsync(
+            id, new DatosPagina(nombre, Ubicacion: "City Bell", Horarios: "Con turno"), version, Link);
+
+        // Assert
+        var pagina = await artista.ObtenerPaginaAsync(id);
+        Assert.Equal(("City Bell", "Con turno", Link), (pagina.Ubicacion, pagina.Horarios, pagina.LinkMapa));
+        Assert.Equal([Link], artista.Mapas.Preguntados);
+    }
+
+    [Fact]
+    public async Task Editar_ConElMismoLink_NoLeVuelveAPreguntarAGoogle_YSinLinkSacaElMapa()
+    {
+        // Arrange
+        var (artista, id, version) = await ArtistaConSuPaginaAsync();
+        var nombre = (await artista.ObtenerPaginaAsync(id)).Nombre;
+        const string Link = "https://maps.app.goo.gl/AohD1tG48APhTdUM8";
+        version = await artista.EditarPaginaAsync(id, new DatosPagina(nombre), version, Link);
+
+        // Act
+        version = await artista.EditarPaginaAsync(id, new DatosPagina(nombre, Bio: "Otra bio"), version, Link);
+        var conElMismo = (await artista.ObtenerPaginaAsync(id)).LinkMapa;
+        await artista.EditarPaginaAsync(id, new DatosPagina(nombre), version);
+
+        // Assert
+        Assert.Equal(Link, conElMismo);
+        Assert.Single(artista.Mapas.Preguntados);
+        Assert.Null((await artista.ObtenerPaginaAsync(id)).LinkMapa);
+    }
+
+    [Fact]
+    public async Task Editar_ConUnLinkSinLugar_LanzaReglaRNBLG19YNoGuardaNada()
+    {
+        // Arrange
+        var (artista, id, version) = await ArtistaConSuPaginaAsync();
+        var nombre = (await artista.ObtenerPaginaAsync(id)).Nombre;
+
+        // Act
+        var ex = await Assert.ThrowsAsync<ReglaDeNegocioException>(() => artista.EditarPaginaAsync(
+            id, new DatosPagina(nombre, Bio: "No se guarda"), version, LectorDeMapasFalso.SinLugar));
+
+        // Assert
+        Assert.Equal("RN-BLG-19", ex.Regla);
+        Assert.Null((await artista.ObtenerPaginaAsync(id)).Bio);
+    }
+
+    [Fact]
+    public async Task Editar_LaPaginaDeOtroArtista_NoLePreguntaAGoogle()
+    {
+        // Arrange: los permisos van antes que el pedido a Google.
+        var (artista, id, version) = await ArtistaConSuPaginaAsync();
+        var otro = artista.Como(await artista.CrearArtistaAsync(esDuenio: false));
+
+        // Act & Assert
+        await Assert.ThrowsAsync<AccesoDenegadoException>(() => otro.EditarPaginaAsync(
+            id, new DatosPagina("Otro"), version, "https://maps.app.goo.gl/AohD1tG48APhTdUM8"));
+        Assert.Empty(otro.Mapas.Preguntados);
+    }
+
     /// <summary>
     /// Un artista con su página recién creada y la versión con la que se abrió.
     /// </summary>

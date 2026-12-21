@@ -16,34 +16,62 @@ public sealed class AccionesPagina
     private readonly IAlmacenamientoArchivos _almacenamiento;
     private readonly IUsuarioActual _usuarioActual;
     private readonly TimeProvider _reloj;
+    private readonly ILectorDeMapas _mapas;
 
     public AccionesPagina(
         IRepositorioPaginas repositorio,
         IAlmacenamientoArchivos almacenamiento,
         IUsuarioActual usuarioActual,
-        TimeProvider reloj)
+        TimeProvider reloj,
+        ILectorDeMapas mapas)
     {
         _repositorio = repositorio;
         _almacenamiento = almacenamiento;
         _usuarioActual = usuarioActual;
         _reloj = reloj;
+        _mapas = mapas;
     }
 
     /// <summary>
     /// Reemplaza los datos. La dirección no cambia, aunque cambie el nombre: los links ya compartidos siguen
-    /// andando (RN-BLG-07).
+    /// andando (RN-BLG-07). Con un link de Google Maps nuevo, lee su lugar (D-73).
     /// </summary>
     public async Task<string> EditarAsync(
         Guid id,
         DatosPagina datos,
+        string? linkMapa,
         string version,
         CancellationToken cancellationToken = default)
     {
-        var pagina = await CargarAsync(id, cancellationToken);
+        ArgumentNullException.ThrowIfNull(datos);
 
-        pagina.Editar(datos, _reloj.GetUtcNow());
+        // Primero los permisos: a Google solo se le pregunta por una página que la persona gestiona.
+        var pagina = await CargarAsync(id, cancellationToken);
+        var mapa = await LeerMapaAsync(pagina.Mapa, linkMapa, cancellationToken);
+
+        pagina.Editar(datos with { Mapa = mapa }, _reloj.GetUtcNow());
 
         return await _repositorio.GuardarCambiosAsync(pagina, version, cancellationToken);
+    }
+
+    /// <summary>
+    /// El lugar del link (RN-BLG-19). Si es el mismo link que ya tenía, no se le vuelve a preguntar a Google.
+    /// </summary>
+    private async Task<UbicacionEnMapa?> LeerMapaAsync(
+        UbicacionEnMapa? actual,
+        string? link,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(link))
+            return null;
+
+        if (actual is not null && actual.Link == link.Trim())
+            return actual;
+
+        return await _mapas.LeerAsync(link, cancellationToken)
+            ?? throw new ReglaDeNegocioException(
+                "RN-BLG-19",
+                "No pudimos leer el lugar de ese link. En Google Maps, buscá el lugar, tocá Compartir y copiá el link.");
     }
 
     /// <summary>

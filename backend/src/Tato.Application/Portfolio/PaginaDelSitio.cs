@@ -4,8 +4,7 @@ namespace Tato.Application.Portfolio;
 /// Una página tal como la ve un visitante del sitio (doc 07, 7): el encabezado, el «Sobre» y las páginas
 /// relacionadas. Sin Ids internos ni datos que el sitio no muestra (RN-BLG-02).
 /// </summary>
-/// <param name="Ubicacion">Solo en la página del estudio.</param>
-/// <param name="Horarios">Solo en la página del estudio.</param>
+/// <param name="Mapa">El lugar en Google Maps, si se cargó (D-73).</param>
 /// <param name="Estudio">En la página de un artista, la de su estudio, si está visible (doc 07, 7.4).</param>
 /// <param name="Artistas">En la página del estudio, las de sus artistas que están visibles, por nombre.</param>
 public sealed record PaginaDelSitio(
@@ -20,5 +19,6 @@ public sealed record PaginaDelSitio(
     FotoConMedidas? FotoSobre,
     string? Ubicacion,
     string? Horarios,
+    MapaDelSitio? Mapa,
     EnlacePagina? Estudio,
     IReadOnlyList<EnlacePagina> Artistas);

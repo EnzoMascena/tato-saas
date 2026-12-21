@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using Tato.Application.Comun;
 using Tato.Application.Estudios;
 using Tato.Application.Portfolio;
+using Tato.Domain.Portfolio;
 
 namespace Tato.IntegrationTests.Portfolio;
 
@@ -94,4 +95,26 @@ internal sealed class ProcesadorQueRechaza : IProcesadorFotos
 
     public Task<byte[]> AJpegAsync(Stream foto, CancellationToken cancellationToken) =>
         throw new FotoInvalidaException("El archivo no es una imagen.");
+}
+
+/// <summary>
+/// Reemplaza a Google (D-73): todo link de Google Maps señala el mismo punto, salvo <see cref="SinLugar"/>. Anota qué
+/// links le preguntaron. El lector real tiene sus propios tests (LectorDeMapasGoogleTests).
+/// </summary>
+internal sealed class LectorDeMapasFalso : ILectorDeMapas
+{
+    public const string SinLugar = "https://maps.app.goo.gl/sin-lugar";
+
+    public ConcurrentQueue<string> Preguntados { get; } = new();
+
+    public Task<UbicacionEnMapa?> LeerAsync(string link, CancellationToken cancellationToken)
+    {
+        Preguntados.Enqueue(link);
+
+        var sirve = link.Trim() != SinLugar
+            && Uri.TryCreate(link.Trim(), UriKind.Absolute, out var url)
+            && LinkGoogleMaps.EsDeGoogleMaps(url);
+
+        return Task.FromResult(sirve ? UbicacionEnMapa.Crear(link, -34.951616m, -58.000106m, null) : null);
+    }
 }

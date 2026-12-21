@@ -36,5 +36,35 @@ public sealed class PaginasApiTests : IClassFixture<ApiFixture>
         Assert.Equal(HttpStatusCode.OK, respuesta.StatusCode);
     }
 
+    [Fact]
+    public async Task Editar_ConUnLinkDeMapa_SinLugarResponde422_YConLugarElSitioLoMuestra()
+    {
+        // Arrange: D-73. La API de los tests usa un Google simulado (LectorDeMapasFalso).
+        using var panel = await _api.IniciarSesionAsync();
+        var nombre = NombreUnico("Alkimya");
+        var creada = await panel.PostAsJsonAsync("/api/paginas", new { delEstudio = true, nombre });
+        var id = (await creada.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+        var pagina = await panel.GetFromJsonAsync<JsonElement>($"/api/paginas/{id}");
+        var version = pagina.GetProperty("version").GetString();
+        object Datos(string link, string? version) => new { nombre, ubicacion = "Calle 7", linkMapa = link, version };
+
+        // Act
+        var sinLugar = await panel.PutAsJsonAsync($"/api/paginas/{id}", Datos("https://maps.app.goo.gl/sin-lugar", version));
+        var conLugar = await panel.PutAsJsonAsync($"/api/paginas/{id}", Datos("https://maps.app.goo.gl/AohD1tG48APhTdUM8", version));
+        version = (await conLugar.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("version").GetString();
+        await panel.PostAsJsonAsync($"/api/paginas/{id}/mostrar", new { version });
+        using var visitante = _api.CrearCliente();
+        var delSitio = await visitante.GetFromJsonAsync<JsonElement>(
+            $"/api/publico/paginas/{pagina.GetProperty("direccion").GetString()}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, sinLugar.StatusCode);
+        Assert.Equal("RN-BLG-19", (await sinLugar.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("regla").GetString());
+        Assert.Equal(HttpStatusCode.OK, conLugar.StatusCode);
+        Assert.Equal(
+            """{"link":"https://maps.app.goo.gl/AohD1tG48APhTdUM8","latitud":-34.951616,"longitud":-58.000106,"zoom":15}""",
+            delSitio.GetProperty("mapa").GetRawText());
+    }
+
     private static string NombreUnico(string nombre) => $"{nombre} {Guid.NewGuid():N}";
 }

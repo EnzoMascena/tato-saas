@@ -46,6 +46,7 @@ internal sealed class ConsultasDelSitio : IConsultasDelSitio
                 p.FotoSobre,
                 p.Ubicacion,
                 p.Horarios,
+                p.Mapa,
             })
             .FirstOrDefaultAsync(cancellationToken);
 
@@ -81,6 +82,7 @@ internal sealed class ConsultasDelSitio : IConsultasDelSitio
             FotoConMedidas.De(pagina.FotoSobre),
             pagina.Ubicacion,
             pagina.Horarios,
+            MapaDelSitio.De(pagina.Mapa),
             Estudio: esDelEstudio ? null : enlaces.FirstOrDefault(),
             Artistas: esDelEstudio ? enlaces : []);
     }
