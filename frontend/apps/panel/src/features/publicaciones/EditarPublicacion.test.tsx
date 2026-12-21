@@ -52,17 +52,53 @@ describe('crear una publicación', () => {
     expect([texto.selectionStart, texto.selectionEnd]).toEqual([4, 9])
     screen.getByText('16 / 2200')
 
+    // Sin elegir nada, marca la palabra del cursor.
     texto.setSelectionRange(16, 16)
     fireEvent.click(formato.getByRole('button', { name: 'Cursiva' }))
 
-    expect(texto.value).toBe('Un *viaje* largo__')
-    expect([texto.selectionStart, texto.selectionEnd]).toEqual([17, 17])
+    expect(texto.value).toBe('Un *viaje* _largo_')
+    expect([texto.selectionStart, texto.selectionEnd]).toEqual([18, 18])
 
-    escribir('Texto', 'Un *viaje* _largo_')
     fireEvent.click(screen.getByRole('button', { name: 'Crear publicación' }))
 
     await screen.findByRole('heading', { name: 'Editar entrada de blog' })
     expect(pedidos().find((p) => p.metodo === 'POST')?.cuerpo).toMatchObject({ descripcion: 'Un *viaje* _largo_' })
+  })
+
+  it('las marcas que quedaron vacías no se guardan, ni molestan si después se elige el texto (D-72)', async () => {
+    const pedidos = abrir('/publicaciones/nueva?tipo=Blog&de=estudio', artista, {
+      'POST /api/publicaciones': () => json({ id: 'nueva1' }, 201),
+      'GET /api/publicaciones/nueva1': () => json(detalle({ id: 'nueva1', tipo: 'Blog', tatuadorId: null })),
+    })
+    await screen.findByRole('heading', { name: 'Nueva entrada de blog' })
+    escribir('Título', 'Mi viaje')
+    escribir('Texto', 'Un viaje. ')
+    const texto = screen.getByLabelText('Texto') as HTMLTextAreaElement
+    const formato = within(screen.getByRole('group', { name: 'Formato de Texto' }))
+    const tocar = (name: string) => fireEvent.click(formato.getByRole('button', { name }))
+
+    // Negrita sin elegir nada, y después eligiendo «viaje».
+    texto.setSelectionRange(10, 10)
+    tocar('Negrita')
+    expect(texto.value).toBe('Un viaje. **')
+    texto.setSelectionRange(3, 8)
+    tocar('Negrita')
+    expect(texto.value).toBe('Un *viaje*. ')
+
+    // Las dos juntas, sin escribir nada: al salir del campo se van.
+    texto.setSelectionRange(12, 12)
+    tocar('Negrita')
+    tocar('Cursiva')
+    expect(texto.value).toBe('Un *viaje*. *__*')
+    fireEvent.blur(texto)
+    expect(texto.value).toBe('Un *viaje*. ')
+
+    // Y también al guardar, aunque el celular no haya salido del campo.
+    tocar('Negrita')
+    fireEvent.click(screen.getByRole('button', { name: 'Crear publicación' }))
+
+    await screen.findByRole('heading', { name: 'Editar entrada de blog' })
+    expect(pedidos().find((p) => p.metodo === 'POST')?.cuerpo).toMatchObject({ descripcion: 'Un *viaje*.' })
   })
 
   it('un artista crea por defecto en su página, y puede cambiarla por la del estudio', async () => {

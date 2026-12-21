@@ -224,6 +224,7 @@ tato-saas/
 │   │   └── panel/                   # panel privado (subdominio panel); crece hasta ser la app del MVP
 │   └── packages/
 │       ├── ui/                      # pendiente: componentes compartidos (Tailwind + shadcn/ui)
+│       ├── formato/                 # la regla de la negrita y la cursiva, para el sitio y el panel (D-72)
 │       └── api-client/              # cliente de la API, generado con Orval desde openapi.json (D-58)
 ├── deploy/                          # Docker Compose, Caddy, backups y atajos (doc 08)
 ├── docs/                            # requerimientos en Markdown (docs 01 a 09) y wireframes

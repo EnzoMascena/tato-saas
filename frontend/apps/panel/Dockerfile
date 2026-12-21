@@ -10,11 +10,13 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/panel/package.json apps/panel/
 COPY apps/sitio/package.json apps/sitio/
 COPY packages/api-client/package.json packages/api-client/
+COPY packages/formato/package.json packages/formato/
 RUN pnpm install --frozen-lockfile --filter @tato/panel... --filter @tato/sitio...
 
 COPY apps/panel/ apps/panel/
 COPY apps/sitio/ apps/sitio/
 COPY packages/api-client/ packages/api-client/
+COPY packages/formato/ packages/formato/
 
 # La dirección del sitio, para «Verla en el sitio». Es pública: termina en el código que baja el navegador.
 ARG VITE_URL_SITIO=

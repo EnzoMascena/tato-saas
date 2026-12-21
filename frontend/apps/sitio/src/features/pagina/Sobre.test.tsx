@@ -66,6 +66,8 @@ describe('«Sobre» (doc 07, 7.4)', () => {
     expect(mapa.getAttribute('loading')).toBe('lazy')
     const boton = screen.getByRole('link', { name: 'Abrir en Google Maps' })
     expect([boton.getAttribute('href'), boton.getAttribute('target')]).toEqual([link, '_blank'])
+    // Con borde: sin cn, el transparente de todo botón le gana al del que tiene borde.
+    expect(boton.className).not.toContain('border-transparent')
     screen.getByText('City Bell')
   })
 

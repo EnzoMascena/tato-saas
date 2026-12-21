@@ -1,0 +1,17 @@
+{
+  "name": "@tato/formato",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "tsc",
+    "lint": "oxlint"
+  },
+  "devDependencies": {
+    "oxlint": "^1.86.0",
+    "typescript": "~6.0.3"
+  }
+}

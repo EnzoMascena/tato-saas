@@ -1,5 +1,6 @@
 import type { MapaDelSitio } from '@tato/api-client'
 import { buttonVariants } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 
 /**
  * El mapa chico del lugar, con el botón para abrir el link en Google Maps (D-73). Es el mapa de Google para incrustar,
@@ -18,7 +19,7 @@ export function Mapa({ mapa, nombre }: { mapa: MapaDelSitio; nombre: string }) {
         sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
         className="aspect-video w-full rounded-lg border-0 bg-muted"
       />
-      <a href={link} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: 'outline' })}>
+      <a href={link} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ variant: 'outline' }))}>
         Abrir en Google Maps
       </a>
     </div>
