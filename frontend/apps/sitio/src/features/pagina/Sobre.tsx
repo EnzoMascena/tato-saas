@@ -1,6 +1,7 @@
 import { TamanioFoto, type EnlacePagina } from '@tato/api-client'
 import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router'
+import { TextoConFormato } from '@/components/TextoConFormato'
 import { urlFoto } from '@/lib/fotos'
 import { usePagina } from './usePagina'
 
@@ -26,9 +27,13 @@ export function Sobre() {
         )}
 
         <div className="flex min-w-0 flex-col gap-4 sm:max-w-[460px] sm:flex-1 sm:gap-6">
-          {sobre && <p className="break-words whitespace-pre-line">{sobre}</p>}
+          {sobre && (
+            <p className="break-words whitespace-pre-line">
+              <TextoConFormato texto={sobre} />
+            </p>
+          )}
           <Dato titulo="Ubicación" texto={ubicacion} />
-          <Dato titulo="Horarios" texto={horarios} />
+          <Dato titulo="Horarios" texto={horarios} conFormato />
         </div>
       </div>
 
@@ -38,13 +43,14 @@ export function Sobre() {
   )
 }
 
-function Dato({ titulo, texto }: { titulo: string; texto: string | null }) {
+/** La ubicación no lleva formato; los horarios, sí (D-72). */
+function Dato({ titulo, texto, conFormato = false }: { titulo: string; texto: string | null; conFormato?: boolean }) {
   if (!texto) return null
 
   return (
     <div className="flex flex-col gap-1">
       <h2 className="text-sm font-semibold">{titulo}</h2>
-      <p className="break-words whitespace-pre-line">{texto}</p>
+      <p className="break-words whitespace-pre-line">{conFormato ? <TextoConFormato texto={texto} /> : texto}</p>
     </div>
   )
 }

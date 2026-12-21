@@ -48,6 +48,13 @@ describe('el detalle', () => {
     screen.getByRole('button', { name: 'Foto anterior' })
   })
 
+  it('el texto muestra la negrita y la cursiva (D-72)', async () => {
+    abrir(detalle({ descripcion: '*Dos* sesiones, _a mano_.' }))
+
+    expect((await screen.findByText('Dos')).tagName).toBe('STRONG')
+    expect(screen.getByText('a mano').tagName).toBe('EM')
+  })
+
   it('«Volver», entrando directo por el link, lleva a la página', async () => {
     abrir(detalle())
 

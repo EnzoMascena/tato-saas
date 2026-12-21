@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect, type ReactNode } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { z } from 'zod'
+import { BotonesFormato } from '@/components/BotonesFormato'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -57,6 +58,7 @@ export function FormularioPagina({
     handleSubmit,
     control,
     reset,
+    setValue,
     formState: { errors, isDirty, isSubmitting },
   } = useForm({ resolver: zodResolver(esquema), defaultValues: valores })
 
@@ -81,13 +83,24 @@ export function FormularioPagina({
     ...register(nombre),
   })
 
+  // Los textos largos llevan negrita y cursiva (D-72); el nombre, los contactos y la ubicación, no.
+  const formatear = (nombre: 'bio' | 'sobre' | 'horarios') => (texto: string) =>
+    setValue(nombre, texto, { shouldDirty: true })
+
   return (
     <form noValidate className="flex flex-col gap-4" onSubmit={handleSubmit(guardar)}>
       <Campo id="nombre" etiqueta="Nombre" error={errors.nombre?.message}>
         <Input {...campo('nombre')} />
       </Campo>
 
-      <Campo id="bio" etiqueta="Bio" error={errors.bio?.message} largo={largoBio} maximo={MAX_BIO}>
+      <Campo
+        id="bio"
+        etiqueta="Bio"
+        error={errors.bio?.message}
+        largo={largoBio}
+        maximo={MAX_BIO}
+        alFormatear={formatear('bio')}
+      >
         <Textarea rows={3} {...campo('bio')} />
       </Campo>
 
@@ -105,6 +118,7 @@ export function FormularioPagina({
         error={errors.sobre?.message}
         largo={largoSobre}
         maximo={MAX_SOBRE}
+        alFormatear={formatear('sobre')}
       >
         <Textarea rows={8} {...campo('sobre')} />
       </Campo>
@@ -115,7 +129,12 @@ export function FormularioPagina({
             <Input {...campo('ubicacion')} />
           </Campo>
 
-          <Campo id="horarios" etiqueta="Horarios" error={errors.horarios?.message}>
+          <Campo
+            id="horarios"
+            etiqueta="Horarios"
+            error={errors.horarios?.message}
+            alFormatear={formatear('horarios')}
+          >
             <Textarea rows={3} {...campo('horarios')} />
           </Campo>
         </>
@@ -129,7 +148,8 @@ export function FormularioPagina({
 }
 
 /**
- * Un campo con su etiqueta, su error y, si tiene un máximo, un contador.
+ * Un campo con su etiqueta, su error y, si tiene un máximo, un contador. Con alFormatear, suma los botones de negrita
+ * y cursiva (D-72).
  */
 function Campo({
   id,
@@ -137,6 +157,7 @@ function Campo({
   error,
   largo,
   maximo,
+  alFormatear,
   children,
 }: {
   id: string
@@ -144,11 +165,15 @@ function Campo({
   error?: string
   largo?: number
   maximo?: number
+  alFormatear?: (texto: string) => void
   children: ReactNode
 }) {
   return (
     <div className="flex flex-col gap-2">
-      <Label htmlFor={id}>{etiqueta}</Label>
+      <div className="flex items-end justify-between gap-2">
+        <Label htmlFor={id}>{etiqueta}</Label>
+        {alFormatear && <BotonesFormato idCampo={id} etiqueta={etiqueta} alCambiar={alFormatear} />}
+      </div>
       {children}
       {maximo !== undefined && largo !== undefined && (
         <p className={`text-right text-sm ${largo > maximo ? 'text-destructive' : 'text-muted-foreground'}`}>

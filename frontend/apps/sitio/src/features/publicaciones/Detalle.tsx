@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router'
 import { NoExiste } from '@/components/NoExiste'
 import { NoSePudoCargar } from '@/components/NoSePudoCargar'
+import { TextoConFormato } from '@/components/TextoConFormato'
 import { Button } from '@/components/ui/button'
 import { fecha } from '@/lib/fechas'
 import { Carrusel } from './Carrusel'
@@ -48,7 +49,11 @@ export function Detalle() {
         <div className="flex min-w-0 flex-col gap-2 px-4 sm:flex-1 sm:px-0">
           <h1 className="text-xl font-bold break-words sm:text-[26px]">{publicacion.titulo}</h1>
           <p className="text-sm text-muted-foreground">{fecha(publicacion.publicadaEn)}</p>
-          {publicacion.descripcion && <p className="break-words whitespace-pre-line">{publicacion.descripcion}</p>}
+          {publicacion.descripcion && (
+            <p className="break-words whitespace-pre-line">
+              <TextoConFormato texto={publicacion.descripcion} />
+            </p>
+          )}
           <Compartir titulo={publicacion.titulo} className="hidden pt-2 sm:block" />
         </div>
       </article>

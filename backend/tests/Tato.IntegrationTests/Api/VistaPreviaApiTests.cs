@@ -71,6 +71,30 @@ public sealed class VistaPreviaApiTests : IClassFixture<ApiFixture>
     }
 
     [Fact]
+    public async Task LosTextos_SalenSinLasMarcasDeNegritaYCursiva()
+    {
+        // Arrange: D-72, la vista previa no tiene formato.
+        var duenio = await PanelAsync();
+        var (id, direccion) = await duenio.CrearPaginaVisibleAsync(delEstudio: true, NombreUnico("Alkimya"));
+        var pagina = await duenio.ObtenerPaginaAsync(id);
+        await duenio.EditarPaginaAsync(id, new DatosPagina(pagina.Nombre, Bio: "*Blackwork* en _La Plata_"), pagina.Version);
+        var publicacion = await duenio.PublicarNuevaAsync(
+            new DatosPublicacion("Espiral", Descripcion: "*Dos sesiones*, con @juan_perez_tattoo"));
+        using var cliente = _api.CrearCliente();
+
+        // Act
+        var dePagina = await cliente.GetStringAsync($"/api/publico/vista-previa/{direccion}");
+        var dePublicacion = await cliente.GetStringAsync($"/api/publico/vista-previa/{direccion}/publicaciones/{publicacion}");
+
+        // Assert
+        Assert.Contains("<meta property=\"og:description\" content=\"Blackwork en La Plata\">", dePagina, StringComparison.Ordinal);
+        Assert.Contains(
+            "<meta property=\"og:description\" content=\"Dos sesiones, con @juan_perez_tattoo\">",
+            dePublicacion,
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task LosTextos_SeEscapan()
     {
         // Arrange: el nombre y la bio los escribe cada estudio.

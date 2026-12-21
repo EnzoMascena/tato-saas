@@ -1,6 +1,6 @@
 # Los comandos de consola y la suspensión
 
-17/12/2026 · rama `feat/comandos-consola` · PR: — · Decisiones: [D-76 y D-69](../05_Decisiones_Glosario_y_Pendientes.md), RN-BLG-18 y R-20
+17/12/2026 · rama `feat/comandos-consola` · PR: #37 · Decisiones: [D-76 y D-69](../05_Decisiones_Glosario_y_Pendientes.md), RN-BLG-18 y R-20
 
 ## Por qué
 
