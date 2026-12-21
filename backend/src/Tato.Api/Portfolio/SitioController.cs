@@ -163,7 +163,7 @@ public sealed class SitioController : ControllerBase
 
         return Html(new VistaPrevia(
             pagina.Nombre,
-            pagina.Bio ?? $"Los trabajos de {pagina.Nombre}.",
+            SinMarcas(pagina.Bio) ?? $"Los trabajos de {pagina.Nombre}.",
             $"{Base}/{pagina.Direccion}",
             UrlFoto(pagina.Foto),
             EsPublicacion: false));
@@ -195,7 +195,7 @@ public sealed class SitioController : ControllerBase
 
         return Html(new VistaPrevia(
             $"{publicacion.Titulo} · {pagina.Nombre}",
-            Recortar(publicacion.Descripcion) ?? pagina.Bio ?? $"Un trabajo de {pagina.Nombre}.",
+            Recortar(SinMarcas(publicacion.Descripcion)) ?? SinMarcas(pagina.Bio) ?? $"Un trabajo de {pagina.Nombre}.",
             $"{Base}/{pagina.Direccion}/publicaciones/{publicacion.Id}",
             UrlFoto(publicacion.Fotos.FirstOrDefault()),
             EsPublicacion: true));
@@ -259,6 +259,11 @@ public sealed class SitioController : ControllerBase
 
     private ContentResult Html(VistaPrevia vista) =>
         Content(HtmlVistaPrevia.Armar(ConCache(vista)), "text/html; charset=utf-8");
+
+    /// <summary>
+    /// La vista previa no tiene formato: muestra el texto sin las marcas de la negrita y la cursiva (D-72).
+    /// </summary>
+    private static string? SinMarcas(string? texto) => texto is null ? null : FormatoTexto.SinMarcas(texto);
 
     /// <summary>
     /// El comienzo del texto, en una sola línea y cortado en una palabra, como el extracto del Blog.
