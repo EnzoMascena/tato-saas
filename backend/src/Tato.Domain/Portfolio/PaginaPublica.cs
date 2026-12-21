@@ -81,14 +81,19 @@ public sealed class PaginaPublica : IPerteneceAEstudio
     public string? Sobre { get; private set; }
 
     /// <summary>
-    /// Dónde queda el local. Solo en la página del estudio.
+    /// Dónde queda, en texto. Las páginas de los artistas también la tienen: hay quienes tatúan en su casa (D-73).
     /// </summary>
     public string? Ubicacion { get; private set; }
 
     /// <summary>
-    /// Horarios de atención. Solo en la página del estudio.
+    /// Horarios de atención, también en las páginas de los artistas (D-73).
     /// </summary>
     public string? Horarios { get; private set; }
+
+    /// <summary>
+    /// El lugar en Google Maps, que el sitio muestra en un mapa chico (D-73). Opcional.
+    /// </summary>
+    public UbicacionEnMapa? Mapa { get; private set; }
 
     /// <summary>
     /// Foto o logo del encabezado (R-16). Opcional.
@@ -249,11 +254,6 @@ public sealed class PaginaPublica : IPerteneceAEstudio
         var ubicacion = Texto.Opcional(datos.Ubicacion, MaxUbicacion, "La ubicación", nameof(datos.Ubicacion));
         var horarios = Texto.Opcional(datos.Horarios, MaxHorarios, "Los horarios", nameof(datos.Horarios));
 
-        // La ubicación y los horarios son del local: la página de un artista no los tiene (doc 07, 7.4).
-        if (!EsDelEstudio && (ubicacion is not null || horarios is not null))
-            throw new ArgumentException(
-                "La ubicación y los horarios van solo en la página del estudio.", nameof(datos));
-
         Nombre = nombre;
         Bio = bio;
         Instagram = instagram;
@@ -261,6 +261,7 @@ public sealed class PaginaPublica : IPerteneceAEstudio
         Sobre = sobre;
         Ubicacion = ubicacion;
         Horarios = horarios;
+        Mapa = datos.Mapa;
     }
 
     /// <summary>

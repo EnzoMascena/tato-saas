@@ -105,12 +105,18 @@ public class PaginaPublicaTests
     }
 
     [Fact]
-    public void Editar_UbicacionEnLaPaginaDeUnArtista_LanzaArgumentException()
+    public void Editar_LaPaginaDeUnArtista_GuardaSuUbicacionSusHorariosYSuMapa()
     {
+        // D-73: hay artistas que tatúan en su casa o solos, y también muestran dónde.
         var pagina = CrearDeArtista("Ink Mortal");
+        var mapa = UbicacionEnMapa.Crear("https://maps.app.goo.gl/AohD1tG48APhTdUM8", -34.951616m, -58.000106m, null);
 
-        Assert.Throws<ArgumentException>(
-            () => pagina.Editar(new DatosPagina("Ink Mortal", Ubicacion: "Calle 7 nº 1234"), Ahora));
+        pagina.Editar(
+            new DatosPagina("Ink Mortal", Ubicacion: "City Bell", Horarios: "Con turno", Mapa: mapa), Ahora);
+
+        Assert.Equal("City Bell", pagina.Ubicacion);
+        Assert.Equal("Con turno", pagina.Horarios);
+        Assert.Equal(mapa, pagina.Mapa);
     }
 
     [Fact]
