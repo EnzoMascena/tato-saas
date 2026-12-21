@@ -39,13 +39,15 @@ internal sealed class RegistroEstudios : IRegistroEstudios
 
     public async Task<ResultadoAlta> AgregarUsuarioAsync(
         Usuario usuario,
+        Integrante integrante,
         Tatuador? perfilTatuador,
         string contrasenia,
         CancellationToken cancellationToken)
     {
         // Se agregan sin guardar. CreateAsync valida la contraseña y la cuenta, y solo si está todo bien
-        // guarda en un único SaveChanges el usuario, su perfil y la cuenta: una sola transacción.
+        // guarda en un único SaveChanges el usuario, su lugar en el estudio, su perfil y la cuenta: una sola transacción.
         _contexto.Usuarios.Add(usuario);
+        _contexto.Integrantes.Add(integrante);
 
         if (perfilTatuador is not null)
             _contexto.Tatuadores.Add(perfilTatuador);
@@ -79,10 +81,11 @@ internal sealed class RegistroEstudios : IRegistroEstudios
         // Por consola no hay sesión: el desarrollador ve los usuarios de todos los estudios, a propósito (D-76).
         await (
             from u in _contexto.Usuarios.AsNoTracking().IgnoreQueryFilters([TatoDbContext.FiltroEstudio])
-            join e in _contexto.Estudios on u.EstudioId equals e.Id
-            where estudioId == null || u.EstudioId == estudioId
+            join i in _contexto.Integrantes.IgnoreQueryFilters([TatoDbContext.FiltroEstudio]) on u.Id equals i.UsuarioId
+            join e in _contexto.Estudios on i.EstudioId equals e.Id
+            where estudioId == null || e.Id == estudioId
             orderby e.Nombre, u.Email
-            select new UsuarioResumen(u.Email, u.Nombre, u.Roles, u.Suspendido, e.Id, e.Nombre))
+            select new UsuarioResumen(u.Email, u.Nombre, i.Roles, u.Suspendido, e.Id, e.Nombre))
             .ToListAsync(cancellationToken);
 
     public Task<Estudio?> ObtenerEstudioAsync(Guid estudioId, CancellationToken cancellationToken) =>
@@ -93,6 +96,11 @@ internal sealed class RegistroEstudios : IRegistroEstudios
         _contexto.Usuarios
             .IgnoreQueryFilters([TatoDbContext.FiltroEstudio])
             .SingleOrDefaultAsync(u => u.Email == email.Trim(), cancellationToken);
+
+    public Task<Integrante> ObtenerIntegranteAsync(Guid usuarioId, CancellationToken cancellationToken) =>
+        _contexto.Integrantes
+            .IgnoreQueryFilters([TatoDbContext.FiltroEstudio])
+            .SingleAsync(i => i.UsuarioId == usuarioId, cancellationToken);
 
     public Task<bool> TienePerfilTatuadorAsync(Guid usuarioId, CancellationToken cancellationToken) =>
         _contexto.Tatuadores

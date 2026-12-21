@@ -90,11 +90,13 @@ internal sealed partial class Panel
     {
         var roles = esDuenio ? Rol.Duenio | Rol.Tatuador : Rol.Tatuador;
         var usuario = UsuarioDelEstudio.Crear(EstudioId, $"{Guid.NewGuid():N}@tato.test", "Artista de prueba", roles);
-        var tatuador = Tatuador.Crear(usuario, $"Artista {Guid.NewGuid():N}");
+        var integrante = Integrante.Crear(EstudioId, usuario.Id, roles);
+        var tatuador = Tatuador.Crear(integrante, $"Artista {Guid.NewGuid():N}");
 
         await using (var db = Contexto())
         {
             db.Usuarios.Add(usuario);
+            db.Integrantes.Add(integrante);
             db.Tatuadores.Add(tatuador);
             await db.SaveChangesAsync();
         }

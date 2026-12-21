@@ -21,10 +21,12 @@ public interface IRegistroEstudios
     Task<bool> ExisteEstudioAsync(Guid estudioId, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Guarda el usuario, su perfil de tatuador (si tiene) y su cuenta con la contraseña: todo o nada.
+    /// Guarda el usuario, en qué estudio está, su perfil de tatuador (si tiene) y su cuenta con la contraseña: todo o
+    /// nada.
     /// </summary>
     Task<ResultadoAlta> AgregarUsuarioAsync(
         Usuario usuario,
+        Integrante integrante,
         Tatuador? perfilTatuador,
         string contrasenia,
         CancellationToken cancellationToken);
@@ -48,6 +50,12 @@ public interface IRegistroEstudios
     /// El usuario, para cambiarlo y guardarlo con <see cref="GuardarUsuarioAsync"/>.
     /// </summary>
     Task<Usuario?> ObtenerUsuarioAsync(string email, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// En qué estudio está el usuario y con qué roles, para cambiarlos y guardarlos con
+    /// <see cref="GuardarUsuarioAsync"/>. Por ahora, cada usuario está en uno solo (D-78).
+    /// </summary>
+    Task<Integrante> ObtenerIntegranteAsync(Guid usuarioId, CancellationToken cancellationToken);
 
     Task<bool> TienePerfilTatuadorAsync(Guid usuarioId, CancellationToken cancellationToken);
 

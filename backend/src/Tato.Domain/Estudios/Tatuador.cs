@@ -39,7 +39,7 @@ public sealed class Tatuador : IPerteneceAEstudio
     public Guid UsuarioId { get; }
 
     /// <summary>
-    /// Estudio al que pertenece el perfil (D-42). Se copia del usuario.
+    /// Estudio al que pertenece el perfil (D-42). Se copia del integrante.
     /// </summary>
     public Guid EstudioId { get; }
 
@@ -59,25 +59,25 @@ public sealed class Tatuador : IPerteneceAEstudio
     public string? Instagram { get; private set; }
 
     /// <summary>
-    /// Crea el perfil de tatuador de un usuario que tiene el rol Tatuador.
+    /// Crea el perfil de tatuador de un integrante que tiene el rol Tatuador.
     /// </summary>
     public static Tatuador Crear(
-        Usuario usuario,
+        Integrante integrante,
         string nombreArtistico,
         string? bio = null,
         string? instagram = null)
     {
-        ArgumentNullException.ThrowIfNull(usuario);
+        ArgumentNullException.ThrowIfNull(integrante);
 
-        if (!usuario.Roles.HasFlag(Rol.Tatuador))
-            throw new ArgumentException("El usuario debe tener el rol Tatuador.", nameof(usuario));
+        if (!integrante.Roles.HasFlag(Rol.Tatuador))
+            throw new ArgumentException("El usuario debe tener el rol Tatuador.", nameof(integrante));
 
         var (nombreValidado, bioValidada, instagramValidado) = Validar(nombreArtistico, bio, instagram);
 
         return new Tatuador(
             Guid.NewGuid(),
-            usuario.Id,
-            usuario.EstudioId,
+            integrante.UsuarioId,
+            integrante.EstudioId,
             nombreValidado,
             bioValidada,
             instagramValidado);

@@ -28,16 +28,17 @@ public sealed class AltaUsuario
         ArgumentNullException.ThrowIfNull(solicitud);
 
         var usuario = Usuario.Crear(solicitud.EstudioId, solicitud.Email, solicitud.Nombre, solicitud.Roles);
+        var integrante = Integrante.Crear(solicitud.EstudioId, usuario.Id, solicitud.Roles);
 
         // Todo Tatuador tiene su perfil: es lo que muestra el blog (doc 07).
-        var perfilTatuador = usuario.Roles.HasFlag(Rol.Tatuador)
-            ? Tatuador.Crear(usuario, solicitud.NombreArtistico ?? string.Empty, instagram: solicitud.Instagram)
+        var perfilTatuador = integrante.Roles.HasFlag(Rol.Tatuador)
+            ? Tatuador.Crear(integrante, solicitud.NombreArtistico ?? string.Empty, instagram: solicitud.Instagram)
             : null;
 
         if (!await _registro.ExisteEstudioAsync(solicitud.EstudioId, cancellationToken))
             return ResultadoAlta.Fallido([$"No existe un estudio con el Id {solicitud.EstudioId}."]);
 
-        return await _registro.AgregarUsuarioAsync(usuario, perfilTatuador, contrasenia, cancellationToken);
+        return await _registro.AgregarUsuarioAsync(usuario, integrante, perfilTatuador, contrasenia, cancellationToken);
     }
 }
 

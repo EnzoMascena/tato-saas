@@ -31,13 +31,18 @@ public sealed class AislamientoEntreEstudiosTests : IClassFixture<BaseDeDatosFix
         // Sin estudio en la sesión, como los comandos de consola: puede dar de alta en cualquier estudio.
         await using var contexto = _baseDeDatos.CrearContexto(estudioId: null);
 
+        var integranteA = Integrante.Crear(_estudioA.Id, _usuarioA.Id, Rol.Duenio | Rol.Tatuador);
+        var integranteB = Integrante.Crear(_estudioB.Id, _usuarioB.Id, Rol.Duenio | Rol.Tatuador);
+
         contexto.AddRange(
             _estudioA,
             _estudioB,
             _usuarioA,
             _usuarioB,
-            Tatuador.Crear(_usuarioA, "Tatuador A"),
-            Tatuador.Crear(_usuarioB, "Tatuador B"));
+            integranteA,
+            integranteB,
+            Tatuador.Crear(integranteA, "Tatuador A"),
+            Tatuador.Crear(integranteB, "Tatuador B"));
 
         await contexto.SaveChangesAsync();
     }
@@ -50,9 +55,11 @@ public sealed class AislamientoEntreEstudiosTests : IClassFixture<BaseDeDatosFix
         await using var contexto = _baseDeDatos.CrearContexto(_estudioA.Id);
 
         var usuario = Assert.Single(await contexto.Usuarios.ToListAsync());
+        var integrante = Assert.Single(await contexto.Integrantes.ToListAsync());
         var tatuador = Assert.Single(await contexto.Tatuadores.ToListAsync());
 
         Assert.Equal(_usuarioA.Id, usuario.Id);
+        Assert.Equal(_usuarioA.Id, integrante.UsuarioId);
         Assert.Equal(_usuarioA.Id, tatuador.UsuarioId);
     }
 
@@ -72,6 +79,7 @@ public sealed class AislamientoEntreEstudiosTests : IClassFixture<BaseDeDatosFix
         await using var contexto = _baseDeDatos.CrearContexto(estudioId: null);
 
         Assert.False(await contexto.Usuarios.AnyAsync());
+        Assert.False(await contexto.Integrantes.AnyAsync());
         Assert.False(await contexto.Tatuadores.AnyAsync());
     }
 
@@ -91,8 +99,9 @@ public sealed class AislamientoEntreEstudiosTests : IClassFixture<BaseDeDatosFix
     [Fact]
     public async Task Guardar_DatoDeOtroEstudio_LanzaInvalidOperationException()
     {
+        // Con la sesión de A, sumarse a B.
         await using var contexto = _baseDeDatos.CrearContexto(_estudioA.Id);
-        contexto.Usuarios.Add(CrearUsuario(_estudioB));
+        contexto.Integrantes.Add(Integrante.Crear(_estudioB.Id, _usuarioA.Id, Rol.Duenio));
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => contexto.SaveChangesAsync());
     }

@@ -135,7 +135,47 @@ public sealed class AdministracionPorConsolaTests : IClassFixture<ApiFixture>
         await using var db = _api.BaseDeDatos.CrearContexto(cuenta.EstudioId);
         var tatuador = await db.Tatuadores.SingleAsync();
         Assert.Equal("Ink", tatuador.NombreArtistico);
-        Assert.Equal(Rol.Duenio | Rol.Tatuador, (await db.Usuarios.SingleAsync()).Roles);
+        Assert.Equal(Rol.Duenio | Rol.Tatuador, (await db.Integrantes.SingleAsync()).Roles);
+    }
+
+    [Fact]
+    public async Task EditarUsuario_ConOtrosRoles_LaSesionTomaElEstudioYLosRolesNuevos()
+    {
+        // Arrange
+        var cuenta = await _api.CrearDuenioAsync();
+
+        // Act
+        await AdminAsync(a => a.EditarUsuarioAsync(cuenta.Email, new CambiosUsuario(Roles: Rol.Administrativo)));
+
+        // Assert: los claims que van en la cookie, sin login por HTTP para no gastar el límite de 5 por minuto.
+        using var alcance = _api.Servicios.CreateScope();
+        var cuentaIdentity = await alcance.ServiceProvider.GetRequiredService<UserManager<CuentaUsuario>>()
+            .FindByEmailAsync(cuenta.Email);
+        var sesion = await alcance.ServiceProvider.GetRequiredService<IUserClaimsPrincipalFactory<CuentaUsuario>>()
+            .CreateAsync(cuentaIdentity!);
+
+        Assert.Equal(cuenta.EstudioId.ToString(), sesion.FindFirst(ClaimsTato.EstudioId)?.Value);
+        Assert.True(sesion.IsInRole(nameof(Rol.Administrativo)));
+        Assert.False(sesion.IsInRole(nameof(Rol.Duenio)));
+    }
+
+    [Fact]
+    public async Task AltaUsuario_ConContraseniaCorta_NoDejaNiElUsuarioNiSuLugarEnElEstudio()
+    {
+        // Arrange
+        var estudioId = (await _api.CrearDuenioAsync()).EstudioId;
+        var email = $"{Guid.NewGuid():N}@tato.test";
+        using var alcance = _api.Servicios.CreateScope();
+
+        // Act
+        var resultado = await alcance.ServiceProvider.GetRequiredService<AltaUsuario>()
+            .EjecutarAsync(new SolicitudAltaUsuario(estudioId, email, "No se guarda", Rol.Duenio), "corta");
+
+        // Assert: en el estudio sigue solo el Dueño del arranque.
+        Assert.False(resultado.Exito);
+        await using var db = _api.BaseDeDatos.CrearContexto(estudioId);
+        Assert.Single(await db.Integrantes.ToListAsync());
+        Assert.False(await db.Usuarios.IgnoreQueryFilters().AnyAsync(u => u.Email == email));
     }
 
     [Fact]
