@@ -1,6 +1,6 @@
 # La cuenta y la página propias de cada tatuador
 
-21/12/2026 · rama `feat/cuentas-de-tatuador` · PR: — · Decisión: [D-79](../05_Decisiones_Glosario_y_Pendientes.md), D-78, D-49, R-15 y R-17
+21/12/2026 · rama `feat/cuentas-de-tatuador` · PR: #44 · Decisión: [D-79](../05_Decisiones_Glosario_y_Pendientes.md), D-78, D-49, R-15 y R-17
 
 ## Por qué
 
