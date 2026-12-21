@@ -192,6 +192,9 @@ importers:
       '@tato/api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
+      '@tato/formato':
+        specifier: workspace:*
+        version: link:../../packages/formato
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -277,6 +280,9 @@ importers:
       '@tato/api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
+      '@tato/formato':
+        specifier: workspace:*
+        version: link:../../packages/formato
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -359,6 +365,15 @@ importers:
       vitest:
         specifier: 5.1.0
         version: 5.1.0(@types/node@24.19.1)(jsdom@31.0.1)(vite@8.3.2(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+
+  packages/formato:
+    devDependencies:
+      oxlint:
+        specifier: ^1.86.0
+        version: 1.86.0
+      typescript:
+        specifier: ~6.0.3
+        version: 6.0.3
 
 packages:
 
