@@ -4,7 +4,7 @@ Qué es el producto, para quién, qué entra en el MVP y quién puede hacer qué
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 1.5 | 17 de diciembre de 2026 | Aprobado (salvo ítems «A definir») | Docs 02 a 07 y 09 |
+| 1.6 | 21 de diciembre de 2026 | Aprobado (salvo ítems «A definir») | Docs 02 a 07 y 09 |
 
 > **Novedades de la versión 1.4:** el blog y portfolio público pasa a ser la primera entrega, antes del MVP (D-46). Se suman su alcance (sección 5.1), el Visitante como rol de la versión 1 y los permisos por página (sección 7.1). El detalle está en el doc 07, y el estado y el orden de lo que falta, en el doc 09.
 
@@ -125,14 +125,12 @@ Llega con la versión 1: navega las páginas públicas del estudio y de sus arti
 
 ### 7.1 Versión 1: permisos por página (D-51)
 
-Cada artista gestiona su propia página, y nadie más la edita, ni siquiera un Dueño. En la página del estudio:
+Una cuenta es de un estudio o de un tatuador, nunca de los dos (D-79). Cada tatuador gestiona su propia página, y nadie más la edita. En la página del estudio:
 
-| Acción | Dueño | Administrativo | Tatuador |
-| --- | --- | --- | --- |
-| Crear publicaciones | Sí | Sí | Sí |
-| Editar publicaciones | Todas | Todas | Solo las que creó |
-| Publicar y ocultar | Sí | Sí | No |
-| Editar los datos de la página | Sí | No | No |
+| Acción | Dueño | Administrativo |
+| --- | --- | --- |
+| Crear, editar, publicar y ocultar publicaciones | Sí | Sí |
+| Editar los datos de la página | Sí | No |
 
 ### 7.2 MVP
 
@@ -162,6 +160,7 @@ Todos los permisos se limitan al estudio del usuario. **Propios** = turnos o tat
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.6 | 21/12/2026 | Los permisos de la versión 1 (7.1) con D-79: una cuenta es de un estudio o de un tatuador. |
 | 1.5 | 17/12/2026 | Modelo de negocio de la versión 1 (D-76): el usuario del tatuador, con pago inicial y mantenimiento, y el diseño a medida (D-70). |
 | 1.4 | 11/12/2026 | El blog pasa a ser la primera entrega (D-46): su alcance en la sección 5.1, el Visitante en la versión 1 y los permisos por página (D-51) en la sección 7.1. «Publicar en blog» queda fuera del MVP. |
 | 1.3 | 16/10/2026 | Pasa a Markdown, en `docs/` del repositorio, sin cambios de contenido. |

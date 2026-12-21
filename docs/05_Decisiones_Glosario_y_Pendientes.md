@@ -188,7 +188,7 @@ Las reglas vigentes están en los documentos 02, 03 y 07. Este registro explica 
 | P-28 | Aplicaciones de front | ¿Dos aplicaciones (sitio y panel) o una sola? | Resuelto (D-56) |
 | P-29 | Artista sin estudio | Cómo se modela un artista independiente cuando haya alta por autoservicio. | Resuelto (D-75): el tatuador tiene su cuenta y su página propias, y puede pertenecer a varios estudios |
 | P-30 | Moderación de páginas de artistas | ¿Un Dueño puede ocultar contenido de la página de un artista de su estudio? Hoy no: cada página es solo de su artista (D-51). | Abierto (cuando haya artistas que no sean Dueños) |
-| P-31 | Precios y cobro | ¿Cuánto salen el usuario, el mantenimiento y un diseño a medida? ¿Cómo se cobra: a mano, por transferencia o con Mercado Pago? | Abierto (antes de empezar a cobrar) |
+| P-31 | Precios y cobro | ¿Cuánto salen el usuario, el mantenimiento y un diseño a medida? Un dueño que también tatúa, con sus dos cuentas (D-79), ¿paga las dos? ¿Cómo se cobra: a mano, por transferencia o con Mercado Pago? | Abierto (antes de empezar a cobrar) |
 
 ---
 

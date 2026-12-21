@@ -151,8 +151,8 @@ Las fotos para deslizar, el título, el texto, la fecha y las visitas (D-74), co
 
 | Página | Qué muestra |
 | --- | --- |
-| Artista | Un texto libre y una foto, la ubicación con su mapa y los horarios (D-73). Si trabaja en un estudio, un link a la página del estudio. Pendiente: un link a cada estudio donde trabaja (D-75). |
-| Estudio | Un texto libre y una foto, la ubicación con su mapa y los horarios (D-73), y la foto y el nombre de cada artista, con un link a su página. |
+| Artista | Un texto libre y una foto, la ubicación con su mapa y los horarios (D-73). Pendiente: un link a cada estudio donde trabaja (D-75). |
+| Estudio | Un texto libre y una foto, la ubicación con su mapa y los horarios (D-73). Pendiente: la foto y el nombre de cada tatuador del estudio, con un link a su página (D-75). |
 
 ### 7.5 Vistas previas y SEO
 
@@ -262,7 +262,7 @@ El registro completo de pendientes está en el doc 05.
 | ID | Pregunta | Estado |
 | --- | --- | --- |
 | P-18 | Hosting y dominio. | En pausa (D-61) hasta que la app sea vendible y el estudio piloto la haya probado. El presupuesto es de hasta 30.000 ARS por mes. El dominio es de la plataforma (D-52): falta elegir el nombre y el hosting. |
-| P-19 | Alta de usuarios en la versión 1. | Resuelto (D-55): por consola, con los comandos `alta-estudio` y `alta-usuario`. |
+| P-19 | Alta de usuarios en la versión 1. | Resuelto (D-55): por consola, con los comandos `alta-estudio`, `alta-usuario` y `alta-tatuador`. |
 | P-21 | ¿Quién publica? | Resuelto (D-51): permisos por página. |
 | P-22 | Diseños disponibles: precio, moneda, y si son únicos o repetibles. | Postergado: los diseños quedan fuera de la versión 1. |
 | P-23 | Sección de próximas fechas. | Postergado: fuera de la versión 1. |
