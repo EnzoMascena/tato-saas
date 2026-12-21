@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { pagina } from '@/features/paginas/pruebasPagina'
 import { json } from '@/pruebas'
 import { abrir, administrativo, artista, detalle, duenio, escribir, foto } from './pruebasPublicacion'
 
@@ -12,6 +13,7 @@ const cambios = (pedidos: ReturnType<typeof abrir>) => pedidos().filter((p) => p
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
 })
 
 describe('consentimiento (RN-BLG-03)', () => {
@@ -145,6 +147,46 @@ describe('publicar y ocultar (RN-BLG-06)', () => {
 
     expect((await screen.findByRole('alert')).textContent).toBe('Falta el consentimiento del cliente.')
     screen.getByText('Borrador')
+  })
+})
+
+describe('verla en el sitio (D-80)', () => {
+  const verla = () => screen.queryByRole('link', { name: /Verla en el sitio/ })
+
+  it('aparece al publicarla, con el link a su detalle en el sitio, y se va al ocultarla', async () => {
+    vi.stubEnv('VITE_URL_SITIO', 'https://tato.test/')
+    abrir('/publicaciones/p1', artista, {
+      'GET /api/publicaciones/p1': () => json(detalle(lista)),
+      'GET /api/paginas': () => json([pagina({ visible: true })]),
+      'POST /api/publicaciones/p1/publicar': () => json({ version: 'v2' }),
+      'POST /api/publicaciones/p1/ocultar': () => json({ version: 'v3' }),
+    })
+    // Con «Ver página» en la barra, la página ya llegó.
+    await screen.findByRole('link', { name: /Ver página/ })
+    await screen.findByRole('heading', { name: 'Publicar' })
+    expect(verla()).toBeNull()
+
+    fireEvent.click(publicar())
+
+    const link = await screen.findByRole('link', { name: 'Verla en el sitio (se abre en otra pestaña)' })
+    expect(link.getAttribute('href')).toBe('https://tato.test/ink/publicaciones/p1')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ocultar' }))
+    await screen.findByText('Oculta')
+    expect(verla()).toBeNull()
+  })
+
+  it('con la página oculta no aparece, aunque esté publicada', async () => {
+    vi.stubEnv('VITE_URL_SITIO', 'https://tato.test/')
+    abrir('/publicaciones/p1', artista, {
+      'GET /api/publicaciones/p1': () => json(detalle({ ...lista, estado: 'Publicada' })),
+      'GET /api/paginas': () => json([pagina({ visible: false, foto: { id: 'logo', ancho: 400, alto: 400 } })]),
+    })
+    // Con la foto en la barra, la página ya llegó.
+    await waitFor(() => expect(screen.getByRole('banner').querySelector('img')).not.toBeNull())
+    await screen.findByRole('button', { name: 'Ocultar' })
+
+    expect(verla()).toBeNull()
   })
 })
 
