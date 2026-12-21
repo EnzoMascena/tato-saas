@@ -4,7 +4,7 @@ Entidades, atributos, relaciones y puntos a revisar.
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 1.10 | 20 de diciembre de 2026 | Versión 1 implementada · MVP en borrador, pendiente de revisión (P-01) | Docs 02, 03, 05, 06 y 07 |
+| 1.11 | 21 de diciembre de 2026 | Versión 1 implementada · MVP en borrador, pendiente de revisión (P-01) | Docs 02, 03, 05, 06 y 07 |
 
 > **Estado:** la parte de la versión 1 (blog y base del sistema, sección 2) refleja lo implementado en los cortes 1 y 2. La Página pública está implementada, con sus dos fotos (R-16). La parte del MVP (sección 3) sigue en borrador y pendiente de revisión (P-01): es un punto de partida para la discusión, no el diseño final. Las reglas de negocio de los documentos 02, 03 y 07 tienen prioridad sobre este documento.
 
@@ -155,6 +155,8 @@ erDiagram
 | Publicación | id, estudio_id, tipo (Trabajo o Blog), titulo (hasta 120), descripcion (hasta 2200), fecha_trabajo, estilo_id, zona_cuerpo_id, tatuador_id, destacada, estado (Borrador, Publicada u Oculta), consentimiento_confirmado_por, consentimiento_confirmado_en, creada_por, creada_en, actualizada_en, publicada_en, version | tatuador_id indica la página de destino; vacío, es la del estudio (RN-BLG-12). destacada es «fijada» (RN-BLG-13). publicada_en guarda la primera vez que se publicó: no cambia al ocultar y volver a publicar. | Implementada |
 | Foto | id, estudio_id, publicacion_id, orden (0 es la portada), ancho, alto, subida_en | Solo se cambia a través de su Publicación. El ancho y el alto son los de la versión de detalle. | Implementada |
 | Página pública | id, estudio_id, tatuador_id, direccion, nombre, bio, foto, instagram, whatsapp, sobre_texto, foto_sobre, ubicacion, horarios, mapa, visible, version | Una por estudio (tatuador_id vacío) y una por artista. Detalle en la sección 2.3. | Implementada |
+| Visita | id (número en orden de llegada), estudio_id, pagina_id, publicacion_id (vacío si se visitó la página), fecha_hora, pais (código de dos letras, opcional), origen (Directo, Instagram, WhatsApp, Google u Otra web) | Se borra a los 6 meses, o con su publicación. No guarda la IP ni nada de quién fue (D-77). | Implementada |
+| ContadorVisitas | publicacion_id, estudio_id, cantidad | Una fila por publicación con visitas: el número del ojito. No baja al borrar las visitas viejas (D-77). | Implementada |
 
 ### 2.3 Página pública
 
@@ -338,7 +340,7 @@ erDiagram
 | R-15 | Datos repetidos entre Tatuador y Página pública (nombre artístico, bio, Instagram). Propuesta: la página guarda los suyos, y el perfil Tatuador queda para el uso interno del MVP, como el calendario. | Abierto: con D-75 conviene resolverlo junto con R-17 |
 | R-16 | La foto o logo y la foto de «Sobre» de cada página reutilizan el procesamiento de fotos (WebP en varios tamaños), con claves propias en el almacenamiento. | Resuelto: cada una es un objeto de valor (Id, ancho y alto) en tres columnas que admiten null de la Página pública. Se procesan como las de las publicaciones, con la clave `estudios/{estudio}/paginas/{foto}/{tamaño}.webp`. |
 | R-17 | Tatuadores en varios estudios (D-75): la cuenta y la página del tatuador dejan de depender de un estudio; la pertenencia a un estudio pasa a ser una relación, con su invitación; y una publicación del estudio guarda los tatuadores que la hicieron. Cambia el aislamiento por estudio (D-42) para la cuenta y la página del tatuador. Falta definir cómo se pasan los datos del estudio piloto. | Abierto: se diseña antes del código |
-| R-18 | Visitas (D-74): un contador por publicación y por día, sin datos de quién la vio. | Abierto |
+| R-18 | Visitas (D-74): un contador por publicación y por día, sin datos de quién la vio. | Resuelto por D-77: un registro por visita, que se borra a los 6 meses, y un contador por publicación, aparte de ella para que una visita no le cambie la versión a quien la está editando. |
 | R-19 | Ubicación de las páginas (D-73): el link de Google Maps y sus coordenadas, y la ubicación y los horarios también en las páginas de los artistas. | Resuelto: un objeto de valor en la Página pública (Mapa_Link, Mapa_Latitud, Mapa_Longitud y Mapa_Zoom), que la API completa al guardar el link. La ubicación y los horarios, en todas las páginas. |
 | R-20 | Suspensión de usuarios (D-69): un estado en el usuario, que se controla al iniciar sesión. | Resuelto: una columna `Suspendido` en Usuario. Se controla después de la contraseña, y al suspender se cierran las sesiones abiertas. |
 
@@ -348,6 +350,7 @@ erDiagram
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.11 | 21/12/2026 | Se resuelve R-18 con las tablas Visita y ContadorVisitas (D-77). |
 | 1.10 | 20/12/2026 | Se resuelve R-19: la Página pública suma el mapa, y la ubicación y los horarios van en todas las páginas (D-73). |
 | 1.9 | 17/12/2026 | Se resuelve R-20: Usuario suma la columna `Suspendido` (D-69). |
 | 1.8 | 17/12/2026 | Puntos R-17 a R-20 por la ampliación de la versión 1 (D-71): tatuadores en varios estudios, visitas, ubicación con mapa y suspensión. R-14 queda definido por D-70. |

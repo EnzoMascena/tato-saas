@@ -1,6 +1,6 @@
 # Los botones de negrita y cursiva
 
-21/12/2026 · rama `fix/botones-formato` · PR: — · Usa [D-72 y D-73](../05_Decisiones_Glosario_y_Pendientes.md), RN-BLG-17
+21/12/2026 · rama `fix/botones-formato` · PR: #41 · Usa [D-72 y D-73](../05_Decisiones_Glosario_y_Pendientes.md), RN-BLG-17
 
 ## Por qué
 

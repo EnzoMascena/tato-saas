@@ -4,7 +4,7 @@ Dónde está el proyecto, qué falta para la versión 1 y en qué orden se sigue
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 1.17 | 20 de diciembre de 2026 | Propuesta | Docs 01 a 08 |
+| 1.18 | 21 de diciembre de 2026 | Propuesta | Docs 01 a 08 |
 
 > **Sin fechas comprometidas (D-60).** La fecha de la versión 1 (D-46, 17/11/2026) venció. Este documento ordena lo que falta por prioridad y dependencia, sin fechas nuevas. Las fechas que aparecen en la sección 7 son historia, no compromisos.
 
@@ -17,11 +17,10 @@ Dónde está el proyecto, qué falta para la versión 1 y en qué orden se sigue
 ## 1. Resumen
 
 - **Qué es:** un SaaS multi-tenant para estudios de tatuajes. La primera entrega es el **blog y portfolio público**, parecido a Instagram, con un **panel** para cargar el contenido. Después llega el **MVP de gestión**: agenda, señas, clientes, tatuajes y sesiones.
-- **Qué está hecho:** todo lo planeado al principio para la versión 1, incluidas las vistas previas y el sitemap, y la preparación para producción, en local (D-61). En el panel: inicio de sesión, «Mis publicaciones», crear y editar publicaciones con fotos, y «Mi página». El sitio público, para el celular y el escritorio, sin diseño visual. De la ampliación (D-71): los comandos de consola para administrar (D-76), la suspensión de usuarios (D-69), la negrita y la cursiva en los textos largos (D-72), y el mapa con la ubicación y los horarios en todas las páginas (D-73).
+- **Qué está hecho:** todo lo planeado al principio para la versión 1, incluidas las vistas previas y el sitemap, y la preparación para producción, en local (D-61). En el panel: inicio de sesión, «Mis publicaciones», crear y editar publicaciones con fotos, y «Mi página». El sitio público, para el celular y el escritorio, sin diseño visual. De la ampliación (D-71): los comandos de consola para administrar (D-76), la suspensión de usuarios (D-69), la negrita y la cursiva en los textos largos (D-72), el mapa con la ubicación y los horarios en todas las páginas (D-73), y las visitas, con un registro de cada una (D-74, D-77).
 - **Qué falta para terminar la versión 1:** el resto de la ampliación (D-71), en este orden:
-  1. Las visitas (D-74).
-  2. Los tatuadores en varios estudios (D-75), con el modelo diseñado antes (R-17).
-  3. Los temas a medida (D-70), con el diseño de alta fidelidad aprobado.
+  1. Los tatuadores en varios estudios (D-75), con el modelo diseñado antes (R-17).
+  2. Los temas a medida (D-70), con el diseño de alta fidelidad aprobado.
 
   Después, la prueba con el estudio piloto.
 - **Qué bloquea:** nada externo por ahora. El hosting y el dominio (P-18) quedan en pausa por D-61 y se retoman cuando la app sea vendible y el estudio piloto la haya probado.
@@ -124,7 +123,7 @@ Están postergadas RN-BLG-08 y RN-BLG-10.
 | Panel en la computadora | Barra fija con la foto y el nombre, secciones arriba, contenido centrado y publicaciones en grilla | — | Hecho |
 | **Sitio público** | Encabezado, Trabajos, Blog, detalle, «Sobre» y tema común | — | **Hecho** según el wireframe, en grises. Faltan el diseño visual y las pruebas en celulares |
 | **Vistas previas y SEO** | HTML con Open Graph desde la API, imagen JPEG liviana para WhatsApp, sitemap y portada de la raíz | — | **Hecho:** las vistas previas (D-67, D-68), el sitemap y `robots.txt`. La portada de la raíz, para después |
-| **Ampliación (D-71)** | Comandos de consola (D-76), formato de texto (D-72), mapa (D-73), visitas (D-74), suspensión (D-69), tatuadores en varios estudios (D-75) y temas a medida (D-70) | — | **En curso,** en ese orden: hechos los comandos de consola, la suspensión, el formato de texto y el mapa |
+| **Ampliación (D-71)** | Comandos de consola (D-76), formato de texto (D-72), mapa (D-73), visitas (D-74), suspensión (D-69), tatuadores en varios estudios (D-75) y temas a medida (D-70) | — | **En curso,** en ese orden: hechos los comandos de consola, la suspensión, el formato de texto, el mapa y las visitas |
 
 Todas las ramas están mergeadas en `main`. No hay pull requests ni issues abiertos.
 
@@ -208,6 +207,7 @@ Todas las decisiones están en el doc 05. Las principales:
 | D-61 | Todo en local con Docker hasta que el producto esté terminado; P-18 en pausa |
 | D-65, D-66 | Eliminar una publicación con sus fotos. El consentimiento, solo para los trabajos |
 | D-67, D-68 | Vistas previas: los robots reciben el HTML con Open Graph, y la foto va en JPEG |
+| D-77 | Un registro por visita, que se borra a los 6 meses, para las métricas de después de la versión 1 |
 | D-69 a D-76 | La ampliación de la versión 1 (D-71): suspensión, temas a medida, formato de texto, mapa, visitas, tatuadores en varios estudios, y cuentas por consola con el modelo de venta |
 
 ### Pendientes de la versión 1
@@ -329,9 +329,9 @@ Opción A, en orden de prioridad. Cada paso depende de los anteriores, salvo don
 | 3 | **Comandos de consola** (D-76): listar y editar estudios y usuarios, cambiar la contraseña | Desarrollador | **Hecho** |
 | 4 | **Formato de texto** (D-72) | Desarrollador | **Hecho** |
 | 5 | **Mapa**, y ubicación y horarios para los artistas (D-73) | Desarrollador | **Hecho** |
-| 6 | **Visitas** (D-74) | Desarrollador | Siguiente |
+| 6 | **Visitas** (D-74, D-77) | Desarrollador | **Hecho** |
 | 7 | **Suspensión de usuarios** (D-69), con sus comandos | Desarrollador | **Hecho,** junto con el paso 3 |
-| 8 | **Tatuadores en varios estudios** (D-75): primero el diseño del modelo (R-17) y después el código, en varios PR | Desarrollador | Pendiente |
+| 8 | **Tatuadores en varios estudios** (D-75): primero el diseño del modelo (R-17) y después el código, en varios PR | Desarrollador | Siguiente |
 | 9 | **Temas a medida** (D-70), con el diseño de alta fidelidad aprobado | Desarrollador | Pendiente |
 | 10 | **Precios y cobro** (P-31) | Desarrollador | Antes de cobrar |
 | 11 | **Prueba del estudio piloto** desde el celular, con los túneles temporales (doc 08, 5) | Desarrollador y estudio piloto | Continuo |
@@ -365,6 +365,7 @@ Opción A, en orden de prioridad. Cada paso depende de los anteriores, salvo don
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.18 | 21/12/2026 | Las visitas (D-74, D-77), hechas: resumen, entregas y próximos pasos. Siguen los tatuadores en varios estudios (D-75). |
 | 1.17 | 20/12/2026 | El mapa (D-73), hecho: resumen, entregas y próximos pasos. El siguiente son las visitas (D-74). |
 | 1.16 | 20/12/2026 | El formato de texto (D-72), hecho: resumen, entregas y próximos pasos. El siguiente es el mapa (D-73). |
 | 1.15 | 17/12/2026 | Los comandos de consola (D-76) y la suspensión (D-69), hechos: resumen, entregas y próximos pasos. El siguiente es el formato de texto (D-72). |

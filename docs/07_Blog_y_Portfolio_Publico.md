@@ -4,7 +4,7 @@ Requerimientos de la primera entrega: las páginas públicas del estudio y de su
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 2.21 | 21 de diciembre de 2026 | Aprobado para la versión 1 | Docs 01, 04, 05, 06, 08 y 09 |
+| 2.22 | 21 de diciembre de 2026 | Aprobado para la versión 1 | Docs 01, 04, 05, 06, 08 y 09 |
 
 > **Prioridad (D-46, D-60):** el blog es la primera entrega, y el MVP de gestión sigue después. La fecha original, el **17 de noviembre de 2026**, venció. La versión 1 no tiene una fecha nueva: lo que falta se ordena por prioridad en la sección 11 y en el doc 09.
 
@@ -40,7 +40,7 @@ Requerimientos de la primera entrega: las páginas públicas del estudio y de su
 | D-71 | La versión 1 suma, antes de la prueba con el estudio piloto: los comandos de consola para administrar (D-76), el formato de texto (D-72), el mapa (D-73), las visitas (D-74), la suspensión de usuarios (D-69), los tatuadores en varios estudios (D-75) y los temas a medida (D-70), en ese orden. Amplía D-48. | Es lo que hace vendible el producto para los tatuadores (doc 01, 4). Corre la versión 1 varias semanas, pero el estudio piloto puede empezar a cargar contenido con lo que hay: lo nuevo le llega como actualización, sin perder lo cargado. |
 | D-72 | Los textos largos (el de las publicaciones, la bio, el «Sobre» y los horarios) admiten negrita y cursiva como en WhatsApp: `*negrita*` y `_cursiva_`. En el panel, dos botones las agregan alrededor del texto elegido. Se guarda texto común con esas marcas: el sitio las muestra con formato, y la vista previa las saca. Los títulos, los nombres y la ubicación no llevan formato. Los emojis ya funcionan. | Es el formato que el estudio y sus clientes ya usan. Guardar texto común evita que alguien pueda meter código, no cambia el límite de 2200 caracteres y no suma paquetes. Se descartó un editor tipo Word: suma una librería, guarda HTML que hay que limpiar y es incómodo en el celular. |
 | D-73 | Cada página, la del estudio y la de cada artista, puede tener un link de Google Maps además del texto de la ubicación. Al guardarlo, la API saca las coordenadas, y el sitio muestra un mapa chico del lugar con el botón **Abrir en Google Maps**. Qué tan exacto es lo decide cada uno con el link: un local o una ciudad. Los artistas tienen también ubicación y horarios, como el estudio. | Hay tatuadores que trabajan en su casa o solos, y también necesitan mostrar dónde. Google Maps es el que todos reconocen. Riesgo aceptado: el mapa carga contenido de Google en la página del visitante, y la política de seguridad del sitio (CSP) tiene que permitirlo. Se descartó OpenStreetMap, que no rastrea pero es menos conocido. |
-| D-74 | Cada publicación muestra cuántas veces se vio, con un ojito, sobre su foto en la grilla y en el detalle, en el sitio y en el panel. El número es público, como en Instagram o TikTok. Una visita es abrir la publicación, y el mismo navegador suma una sola vez cada 24 horas: lo recuerda el propio navegador del visitante, y en el servidor no se guarda nada de quién la vio. Los robots no cuentan. | Es lo que los tatuadores conocen de Instagram, y les muestra qué trabajos interesan. Contar una vez por día y por navegador evita que recargar infle un número que es público, sin guardar datos personales. Se descartó contar personas, porque exige identificar al visitante. |
+| D-74 | Cada publicación muestra cuántas veces se vio, con un ojito, sobre su foto en la grilla y en el detalle, en el sitio y en el panel. El número es público, como en Instagram o TikTok. Una visita es abrir la publicación, y el mismo navegador suma una sola vez cada 24 horas: lo recuerda el propio navegador del visitante, y en el servidor no se guarda nada de quién la vio. Los robots no cuentan. Ampliada por D-77. | Es lo que los tatuadores conocen de Instagram, y les muestra qué trabajos interesan. Contar una vez por día y por navegador evita que recargar infle un número que es público, sin guardar datos personales. Se descartó contar personas, porque exige identificar al visitante. |
 | D-75 | Un tatuador tiene su cuenta y su página propias, que son solo suyas, y puede pertenecer a varios estudios a la vez: se suma a uno con un link de invitación que genera el estudio. Un trabajo publicado en la página de un estudio indica qué tatuadores lo hicieron, uno o más, elegidos al subirlo entre los del estudio. Si un tatuador deja el estudio, el trabajo queda en la página del estudio con su crédito. Si quiere, el tatuador publica el mismo trabajo en su página como una publicación aparte. Cierra P-29. Cambia el aislamiento por estudio (D-42) para la cuenta y la página del tatuador, y los permisos por página (D-51): el modelo se diseña antes del código (R-17). | Es como trabajan los tatuadores: muchos pasan por varios estudios, o tatúan para un estudio comercial y no quieren mostrar ese trabajo en su perfil. La cuenta y la página son lo que compra el tatuador, así que no pueden depender de un estudio. |
 | D-76 | Las cuentas las sigue creando el desarrollador por consola (D-55): en la versión 1 no hay registro abierto. Al tatuador se le vende su usuario, con un pago inicial y después un mantenimiento chico, y aparte el diseño a medida de su página (D-70). Para administrar hay comandos de consola: listar y editar estudios y usuarios, cambiar la contraseña, y suspender y reactivar. | Abrir el registro exige mandar mails (para confirmar la cuenta y para «Olvidé mi contraseña»), frenar cuentas falsas, moderar (P-30) y una política de privacidad. Con pocos clientes alcanza con que el desarrollador cree las cuentas y cambie las contraseñas olvidadas. |
 | D-77 | Cada visita queda en un registro: qué se abrió, la fecha y la hora, el país y desde dónde llegó (Instagram, WhatsApp, Google, otra web o directo). Cuentan las visitas a cada publicación y también a cada página. Los registros se borran a los 6 meses. El total de cada publicación, el del ojito, va en un contador aparte que nunca baja. En el sitio, el ojito aparece desde la primera visita; en el panel, siempre. La pantalla de métricas se hace después de la versión 1. Amplía D-74. | Los tatuadores van a querer métricas, y son algo para vender (P-31): lo que no se registra ahora no se recupera después. El borrado a los 6 meses le pone un techo a la tabla, y el contador aparte hace que no afecte al número público. Del país se guarda solo el código, nunca la IP, y nada de quién fue. Límite conocido: WhatsApp casi nunca avisa que el link viene de ahí, así que muchas de esas visitas quedan como directas, salvo que el link lleve `?de=wsp`. Se descartaron un total sin registros, que no permite métricas, y un total por día, que no dice desde dónde llegaron. |
@@ -67,7 +67,7 @@ Una página pública por estudio y por artista, parecida a un perfil de Instagra
   - comandos de consola para administrar estudios y usuarios (D-76);
   - negrita y cursiva en los textos largos (D-72);
   - el mapa con vista previa, y ubicación y horarios también para los artistas (D-73);
-  - las visitas de cada publicación, públicas (D-74);
+  - las visitas de cada publicación, públicas (D-74), con un registro de cada una para las métricas (D-77);
   - la suspensión de usuarios (D-69);
   - los tatuadores en varios estudios, con invitación y crédito en los trabajos (D-75);
   - los temas a medida de cada página (D-70).
@@ -82,7 +82,7 @@ Una página pública por estudio y por artista, parecida a un perfil de Instagra
 - «Publicar en blog» desde un tatuaje Finalizado del MVP (RN-BLG-10).
 - Pedido o reserva de turno integrado con la Agenda.
 - Registro abierto: alta de estudios y artistas por autoservicio (D-76).
-- Estadísticas más completas que el contador de visitas (D-74): por día, por página o de dónde llegan.
+- La pantalla de métricas: visitas por día, por página, por país y desde dónde llegan. Los datos ya se guardan desde la versión 1 (D-77).
 
 ---
 
@@ -116,7 +116,7 @@ Los datos de cada página (nombre, bio, foto, contacto y «Sobre») los edita su
 
 | Entidad | Datos principales | Notas |
 | --- | --- | --- |
-| Publicación | Tipo (Trabajo o Blog), título, texto de hasta 2200 caracteres, de 1 a 10 fotos (la primera es la portada), fijada, estado (Borrador, Publicada u Oculta) y consentimiento (quién lo confirmó y cuándo). Pendientes: las visitas (D-74) y, en un trabajo del estudio, los tatuadores que lo hicieron (D-75). | Va a la página de su artista; sin artista, a la del estudio (RN-BLG-12). Nunca guarda datos del cliente. Estilo, zona del cuerpo y fecha del trabajo ya existen en el modelo, pero el front de la versión 1 no los usa. |
+| Publicación | Tipo (Trabajo o Blog), título, texto de hasta 2200 caracteres, de 1 a 10 fotos (la primera es la portada), fijada, estado (Borrador, Publicada u Oculta) y consentimiento (quién lo confirmó y cuándo). También, cuántas veces se vio (D-74). Pendiente: en un trabajo del estudio, los tatuadores que lo hicieron (D-75). | Va a la página de su artista; sin artista, a la del estudio (RN-BLG-12). Nunca guarda datos del cliente. Estilo, zona del cuerpo y fecha del trabajo ya existen en el modelo, pero el front de la versión 1 no los usa. |
 | Foto | Tres versiones optimizadas (miniatura, galería y detalle), orden, ancho y alto. | Implementada en el corte 2 (doc 04). |
 | Página pública | Dirección, nombre, bio corta, foto o logo, Instagram, WhatsApp, y el texto y la foto de «Sobre». También la ubicación, los horarios y el link de Google Maps, en la del estudio y en la de cada artista (D-73). Pendiente: el tema (D-70). | Una por estudio y una por artista. Implementada, con la foto o logo y la foto de «Sobre» (R-16, doc 04) y el lugar en Google Maps (R-19). |
 
@@ -136,15 +136,15 @@ Igual en todas las páginas, como un perfil de Instagram: foto o logo, nombre, b
 
 | Pestaña | Qué muestra |
 | --- | --- |
-| Trabajos | Una grilla de tres columnas con la portada de cada trabajo, en el orden de RN-BLG-13. Al final, **Ver más**. Pendiente: las visitas sobre cada foto, con un ojito (D-74). |
-| Blog | Una lista de las publicaciones del blog, con portada, título, fecha y el comienzo del texto, en el mismo orden. |
+| Trabajos | Una grilla de tres columnas con la portada de cada trabajo, en el orden de RN-BLG-13. Sobre cada foto, un ojito con sus visitas, desde la primera (D-74, D-77). Al final, **Ver más**. |
+| Blog | Una lista de las publicaciones del blog, con portada, título, fecha, visitas y el comienzo del texto, en el mismo orden. |
 | Sobre mí / Sobre nosotros | «Sobre mí» en la página de un artista y «Sobre nosotros» en la del estudio (sección 7.4). |
 
 En el celular, también se pasa de una pestaña a otra deslizando el dedo. Al tocar una publicación, se abre su detalle.
 
 ### 7.3 Detalle de una publicación
 
-Las fotos para deslizar, el título, el texto y la fecha, con los botones **Compartir** y **Volver**. El texto muestra la negrita y la cursiva (D-72). Pendientes: las visitas (D-74) y, en un trabajo del estudio, quiénes lo hicieron, con un link a su página (D-75).
+Las fotos para deslizar, el título, el texto, la fecha y las visitas (D-74), con los botones **Compartir** y **Volver**. El texto muestra la negrita y la cursiva (D-72). Pendiente: en un trabajo del estudio, quiénes lo hicieron, con un link a su página (D-75).
 
 ### 7.4 «Sobre»
 
@@ -173,7 +173,7 @@ Todo el panel se diseña primero para el celular: es donde se sacan las fotos y 
 | Pantalla | Qué permite |
 | --- | --- |
 | Inicio de sesión | Email y contraseña, con la sesión en cookie (D-39). En la versión 1 no hay «Olvidé mi contraseña»: la contraseña la cambia el desarrollador por consola (D-76). Un usuario suspendido no puede entrar, y ve el motivo solo si escribió bien la contraseña (D-69). |
-| Mis publicaciones | Elegir la página, si la persona gestiona más de una; filtrar por estado (Todas, Borradores, Publicadas u Ocultas) y crear una publicación nueva, de tipo Trabajo o Blog. Pendiente: las visitas de cada una (D-74). |
+| Mis publicaciones | Elegir la página, si la persona gestiona más de una; filtrar por estado (Todas, Borradores, Publicadas u Ocultas) y crear una publicación nueva, de tipo Trabajo o Blog. Cada una muestra sus visitas, también si no tiene (D-74, D-77). |
 | Crear o editar publicación | Agregar hasta 10 fotos desde la cámara o la galería, elegir la portada, ordenarlas y quitarlas. Completar el título y el texto, fijarla y, en un trabajo, confirmar el consentimiento. Guardar, publicar, ocultar, eliminarla (con confirmación, D-65) y verla en el sitio. El texto tiene los botones **Negrita** y **Cursiva** (D-72). Pendiente: en un trabajo del estudio, elegir qué tatuadores lo hicieron (D-75). |
 | Mi página | Nombre (define la dirección), bio, foto o logo, Instagram, WhatsApp, el «Sobre», la ubicación y los horarios, en todas las páginas. La dirección se puede cambiar a propósito. La bio, el «Sobre» y los horarios tienen los botones **Negrita** y **Cursiva** (D-72). Al editarla, el link de Google Maps, que se copia desde **Compartir** (D-73). |
 | Tatuadores del estudio | Pendiente (D-75): para un Dueño, generar el link de invitación y ver quiénes son los tatuadores del estudio. |
@@ -201,7 +201,7 @@ En la pantalla de una publicación, publicar y ocultar los ve solo quien puede u
 | RN-BLG-11 | El texto de una publicación tiene hasta 2200 caracteres, el mismo límite que Instagram. | Implementada |
 | RN-BLG-12 | Una publicación va a la página de su artista; sin artista, a la del estudio. Cada página muestra solo sus propias publicaciones. | Implementada |
 | RN-BLG-13 | Las publicaciones fijadas aparecen primero; las demás, de la publicada más recientemente a la más vieja. | Implementada |
-| RN-BLG-14 | Cada publicación muestra cuántas veces se vio, y el número es público. Una visita es abrir la publicación; el mismo navegador suma una sola vez cada 24 horas, y los robots no cuentan. No se guarda quién la vio (D-74). | Pendiente |
+| RN-BLG-14 | Cada publicación muestra cuántas veces se vio, y el número es público. Una visita es abrir la publicación; el mismo navegador suma una sola vez cada 24 horas, y los robots no cuentan. Cada visita, a una publicación o a una página, se guarda 6 meses con la fecha y la hora, el país y desde dónde llegó, y nada de quién fue. El total de la publicación no baja cuando se borran (D-74, D-77). | Implementada |
 | RN-BLG-15 | Un trabajo publicado en la página de un estudio indica qué tatuadores lo hicieron, uno o más, entre los del estudio. El crédito se mantiene aunque el tatuador deje el estudio (D-75). | Pendiente |
 | RN-BLG-16 | Un tatuador puede pertenecer a varios estudios, y se suma a uno con su link de invitación. Su página y sus publicaciones son solo suyas (D-75). | Pendiente |
 | RN-BLG-17 | Los textos largos (el de las publicaciones, la bio, el «Sobre» y los horarios) admiten negrita y cursiva, con `*…*` y `_…_` (D-72). Una marca cuenta si va pegada al texto, en el borde de una palabra y en un mismo renglón: `@juan_perez_tattoo` queda como está. Se pueden combinar. Los botones del panel ponen solo marcas que cuentan: completan la palabra a medio elegir, marcan cada renglón por separado y, si el texto ya está marcado, sacan la marca. | Implementada |
@@ -237,7 +237,7 @@ La fecha del 17/11/2026 (D-46) venció, y la versión 1 no tiene una fecha nueva
 | 2 | Preparación para producción, con todo levantado en local con Docker Compose (D-61). | Listo (doc 08): Docker Compose, backups y túnel para el estudio piloto. |
 | 3 | El sitio público y las pruebas en celulares. | El sitio, listo según el wireframe, sin diseño visual. Faltan las pruebas en celulares. |
 | 4 | Vistas previas y SEO. | Listo: las vistas previas (D-67, D-68), el sitemap y `robots.txt`. La portada de la raíz queda para después. |
-| 5 | La ampliación (D-71): comandos de consola, formato de texto, mapa, visitas, suspensión, tatuadores en varios estudios y temas a medida, en ese orden. | En curso: hechos los comandos de consola y la suspensión, en el mismo bloque, el formato de texto y el mapa. |
+| 5 | La ampliación (D-71): comandos de consola, formato de texto, mapa, visitas, suspensión, tatuadores en varios estudios y temas a medida, en ese orden. | En curso: hechos los comandos de consola y la suspensión, en el mismo bloque, el formato de texto, el mapa y las visitas. |
 | 6 | Prueba del estudio piloto con un túnel temporal. | Pendiente. El estudio puede empezar a cargar contenido ya. |
 | 7 | Hosting y dominio (P-18), cuando la app sea vendible y esté probada. | En pausa (D-61). |
 
@@ -306,6 +306,7 @@ Salen del Instagram de cada uno. Se usan en la etapa de diseño, después de apr
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 2.22 | 21/12/2026 | Decisión D-77 y las visitas (D-74): RN-BLG-14 implementada, el alcance (3.1 y 3.2), el sitio (7), el panel (8) y el plan (11). |
 | 2.21 | 21/12/2026 | RN-BLG-17: qué hacen los botones **Negrita** y **Cursiva** para que lo marcado siempre se vea. |
 | 2.20 | 20/12/2026 | El mapa (D-73): la ubicación, los horarios y el link de Google Maps en todas las páginas (4, 7.4 y 8), la regla RN-BLG-19 y el plan (11). |
 | 2.19 | 20/12/2026 | El formato de texto (D-72): RN-BLG-17 implementada, con la regla de las marcas; el detalle (7), el panel (8) y el plan (11). |
