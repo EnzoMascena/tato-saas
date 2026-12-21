@@ -54,6 +54,13 @@ public sealed class TatoDbContext : IdentityUserContext<CuentaUsuario, Guid>
     public DbSet<PaginaPublica> PaginasPublicas => Set<PaginaPublica>();
 
     /// <summary>
+    /// Las visitas de los últimos 6 meses (D-77). El total de cada publicación está en ContadoresVisitas.
+    /// </summary>
+    public DbSet<Visita> Visitas => Set<Visita>();
+
+    public DbSet<ContadorVisitas> ContadoresVisitas => Set<ContadorVisitas>();
+
+    /// <summary>
     /// Estudio de la sesión. El filtro lo lee en cada consulta, del contexto que la ejecuta.
     /// </summary>
     private Guid? EstudioIdActual => _estudioActual.EstudioId;

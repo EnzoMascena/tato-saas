@@ -237,6 +237,22 @@ namespace Tato.Infrastructure.Persistencia.Migraciones
                     b.ToTable("ZonasCuerpo", (string)null);
                 });
 
+            modelBuilder.Entity("Tato.Domain.Portfolio.ContadorVisitas", b =>
+                {
+                    b.Property<Guid>("PublicacionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Cantidad")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("EstudioId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("PublicacionId");
+
+                    b.ToTable("ContadoresVisitas", (string)null);
+                });
+
             modelBuilder.Entity("Tato.Domain.Portfolio.Foto", b =>
                 {
                     b.Property<Guid>("Id")
@@ -453,6 +469,45 @@ namespace Tato.Infrastructure.Persistencia.Migraciones
                     b.ToTable("Publicaciones", (string)null);
                 });
 
+            modelBuilder.Entity("Tato.Domain.Portfolio.Visita", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<Guid>("EstudioId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("FechaHora")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int>("Origen")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("PaginaId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Pais")
+                        .HasMaxLength(2)
+                        .IsUnicode(false)
+                        .HasColumnType("char(2)")
+                        .IsFixedLength();
+
+                    b.Property<Guid?>("PublicacionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PaginaId");
+
+                    b.HasIndex("PublicacionId");
+
+                    b.ToTable("Visitas", (string)null);
+                });
+
             modelBuilder.Entity("Tato.Infrastructure.Estudios.CuentaUsuario", b =>
                 {
                     b.Property<Guid>("Id")
@@ -569,6 +624,15 @@ namespace Tato.Infrastructure.Persistencia.Migraciones
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Tato.Domain.Portfolio.ContadorVisitas", b =>
+                {
+                    b.HasOne("Tato.Domain.Portfolio.Publicacion", null)
+                        .WithOne()
+                        .HasForeignKey("Tato.Domain.Portfolio.ContadorVisitas", "PublicacionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Tato.Domain.Portfolio.Foto", b =>
                 {
                     b.HasOne("Tato.Domain.Portfolio.Publicacion", null)
@@ -576,6 +640,20 @@ namespace Tato.Infrastructure.Persistencia.Migraciones
                         .HasForeignKey("PublicacionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Tato.Domain.Portfolio.Visita", b =>
+                {
+                    b.HasOne("Tato.Domain.Portfolio.PaginaPublica", null)
+                        .WithMany()
+                        .HasForeignKey("PaginaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Tato.Domain.Portfolio.Publicacion", null)
+                        .WithMany()
+                        .HasForeignKey("PublicacionId")
+                        .OnDelete(DeleteBehavior.Cascade);
                 });
 
             modelBuilder.Entity("Tato.Infrastructure.Estudios.CuentaUsuario", b =>
