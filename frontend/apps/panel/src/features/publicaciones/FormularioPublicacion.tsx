@@ -4,6 +4,7 @@ import { useForm, useWatch } from 'react-hook-form'
 import { z } from 'zod'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { BotonesFormato } from '@/components/BotonesFormato'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 
@@ -45,6 +46,7 @@ export function FormularioPublicacion({
     handleSubmit,
     control,
     reset,
+    setValue,
     formState: { errors, isDirty, isSubmitting },
   } = useForm({ resolver: zodResolver(esquema), defaultValues: valores })
 
@@ -77,7 +79,14 @@ export function FormularioPublicacion({
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="descripcion">Texto</Label>
+        <div className="flex items-end justify-between gap-2">
+          <Label htmlFor="descripcion">Texto</Label>
+          <BotonesFormato
+            idCampo="descripcion"
+            etiqueta="Texto"
+            alCambiar={(texto) => setValue('descripcion', texto, { shouldDirty: true })}
+          />
+        </div>
         <Textarea
           id="descripcion"
           rows={8}

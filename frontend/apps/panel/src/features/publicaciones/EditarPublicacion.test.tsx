@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { json } from '@/pruebas'
 import { abrir, administrativo, artista, detalle, escribir } from './pruebasPublicacion'
@@ -32,6 +32,37 @@ describe('crear una publicación', () => {
       destacada: true,
       tipo: 'Blog',
     })
+  })
+
+  it('Negrita y Cursiva marcan el texto elegido, que se guarda con las marcas (D-72)', async () => {
+    const pedidos = abrir('/publicaciones/nueva?tipo=Blog&de=estudio', artista, {
+      'POST /api/publicaciones': () => json({ id: 'nueva1' }, 201),
+      'GET /api/publicaciones/nueva1': () => json(detalle({ id: 'nueva1', tipo: 'Blog', tatuadorId: null })),
+    })
+    await screen.findByRole('heading', { name: 'Nueva entrada de blog' })
+    escribir('Título', 'Mi viaje')
+    escribir('Texto', 'Un viaje largo')
+    const texto = screen.getByLabelText('Texto') as HTMLTextAreaElement
+    const formato = within(screen.getByRole('group', { name: 'Formato de Texto' }))
+
+    texto.setSelectionRange(3, 8)
+    fireEvent.click(formato.getByRole('button', { name: 'Negrita' }))
+
+    expect(texto.value).toBe('Un *viaje* largo')
+    expect([texto.selectionStart, texto.selectionEnd]).toEqual([4, 9])
+    screen.getByText('16 / 2200')
+
+    texto.setSelectionRange(16, 16)
+    fireEvent.click(formato.getByRole('button', { name: 'Cursiva' }))
+
+    expect(texto.value).toBe('Un *viaje* largo__')
+    expect([texto.selectionStart, texto.selectionEnd]).toEqual([17, 17])
+
+    escribir('Texto', 'Un *viaje* _largo_')
+    fireEvent.click(screen.getByRole('button', { name: 'Crear publicación' }))
+
+    await screen.findByRole('heading', { name: 'Editar entrada de blog' })
+    expect(pedidos().find((p) => p.metodo === 'POST')?.cuerpo).toMatchObject({ descripcion: 'Un *viaje* _largo_' })
   })
 
   it('un artista crea por defecto en su página, y puede cambiarla por la del estudio', async () => {

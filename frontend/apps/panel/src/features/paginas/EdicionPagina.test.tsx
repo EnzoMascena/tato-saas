@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { artista, escribir } from '@/features/publicaciones/pruebasPublicacion'
 import { json } from '@/pruebas'
@@ -43,6 +43,22 @@ describe('editar los datos', () => {
 
     await waitFor(() => expect(pedidos().filter((p) => p.metodo === 'PUT')).toHaveLength(2))
     expect(pedidos().filter((p) => p.metodo === 'PUT')[1].cuerpo).toMatchObject({ sobre: null, version: 'v2' })
+  })
+
+  it('la bio y el «Sobre» tienen negrita y cursiva, y el cambio cuenta como sin guardar (D-72)', async () => {
+    abrirMiPagina(artista, { 'GET /api/paginas': () => json([pagina()]) })
+    await screen.findByRole('heading', { name: 'Ink' })
+    const bio = screen.getByLabelText('Bio') as HTMLTextAreaElement
+
+    bio.setSelectionRange(0, 5)
+    fireEvent.click(within(screen.getByRole('group', { name: 'Formato de Bio' })).getByRole('button', { name: 'Negrita' }))
+
+    expect(bio.value).toBe('*Black* & grey')
+    screen.getByRole('group', { name: 'Formato de Sobre mí' })
+
+    fireEvent.click(screen.getByRole('link', { name: 'Publicaciones' }))
+
+    expect((await screen.findByRole('alert')).textContent).toContain('Tenés cambios sin guardar')
   })
 
   it('si otra persona la cambió (409), lo avisa sin pisar su cambio, y Recargar trae lo último', async () => {
