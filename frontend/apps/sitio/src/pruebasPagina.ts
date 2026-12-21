@@ -10,6 +10,7 @@ export const pagina = (cambios: object = {}) => ({
   fotoSobre: null,
   ubicacion: null,
   horarios: null,
+  mapa: null,
   estudio: null,
   artistas: [],
   ...cambios,

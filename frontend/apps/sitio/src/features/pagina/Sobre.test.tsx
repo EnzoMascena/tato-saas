@@ -57,6 +57,25 @@ describe('«Sobre» (doc 07, 7.4)', () => {
     screen.getByText('Calle *1*')
   })
 
+  it('con un lugar en Google Maps, muestra el mapa chico y el botón para abrirlo, también en la de un artista (D-73)', async () => {
+    const link = 'https://maps.app.goo.gl/AohD1tG48APhTdUM8'
+    abrir(pagina({ sobre: null, ubicacion: 'City Bell', mapa: { link, latitud: -34.951616, longitud: -58.000106, zoom: 15 } }))
+
+    const mapa = await screen.findByTitle('Mapa de Ink')
+    expect(mapa.getAttribute('src')).toBe('https://maps.google.com/maps?q=-34.951616,-58.000106&z=15&output=embed')
+    expect(mapa.getAttribute('loading')).toBe('lazy')
+    const boton = screen.getByRole('link', { name: 'Abrir en Google Maps' })
+    expect([boton.getAttribute('href'), boton.getAttribute('target')]).toEqual([link, '_blank'])
+    screen.getByText('City Bell')
+  })
+
+  it('sin lugar en Google Maps, no hay mapa', async () => {
+    abrir(pagina({ ubicacion: 'City Bell' }))
+
+    await screen.findByText('City Bell')
+    expect(screen.queryByTitle('Mapa de Ink')).toBeNull()
+  })
+
   it('sin nada cargado, lo dice', async () => {
     abrir(pagina({ sobre: null }))
 

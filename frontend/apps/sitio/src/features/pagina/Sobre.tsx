@@ -3,15 +3,16 @@ import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router'
 import { TextoConFormato } from '@/components/TextoConFormato'
 import { urlFoto } from '@/lib/fotos'
+import { Mapa } from './Mapa'
 import { usePagina } from './usePagina'
 
 /**
- * «Sobre mí» o «Sobre nosotros» (doc 07, 7.4): el texto y la foto. La del estudio suma la ubicación, los horarios y sus
- * artistas; la de un artista que trabaja en un estudio, el link a la página del estudio.
+ * «Sobre mí» o «Sobre nosotros» (doc 07, 7.4): el texto, la foto, la ubicación con su mapa y los horarios (D-73). La del
+ * estudio suma sus artistas; la de un artista que trabaja en un estudio, el link a la página del estudio.
  */
 export function Sobre() {
-  const { nombre, sobre, fotoSobre, ubicacion, horarios, estudio, artistas } = usePagina()
-  const vacio = !sobre && !fotoSobre && !ubicacion && !horarios && !estudio && artistas.length === 0
+  const { nombre, sobre, fotoSobre, ubicacion, horarios, mapa, estudio, artistas } = usePagina()
+  const vacio = !sobre && !fotoSobre && !ubicacion && !horarios && !mapa && !estudio && artistas.length === 0
 
   if (vacio) return <p className="py-16 text-center text-muted-foreground">Todavía no hay nada para contar.</p>
 
@@ -33,6 +34,7 @@ export function Sobre() {
             </p>
           )}
           <Dato titulo="Ubicación" texto={ubicacion} />
+          {mapa && <Mapa mapa={mapa} nombre={nombre} />}
           <Dato titulo="Horarios" texto={horarios} conFormato />
         </div>
       </div>
