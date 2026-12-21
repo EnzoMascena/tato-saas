@@ -332,7 +332,7 @@ Opción A, en orden de prioridad. Cada paso depende de los anteriores, salvo don
 | 5 | **Mapa**, y ubicación y horarios para los artistas (D-73) | Desarrollador | **Hecho** |
 | 6 | **Visitas** (D-74, D-77) | Desarrollador | **Hecho** |
 | 7 | **Suspensión de usuarios** (D-69), con sus comandos | Desarrollador | **Hecho,** junto con el paso 3 |
-| 8 | **Tatuadores en varios estudios** (D-75, D-78), en cuatro PR: las cuentas y sus espacios; el espacio propio del tatuador y el selector en el panel; las invitaciones y «Tatuadores del estudio»; y el crédito en los trabajos | Desarrollador | En curso |
+| 8 | **Tatuadores en varios estudios** (D-75, D-78), en cuatro PR: las cuentas y sus espacios (hecho); el espacio propio del tatuador y el selector en el panel; las invitaciones y «Tatuadores del estudio»; y el crédito en los trabajos | Desarrollador | En curso |
 | 9 | **Temas a medida** (D-70), con el diseño de alta fidelidad aprobado | Desarrollador | Pendiente |
 | 10 | **Precios y cobro** (P-31) | Desarrollador | Antes de cobrar |
 | 11 | **Prueba del estudio piloto** desde el celular, con los túneles temporales (doc 08, 5) | Desarrollador y estudio piloto | Continuo |
@@ -366,7 +366,7 @@ Opción A, en orden de prioridad. Cada paso depende de los anteriores, salvo don
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
-| 1.19 | 21/12/2026 | Los tatuadores en varios estudios, diseñados (D-78) y en curso, en cuatro PR. |
+| 1.19 | 21/12/2026 | Los tatuadores en varios estudios, diseñados (D-78) y en curso, en cuatro PR. Hecho el primero: las cuentas y sus espacios. |
 | 1.18 | 21/12/2026 | Las visitas (D-74, D-77), hechas: resumen, entregas y próximos pasos. Siguen los tatuadores en varios estudios (D-75). |
 | 1.17 | 20/12/2026 | El mapa (D-73), hecho: resumen, entregas y próximos pasos. El siguiente son las visitas (D-74). |
 | 1.16 | 20/12/2026 | El formato de texto (D-72), hecho: resumen, entregas y próximos pasos. El siguiente es el mapa (D-73). |
