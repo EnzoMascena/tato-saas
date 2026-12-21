@@ -1,6 +1,6 @@
 # Las cuentas y sus espacios
 
-21/12/2026 · rama `feat/cuentas-y-espacios` · PR: — · Decisión: [D-78](../05_Decisiones_Glosario_y_Pendientes.md), D-75, D-42 y R-17
+21/12/2026 · rama `feat/cuentas-y-espacios` · PR: #43 · Decisión: [D-78](../05_Decisiones_Glosario_y_Pendientes.md), D-75, D-42 y R-17
 
 ## Por qué
 
