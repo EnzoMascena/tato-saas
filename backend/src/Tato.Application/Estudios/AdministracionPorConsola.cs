@@ -84,6 +84,11 @@ public sealed class AdministracionPorConsola
         if (cambios.Roles is { } roles)
         {
             var integrante = await _registro.ObtenerIntegranteAsync(usuario.Id, cancellationToken);
+            var espacio = await _registro.ObtenerEstudioAsync(integrante.EstudioId, cancellationToken);
+
+            if (espacio!.Tipo == TipoEspacio.Tatuador)
+                return ResultadoAlta.Fallido([$"{email} es la cuenta de un tatuador: no tiene roles para cambiar (D-79)."]);
+
             integrante.CambiarRoles(roles);
 
             // Todo Tatuador tiene su perfil, como en el alta. Si deja de serlo, el perfil y su página quedan: nada se borra.
@@ -161,7 +166,13 @@ public sealed record CambiosUsuario(
     Rol? Roles = null,
     string? NombreArtistico = null);
 
-public sealed record EstudioResumen(Guid Id, string Nombre, string Plan, string ZonaHoraria, int MaxFotosPorPublicacion);
+public sealed record EstudioResumen(
+    Guid Id,
+    TipoEspacio Tipo,
+    string Nombre,
+    string Plan,
+    string ZonaHoraria,
+    int MaxFotosPorPublicacion);
 
 public sealed record UsuarioResumen(
     string Email,
@@ -169,4 +180,5 @@ public sealed record UsuarioResumen(
     Rol Roles,
     bool Suspendido,
     Guid EstudioId,
-    string Estudio);
+    string Estudio,
+    TipoEspacio Tipo);

@@ -36,7 +36,7 @@ public sealed class AdministracionPorConsolaTests : IClassFixture<ApiFixture>
         // Assert
         Assert.True(resultado.Exito);
         var estudio = (await AdminAsync(a => a.ListarEstudiosAsync())).Single(e => e.Id == cuenta.EstudioId);
-        Assert.Equal(new EstudioResumen(cuenta.EstudioId, "Alkimya", "starter", "America/La_Paz", 5), estudio);
+        Assert.Equal(new EstudioResumen(cuenta.EstudioId, TipoEspacio.Estudio, "Alkimya", "starter", "America/La_Paz", 5), estudio);
     }
 
     [Fact]
@@ -179,6 +179,56 @@ public sealed class AdministracionPorConsolaTests : IClassFixture<ApiFixture>
     }
 
     [Fact]
+    public async Task AltaTatuador_CreaLaCuentaConSuEspacioYSusCatalogos()
+    {
+        // Act
+        var (email, resultado) = await AltaTatuadorAsync(Guid.NewGuid().ToString("N"));
+
+        // Assert
+        Assert.True(resultado.Exito, string.Join(" ", resultado.Errores));
+        var tatuador = (await AdminAsync(a => a.ListarUsuariosAsync(estudioId: null))).Single(u => u.Email == email);
+        Assert.Equal((TipoEspacio.Tatuador, Rol.Duenio, "Nico"), (tatuador.Tipo, tatuador.Roles, tatuador.Estudio));
+        await using var db = _api.BaseDeDatos.CrearContexto(tatuador.EstudioId);
+        Assert.Equal(CatalogosIniciales.Estilos.Count, await db.Estilos.CountAsync());
+        Assert.Equal(CatalogosIniciales.ZonasCuerpo.Count, await db.ZonasCuerpo.CountAsync());
+    }
+
+    [Fact]
+    public async Task AltaTatuador_ConContraseniaCorta_NoDejaNiLaCuentaNiElEspacio()
+    {
+        // Arrange
+        var antes = (await AdminAsync(a => a.ListarEstudiosAsync())).Count;
+
+        // Act
+        var (email, resultado) = await AltaTatuadorAsync("corta");
+
+        // Assert
+        Assert.False(resultado.Exito);
+        Assert.Equal(antes, (await AdminAsync(a => a.ListarEstudiosAsync())).Count);
+        Assert.DoesNotContain(await AdminAsync(a => a.ListarUsuariosAsync(estudioId: null)), u => u.Email == email);
+    }
+
+    [Fact]
+    public async Task ElEspacioDeUnTatuador_NoAdmiteOtraCuentaNiOtrosRoles()
+    {
+        // Arrange (D-79)
+        var (email, _) = await AltaTatuadorAsync(Guid.NewGuid().ToString("N"));
+        var espacioId = (await AdminAsync(a => a.ListarUsuariosAsync(estudioId: null))).Single(u => u.Email == email).EstudioId;
+        using var alcance = _api.Servicios.CreateScope();
+
+        // Act
+        var otraCuenta = await alcance.ServiceProvider.GetRequiredService<AltaUsuario>().EjecutarAsync(
+            new SolicitudAltaUsuario(espacioId, $"{Guid.NewGuid():N}@tato.test", "Otra", Rol.Administrativo),
+            Guid.NewGuid().ToString("N"));
+        var otrosRoles = await AdminAsync(a => a.EditarUsuarioAsync(email, new CambiosUsuario(Roles: Rol.Administrativo)));
+
+        // Assert
+        Assert.False(otraCuenta.Exito);
+        Assert.False(otrosRoles.Exito);
+        Assert.Equal(Rol.Duenio, Assert.Single(await AdminAsync(a => a.ListarUsuariosAsync(espacioId))).Roles);
+    }
+
+    [Fact]
     public async Task EditarUsuario_AlSumarElRolTatuadorSinNombreArtistico_LanzaArgumentException()
     {
         var cuenta = await _api.CrearDuenioAsync();
@@ -267,6 +317,15 @@ public sealed class AdministracionPorConsolaTests : IClassFixture<ApiFixture>
     {
         using var alcance = _api.Servicios.CreateScope();
         return await accion(alcance.ServiceProvider.GetRequiredService<AdministracionPorConsola>());
+    }
+
+    private async Task<(string Email, ResultadoAlta Resultado)> AltaTatuadorAsync(string contrasenia)
+    {
+        var email = $"{Guid.NewGuid():N}@tato.test";
+        using var alcance = _api.Servicios.CreateScope();
+        var resultado = await alcance.ServiceProvider.GetRequiredService<AltaTatuador>()
+            .EjecutarAsync(email, "Nico", "piloto", contrasenia);
+        return (email, resultado);
     }
 
     private async Task<string?> SelloDeSeguridadAsync(string email)

@@ -3,7 +3,8 @@ using Tato.Domain.Estudios;
 namespace Tato.Application.Estudios;
 
 /// <summary>
-/// Caso de uso: dar de alta un usuario con su cuenta y, si es Tatuador, con su perfil (P-19).
+/// Caso de uso: dar de alta un usuario en un estudio que ya existe (P-19). La cuenta de un tatuador se crea junto con su
+/// espacio, con <see cref="AltaTatuador"/> (D-79).
 /// </summary>
 public sealed class AltaUsuario
 {
@@ -35,8 +36,11 @@ public sealed class AltaUsuario
             ? Tatuador.Crear(integrante, solicitud.NombreArtistico ?? string.Empty, instagram: solicitud.Instagram)
             : null;
 
-        if (!await _registro.ExisteEstudioAsync(solicitud.EstudioId, cancellationToken))
+        if (await _registro.ObtenerEstudioAsync(solicitud.EstudioId, cancellationToken) is not { } estudio)
             return ResultadoAlta.Fallido([$"No existe un estudio con el Id {solicitud.EstudioId}."]);
+
+        if (estudio.Tipo == TipoEspacio.Tatuador)
+            return ResultadoAlta.Fallido([$"«{estudio.Nombre}» es de un tatuador, que tiene una sola cuenta (D-79)."]);
 
         return await _registro.AgregarUsuarioAsync(usuario, integrante, perfilTatuador, contrasenia, cancellationToken);
     }

@@ -18,8 +18,6 @@ public interface IRegistroEstudios
         IReadOnlyCollection<ZonaCuerpo> zonasCuerpo,
         CancellationToken cancellationToken);
 
-    Task<bool> ExisteEstudioAsync(Guid estudioId, CancellationToken cancellationToken);
-
     /// <summary>
     /// Guarda el usuario, en qué estudio está, su perfil de tatuador (si tiene) y su cuenta con la contraseña: todo o
     /// nada.
@@ -28,6 +26,18 @@ public interface IRegistroEstudios
         Usuario usuario,
         Integrante integrante,
         Tatuador? perfilTatuador,
+        string contrasenia,
+        CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Guarda la cuenta de un tatuador junto con su espacio nuevo y sus catálogos: todo o nada.
+    /// </summary>
+    Task<ResultadoAlta> AgregarTatuadorAsync(
+        Estudio espacio,
+        IReadOnlyCollection<Estilo> estilos,
+        IReadOnlyCollection<ZonaCuerpo> zonasCuerpo,
+        Usuario usuario,
+        Integrante integrante,
         string contrasenia,
         CancellationToken cancellationToken);
 

@@ -17,6 +17,7 @@ internal sealed class EstudioConfiguration : IEntityTypeConfiguration<Estudio>
         // Lo genera el dominio (Guid.NewGuid()), nunca la base.
         builder.HasKey(e => e.Id);
         builder.Property(e => e.Id).ValueGeneratedNever();
+        builder.Property(e => e.Tipo).IsRequired();
 
         builder.Property(e => e.Nombre)
             .HasMaxLength(Estudio.MaxNombre)

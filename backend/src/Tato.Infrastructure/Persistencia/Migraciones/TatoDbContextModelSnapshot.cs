@@ -135,6 +135,9 @@ namespace Tato.Infrastructure.Persistencia.Migraciones
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<int>("Tipo")
+                        .HasColumnType("int");
+
                     b.Property<string>("ZonaHoraria")
                         .IsRequired()
                         .HasMaxLength(64)

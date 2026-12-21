@@ -1,7 +1,8 @@
 namespace Tato.Domain.Estudios;
 
 /// <summary>
-/// Un estudio de tatuajes: tenant raíz. Sus datos están completamente aislados de otros estudios (RN-VIS-01).
+/// Un espacio: tenant raíz. Es de un estudio de tatuajes o de un solo tatuador (D-78), y sus datos están completamente
+/// aislados de los demás (RN-VIS-01).
 /// </summary>
 public sealed class Estudio
 {
@@ -16,6 +17,7 @@ public sealed class Estudio
 
     private Estudio(
         Guid id,
+        TipoEspacio tipo,
         string nombre,
         string plan,
         string zonaHoraria,
@@ -24,6 +26,7 @@ public sealed class Estudio
         int maxFotosPorPublicacion)
     {
         Id = id;
+        Tipo = tipo;
         Nombre = nombre;
         Plan = plan;
         ZonaHoraria = zonaHoraria;
@@ -36,6 +39,8 @@ public sealed class Estudio
     /// Identificador único del estudio (UUID). Lo genera el dominio al crear el estudio.
     /// </summary>
     public Guid Id { get; }
+
+    public TipoEspacio Tipo { get; }
 
     /// <summary>
     /// Nombre del estudio.
@@ -75,7 +80,8 @@ public sealed class Estudio
         string? zonaHoraria = null,
         int? diasVencimientoSenia = null,
         int? maxReagendamientos = null,
-        int? maxFotosPorPublicacion = null)
+        int? maxFotosPorPublicacion = null,
+        TipoEspacio tipo = TipoEspacio.Estudio)
     {
         var nombreLimpio = ValidarNombre(nombre);
         var planLimpio = ValidarPlan(plan);
@@ -89,7 +95,7 @@ public sealed class Estudio
         ValidarParametros(dias, max);
         ValidarMaxFotos(maxFotos);
 
-        return new Estudio(Guid.NewGuid(), nombreLimpio, planLimpio, zona, dias, max, maxFotos);
+        return new Estudio(Guid.NewGuid(), tipo, nombreLimpio, planLimpio, zona, dias, max, maxFotos);
     }
 
     public void CambiarNombre(string nombre) => Nombre = ValidarNombre(nombre);

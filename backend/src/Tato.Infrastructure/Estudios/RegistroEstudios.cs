@@ -27,15 +27,10 @@ internal sealed class RegistroEstudios : IRegistroEstudios
         CancellationToken cancellationToken)
     {
         // Un solo SaveChanges, que EF hace en una transacción: no puede quedar un estudio sin sus catálogos.
-        _contexto.Estudios.Add(estudio);
-        _contexto.Estilos.AddRange(estilos);
-        _contexto.ZonasCuerpo.AddRange(zonasCuerpo);
+        Agregar(estudio, estilos, zonasCuerpo);
 
         await _contexto.SaveChangesAsync(cancellationToken);
     }
-
-    public Task<bool> ExisteEstudioAsync(Guid estudioId, CancellationToken cancellationToken) =>
-        _contexto.Estudios.AnyAsync(e => e.Id == estudioId, cancellationToken);
 
     public async Task<ResultadoAlta> AgregarUsuarioAsync(
         Usuario usuario,
@@ -62,6 +57,21 @@ internal sealed class RegistroEstudios : IRegistroEstudios
         return ResultadoAlta.Fallido(resultado.Errors.Select(e => e.Description));
     }
 
+    public Task<ResultadoAlta> AgregarTatuadorAsync(
+        Estudio espacio,
+        IReadOnlyCollection<Estilo> estilos,
+        IReadOnlyCollection<ZonaCuerpo> zonasCuerpo,
+        Usuario usuario,
+        Integrante integrante,
+        string contrasenia,
+        CancellationToken cancellationToken)
+    {
+        // Sin guardar: el espacio entra en el mismo SaveChanges que la cuenta. Si la cuenta no sirve, no queda ninguno.
+        Agregar(espacio, estilos, zonasCuerpo);
+
+        return AgregarUsuarioAsync(usuario, integrante, perfilTatuador: null, contrasenia, cancellationToken);
+    }
+
     public Task<bool> EstaSuspendidoAsync(Guid usuarioId, CancellationToken cancellationToken) =>
         // Al iniciar sesión todavía no hay estudio en la sesión: saltea a propósito el filtro por estudio, y solo ese.
         _contexto.Usuarios
@@ -72,7 +82,7 @@ internal sealed class RegistroEstudios : IRegistroEstudios
         await _contexto.Estudios
             .AsNoTracking()
             .OrderBy(e => e.Nombre)
-            .Select(e => new EstudioResumen(e.Id, e.Nombre, e.Plan, e.ZonaHoraria, e.MaxFotosPorPublicacion))
+            .Select(e => new EstudioResumen(e.Id, e.Tipo, e.Nombre, e.Plan, e.ZonaHoraria, e.MaxFotosPorPublicacion))
             .ToListAsync(cancellationToken);
 
     public async Task<IReadOnlyList<UsuarioResumen>> ListarUsuariosAsync(
@@ -85,7 +95,7 @@ internal sealed class RegistroEstudios : IRegistroEstudios
             join e in _contexto.Estudios on i.EstudioId equals e.Id
             where estudioId == null || e.Id == estudioId
             orderby e.Nombre, u.Email
-            select new UsuarioResumen(u.Email, u.Nombre, i.Roles, u.Suspendido, e.Id, e.Nombre))
+            select new UsuarioResumen(u.Email, u.Nombre, i.Roles, u.Suspendido, e.Id, e.Nombre, e.Tipo))
             .ToListAsync(cancellationToken);
 
     public Task<Estudio?> ObtenerEstudioAsync(Guid estudioId, CancellationToken cancellationToken) =>
@@ -164,6 +174,16 @@ internal sealed class RegistroEstudios : IRegistroEstudios
 
         await transaccion.CommitAsync(cancellationToken);
         return ResultadoAlta.Exitoso();
+    }
+
+    private void Agregar(
+        Estudio estudio,
+        IReadOnlyCollection<Estilo> estilos,
+        IReadOnlyCollection<ZonaCuerpo> zonasCuerpo)
+    {
+        _contexto.Estudios.Add(estudio);
+        _contexto.Estilos.AddRange(estilos);
+        _contexto.ZonasCuerpo.AddRange(zonasCuerpo);
     }
 
     private async Task<CuentaUsuario> BuscarCuentaAsync(Guid usuarioId) =>
