@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen } from '@testing-library/react'
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { artista, escribir } from '@/features/publicaciones/pruebasPublicacion'
 import { json } from '@/pruebas'
@@ -37,6 +37,26 @@ describe('la dirección', () => {
 
     await screen.findByText('/ink-studio')
     expect(pedidos().find((p) => p.metodo === 'PUT')?.cuerpo).toEqual({ direccion: 'ink-studio', version: 'v1' })
+  })
+
+  it('al cambiarla, «Ver página» lleva a la nueva (D-80)', async () => {
+    vi.stubEnv('VITE_URL_SITIO', 'https://tato.test/')
+    let actual = pagina({ visible: true })
+    abrirMiPagina(artista, {
+      'GET /api/paginas': () => json([actual]),
+      'PUT /api/paginas/pg1/direccion': () => {
+        actual = { ...actual, direccion: 'ink-studio', version: 'v2' }
+        return json({ version: 'v2' })
+      },
+    })
+    const verPagina = () => screen.getByRole('link', { name: /Ver página/ }).getAttribute('href')
+    await waitFor(() => expect(verPagina()).toBe('https://tato.test/ink'))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cambiar la dirección' }))
+    escribir('Nueva dirección', 'ink-studio')
+    fireEvent.click(screen.getByRole('button', { name: 'Sí, cambiar la dirección' }))
+
+    await waitFor(() => expect(verPagina()).toBe('https://tato.test/ink-studio'))
   })
 
   it('si ya la usa otra página, muestra el mensaje de la API y no la cambia', async () => {

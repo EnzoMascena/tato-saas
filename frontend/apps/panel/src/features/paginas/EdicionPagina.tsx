@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { editarPagina, mostrarPagina, ocultarPagina, type PaginaDetalle } from '@tato/api-client'
 import { useState } from 'react'
 import { AvisoDeError } from '@/components/AvisoDeError'
@@ -8,6 +9,7 @@ import { datosDe, valoresDe } from './datosPagina'
 import { DireccionPagina } from './DireccionPagina'
 import { FormularioPagina, type ValoresPagina } from './FormularioPagina'
 import { FotosPagina } from './FotosPagina'
+import { clavePaginaDeLaCuenta } from './usePaginaDeLaCuenta'
 import { useCacheDePagina } from './usePaginas'
 
 /**
@@ -25,6 +27,7 @@ export function EdicionPagina({
   recargar: () => Promise<PaginaDetalle[] | undefined>
 }) {
   const cache = useCacheDePagina(pagina.id)
+  const cliente = useQueryClient()
   const { aviso, intentar, limpiar } = useAvisos()
   const [trabajando, setTrabajando] = useState(0)
   // Con qué arranca el formulario: lo que se abrió, o lo que trajo Recargar.
@@ -59,6 +62,7 @@ export function EdicionPagina({
       const { id, version, visible } = cache.actual()
       const respuesta = visible ? await ocultarPagina(id, { version }) : await mostrarPagina(id, { version })
       cache.parchear(() => ({ visible: !visible, version: respuesta.version }))
+      void cliente.invalidateQueries({ queryKey: clavePaginaDeLaCuenta })
     })
   }
 
