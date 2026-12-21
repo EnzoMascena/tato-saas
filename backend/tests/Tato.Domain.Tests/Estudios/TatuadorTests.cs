@@ -9,19 +9,19 @@ public class TatuadorTests
     public void Crear_ConDatosValidos_DevuelveTatuador()
     {
         // Arrange
-        var usuario = Usuario.Crear(Guid.NewGuid(), "enzo@example.com", "Enzo", Rol.Duenio | Rol.Tatuador);
+        var integrante = Integrante.Crear(Guid.NewGuid(), Guid.NewGuid(), Rol.Duenio | Rol.Tatuador);
 
         // Act
         var tatuador = Tatuador.Crear(
-            usuario,
+            integrante,
             "Enzo Art",
             "Mi bio",
             "enzo_tattoos");
 
         // Assert
         Assert.NotEqual(Guid.Empty, tatuador.Id);
-        Assert.Equal(usuario.Id, tatuador.UsuarioId);
-        Assert.Equal(usuario.EstudioId, tatuador.EstudioId);
+        Assert.Equal(integrante.UsuarioId, tatuador.UsuarioId);
+        Assert.Equal(integrante.EstudioId, tatuador.EstudioId);
         Assert.Equal("Enzo Art", tatuador.NombreArtistico);
         Assert.Equal("Mi bio", tatuador.Bio);
         Assert.Equal("enzo_tattoos", tatuador.Instagram);
@@ -39,11 +39,11 @@ public class TatuadorTests
     public void Crear_ConUsuarioSinRolTatuador_LanzaArgumentException()
     {
         // Arrange
-        var usuario = Usuario.Crear(Guid.NewGuid(), "enzo@example.com", "Enzo", Rol.Duenio);
+        var integrante = Integrante.Crear(Guid.NewGuid(), Guid.NewGuid(), Rol.Duenio);
 
         // Act & Assert
         var ex = Assert.Throws<ArgumentException>(() =>
-            Tatuador.Crear(usuario, "Enzo Art", "Mi bio", "enzo_tattoos"));
+            Tatuador.Crear(integrante, "Enzo Art", "Mi bio", "enzo_tattoos"));
         Assert.Contains("debe tener el rol Tatuador", ex.Message);
     }
 
@@ -53,11 +53,11 @@ public class TatuadorTests
     public void Crear_ConNombreArtisticoVacio_LanzaArgumentException(string nombre)
     {
         // Arrange
-        var usuario = Usuario.Crear(Guid.NewGuid(), "enzo@example.com", "Enzo", Rol.Duenio | Rol.Tatuador);
+        var integrante = Integrante.Crear(Guid.NewGuid(), Guid.NewGuid(), Rol.Duenio | Rol.Tatuador);
 
         // Act & Assert
         var ex = Assert.Throws<ArgumentException>(() =>
-            Tatuador.Crear(usuario, nombre, "Mi bio", "enzo_tattoos"));
+            Tatuador.Crear(integrante, nombre, "Mi bio", "enzo_tattoos"));
         Assert.Contains("no puede estar vacío", ex.Message);
     }
 
@@ -65,12 +65,12 @@ public class TatuadorTests
     public void Crear_ConNombreArtisticoMayorA100Caracteres_LanzaArgumentException()
     {
         // Arrange
-        var usuario = Usuario.Crear(Guid.NewGuid(), "enzo@example.com", "Enzo", Rol.Duenio | Rol.Tatuador);
+        var integrante = Integrante.Crear(Guid.NewGuid(), Guid.NewGuid(), Rol.Duenio | Rol.Tatuador);
         var nombreLargo = new string('a', 101);
 
         // Act & Assert
         var ex = Assert.Throws<ArgumentException>(() =>
-            Tatuador.Crear(usuario, nombreLargo, "Mi bio", "enzo_tattoos"));
+            Tatuador.Crear(integrante, nombreLargo, "Mi bio", "enzo_tattoos"));
         Assert.Contains("no puede exceder 100 caracteres", ex.Message);
     }
 
@@ -78,10 +78,10 @@ public class TatuadorTests
     public void Crear_ConBioVacia_SePermite()
     {
         // Arrange
-        var usuario = Usuario.Crear(Guid.NewGuid(), "enzo@example.com", "Enzo", Rol.Duenio | Rol.Tatuador);
+        var integrante = Integrante.Crear(Guid.NewGuid(), Guid.NewGuid(), Rol.Duenio | Rol.Tatuador);
 
         // Act
-        var tatuador = Tatuador.Crear(usuario, "Enzo Art", "", "enzo_tattoos");
+        var tatuador = Tatuador.Crear(integrante, "Enzo Art", "", "enzo_tattoos");
 
         // Assert
         Assert.Null(tatuador.Bio);
@@ -91,12 +91,12 @@ public class TatuadorTests
     public void Crear_ConBioMayorA1000Caracteres_LanzaArgumentException()
     {
         // Arrange
-        var usuario = Usuario.Crear(Guid.NewGuid(), "enzo@example.com", "Enzo", Rol.Duenio | Rol.Tatuador);
+        var integrante = Integrante.Crear(Guid.NewGuid(), Guid.NewGuid(), Rol.Duenio | Rol.Tatuador);
         var bioLarga = new string('a', 1001);
 
         // Act & Assert
         var ex = Assert.Throws<ArgumentException>(() =>
-            Tatuador.Crear(usuario, "Enzo Art", bioLarga, "enzo_tattoos"));
+            Tatuador.Crear(integrante, "Enzo Art", bioLarga, "enzo_tattoos"));
         Assert.Contains("no puede exceder 1000 caracteres", ex.Message);
     }
 
@@ -104,10 +104,10 @@ public class TatuadorTests
     public void Crear_ConInstagramConArroba_LaSacaAutomaticamente()
     {
         // Arrange
-        var usuario = Usuario.Crear(Guid.NewGuid(), "enzo@example.com", "Enzo", Rol.Duenio | Rol.Tatuador);
+        var integrante = Integrante.Crear(Guid.NewGuid(), Guid.NewGuid(), Rol.Duenio | Rol.Tatuador);
 
         // Act
-        var tatuador = Tatuador.Crear(usuario, "Enzo Art", "Mi bio", "@enzo_tattoos");
+        var tatuador = Tatuador.Crear(integrante, "Enzo Art", "Mi bio", "@enzo_tattoos");
 
         // Assert
         Assert.Equal("enzo_tattoos", tatuador.Instagram);
@@ -117,10 +117,10 @@ public class TatuadorTests
     public void Crear_ConInstagramVacio_SePermite()
     {
         // Arrange
-        var usuario = Usuario.Crear(Guid.NewGuid(), "enzo@example.com", "Enzo", Rol.Duenio | Rol.Tatuador);
+        var integrante = Integrante.Crear(Guid.NewGuid(), Guid.NewGuid(), Rol.Duenio | Rol.Tatuador);
 
         // Act
-        var tatuador = Tatuador.Crear(usuario, "Enzo Art", "Mi bio", "");
+        var tatuador = Tatuador.Crear(integrante, "Enzo Art", "Mi bio", "");
 
         // Assert
         Assert.Null(tatuador.Instagram);
@@ -130,10 +130,10 @@ public class TatuadorTests
     public void Crear_ConInstagramSoloArroba_LoGuardaComoNull()
     {
         // Arrange
-        var usuario = Usuario.Crear(Guid.NewGuid(), "enzo@example.com", "Enzo", Rol.Duenio | Rol.Tatuador);
+        var integrante = Integrante.Crear(Guid.NewGuid(), Guid.NewGuid(), Rol.Duenio | Rol.Tatuador);
 
         // Act
-        var tatuador = Tatuador.Crear(usuario, "Enzo Art", "Mi bio", "@");
+        var tatuador = Tatuador.Crear(integrante, "Enzo Art", "Mi bio", "@");
 
         // Assert
         Assert.Null(tatuador.Instagram);
@@ -143,12 +143,12 @@ public class TatuadorTests
     public void Crear_ConInstagramMayorA30Caracteres_LanzaArgumentException()
     {
         // Arrange
-        var usuario = Usuario.Crear(Guid.NewGuid(), "enzo@example.com", "Enzo", Rol.Duenio | Rol.Tatuador);
+        var integrante = Integrante.Crear(Guid.NewGuid(), Guid.NewGuid(), Rol.Duenio | Rol.Tatuador);
         var instagramLargo = new string('a', 31);
 
         // Act & Assert
         var ex = Assert.Throws<ArgumentException>(() =>
-            Tatuador.Crear(usuario, "Enzo Art", "Mi bio", instagramLargo));
+            Tatuador.Crear(integrante, "Enzo Art", "Mi bio", instagramLargo));
         Assert.Contains("no puede exceder 30 caracteres", ex.Message);
     }
 
@@ -156,8 +156,8 @@ public class TatuadorTests
     public void ActualizarPerfil_ConDatosValidos_Actualiza()
     {
         // Arrange
-        var usuario = Usuario.Crear(Guid.NewGuid(), "enzo@example.com", "Enzo", Rol.Duenio | Rol.Tatuador);
-        var tatuador = Tatuador.Crear(usuario, "Enzo Art", "Mi bio", "enzo_tattoos");
+        var integrante = Integrante.Crear(Guid.NewGuid(), Guid.NewGuid(), Rol.Duenio | Rol.Tatuador);
+        var tatuador = Tatuador.Crear(integrante, "Enzo Art", "Mi bio", "enzo_tattoos");
 
         // Act
         tatuador.ActualizarPerfil("Nuevo Nombre", "Nueva bio", "nuevo_instagram");
@@ -172,8 +172,8 @@ public class TatuadorTests
     public void ActualizarPerfil_ConNombreVacio_LanzaArgumentException()
     {
         // Arrange
-        var usuario = Usuario.Crear(Guid.NewGuid(), "enzo@example.com", "Enzo", Rol.Duenio | Rol.Tatuador);
-        var tatuador = Tatuador.Crear(usuario, "Enzo Art", "Mi bio", "enzo_tattoos");
+        var integrante = Integrante.Crear(Guid.NewGuid(), Guid.NewGuid(), Rol.Duenio | Rol.Tatuador);
+        var tatuador = Tatuador.Crear(integrante, "Enzo Art", "Mi bio", "enzo_tattoos");
 
         // Act & Assert
         var ex = Assert.Throws<ArgumentException>(() =>

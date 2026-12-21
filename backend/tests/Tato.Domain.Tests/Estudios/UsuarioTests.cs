@@ -8,31 +8,13 @@ public class UsuarioTests
     [Fact]
     public void Crear_ConDatosValidos_DevuelveUsuario()
     {
-        // Arrange
-        var estudioId = Guid.NewGuid();
-
         // Act
-        var usuario = Usuario.Crear(
-            estudioId,
-            "enzo@example.com",
-            "Enzo",
-            Rol.Duenio);
+        var usuario = Usuario.Crear("enzo@example.com", "Enzo");
 
         // Assert
         Assert.NotEqual(Guid.Empty, usuario.Id);
-        Assert.Equal(estudioId, usuario.EstudioId);
         Assert.Equal("enzo@example.com", usuario.Email);
         Assert.Equal("Enzo", usuario.Nombre);
-        Assert.Equal(Rol.Duenio, usuario.Roles);
-    }
-
-    [Fact]
-    public void Crear_ConEstudioIdVacio_LanzaArgumentException()
-    {
-        // Act & Assert
-        var ex = Assert.Throws<ArgumentException>(() =>
-            Usuario.Crear(Guid.Empty, "enzo@example.com", "Enzo", Rol.Duenio));
-        Assert.Contains("no puede estar vacío", ex.Message);
     }
 
     [Fact]
@@ -40,7 +22,7 @@ public class UsuarioTests
     {
         // Act & Assert
         var ex = Assert.Throws<ArgumentException>(() =>
-            Usuario.Crear(Guid.NewGuid(), "", "Enzo", Rol.Duenio));
+            Usuario.Crear("", "Enzo"));
         Assert.Contains("no puede estar vacío", ex.Message);
     }
 
@@ -52,7 +34,7 @@ public class UsuarioTests
 
         // Act & Assert
         var ex = Assert.Throws<ArgumentException>(() =>
-            Usuario.Crear(Guid.NewGuid(), emailLargo, "Enzo", Rol.Duenio));
+            Usuario.Crear(emailLargo, "Enzo"));
         Assert.Contains("no puede exceder 256 caracteres", ex.Message);
     }
 
@@ -61,7 +43,7 @@ public class UsuarioTests
     {
         // Act & Assert
         var ex = Assert.Throws<ArgumentException>(() =>
-            Usuario.Crear(Guid.NewGuid(), "enzo@example.com", "", Rol.Duenio));
+            Usuario.Crear("enzo@example.com", ""));
         Assert.Contains("no puede estar vacío", ex.Message);
     }
 
@@ -73,84 +55,15 @@ public class UsuarioTests
 
         // Act & Assert
         var ex = Assert.Throws<ArgumentException>(() =>
-            Usuario.Crear(Guid.NewGuid(), "enzo@example.com", nombreLargo, Rol.Duenio));
+            Usuario.Crear("enzo@example.com", nombreLargo));
         Assert.Contains("no puede exceder 100 caracteres", ex.Message);
-    }
-
-    [Fact]
-    public void Crear_ConRolesSinNinguno_LanzaArgumentException()
-    {
-        // Act & Assert
-        var ex = Assert.Throws<ArgumentException>(() =>
-            Usuario.Crear(Guid.NewGuid(), "enzo@example.com", "Enzo", (Rol)0));
-        Assert.Contains("debe tener al menos un rol", ex.Message);
-    }
-
-    [Theory]
-    [InlineData(Rol.Duenio)]
-    [InlineData(Rol.Tatuador)]
-    [InlineData(Rol.Administrativo)]
-    [InlineData(Rol.Duenio | Rol.Tatuador)]
-    [InlineData(Rol.Duenio | Rol.Administrativo)]
-    [InlineData(Rol.Duenio | Rol.Tatuador | Rol.Administrativo)]
-    public void Crear_ConRolesValidos_Exito(Rol roles)
-    {
-        // Act & Assert
-        var usuario = Usuario.Crear(Guid.NewGuid(), "enzo@example.com", "Enzo", roles);
-        Assert.Equal(roles, usuario.Roles);
-    }
-
-    [Fact]
-    public void Crear_SinDuenio_ConTatuadorYAdministrativo_LanzaArgumentException()
-    {
-        // Arrange
-        var roles = Rol.Tatuador | Rol.Administrativo;
-
-        // Act & Assert
-        var ex = Assert.Throws<ArgumentException>(() =>
-            Usuario.Crear(Guid.NewGuid(), "enzo@example.com", "Enzo", roles));
-        Assert.Contains("no puede ser Tatuador y Administrativo a la vez", ex.Message);
-    }
-
-    [Fact]
-    public void CambiarRoles_ConRolesValidos_Cambia()
-    {
-        // Arrange
-        var usuario = Usuario.Crear(Guid.NewGuid(), "enzo@example.com", "Enzo", Rol.Duenio);
-
-        // Act
-        usuario.CambiarRoles(Rol.Duenio | Rol.Tatuador);
-
-        // Assert
-        Assert.Equal(Rol.Duenio | Rol.Tatuador, usuario.Roles);
-    }
-
-    [Fact]
-    public void CambiarRoles_ConRolesInvalidos_LanzaArgumentException()
-    {
-        // Arrange
-        var usuario = Usuario.Crear(Guid.NewGuid(), "enzo@example.com", "Enzo", Rol.Duenio);
-
-        // Act & Assert
-        var ex = Assert.Throws<ArgumentException>(() =>
-            usuario.CambiarRoles(Rol.Tatuador | Rol.Administrativo));
-        Assert.Contains("no puede ser Tatuador y Administrativo a la vez", ex.Message);
-    }
-
-    [Fact]
-    public void Crear_ConRolDesconocido_LanzaArgumentException()
-    {
-        // Act & Assert
-        var ex = Assert.Throws<ArgumentException>(() =>
-            Usuario.Crear(Guid.NewGuid(), "enzo@example.com", "Enzo", (Rol)8));
-        Assert.Contains("rol desconocido", ex.Message);
     }
 
     [Fact]
     public void Crear_ConEspaciosAlrededor_GuardaLosTextosRecortados()
     {
         // Act
-        var usuario = Usuario.Crear(Guid.NewGuid(), "  enzo@example.com  ", "  Enzo  ", Rol.Duenio);
+        var usuario = Usuario.Crear("  enzo@example.com  ", "  Enzo  ");
 
         // Assert
         Assert.Equal("enzo@example.com", usuario.Email);
@@ -160,7 +73,7 @@ public class UsuarioTests
     [Fact]
     public void Crear_NoQuedaSuspendido()
     {
-        var usuario = Usuario.Crear(Guid.NewGuid(), "enzo@example.com", "Enzo", Rol.Duenio);
+        var usuario = Usuario.Crear("enzo@example.com", "Enzo");
 
         Assert.False(usuario.Suspendido);
     }
@@ -169,7 +82,7 @@ public class UsuarioTests
     public void CambiarEmailYNombre_ConDatosValidos_LosGuardaSinEspacios()
     {
         // Arrange
-        var usuario = Usuario.Crear(Guid.NewGuid(), "enzo@example.com", "Enzo", Rol.Duenio);
+        var usuario = Usuario.Crear("enzo@example.com", "Enzo");
 
         // Act
         usuario.CambiarEmail("  nuevo@example.com ");
@@ -183,7 +96,7 @@ public class UsuarioTests
     [Fact]
     public void CambiarEmail_Vacio_LanzaArgumentExceptionYNoLoCambia()
     {
-        var usuario = Usuario.Crear(Guid.NewGuid(), "enzo@example.com", "Enzo", Rol.Duenio);
+        var usuario = Usuario.Crear("enzo@example.com", "Enzo");
 
         Assert.Throws<ArgumentException>(() => usuario.CambiarEmail(" "));
         Assert.Equal("enzo@example.com", usuario.Email);
@@ -192,7 +105,7 @@ public class UsuarioTests
     [Fact]
     public void CambiarNombre_MuyLargo_LanzaArgumentException()
     {
-        var usuario = Usuario.Crear(Guid.NewGuid(), "enzo@example.com", "Enzo", Rol.Duenio);
+        var usuario = Usuario.Crear("enzo@example.com", "Enzo");
 
         var ex = Assert.Throws<ArgumentException>(() => usuario.CambiarNombre(new string('a', Usuario.MaxNombre + 1)));
         Assert.Contains($"no puede exceder {Usuario.MaxNombre} caracteres", ex.Message);
@@ -202,7 +115,7 @@ public class UsuarioTests
     public void SuspenderYReactivar_CambianElEstado()
     {
         // D-69: se suspende y se reactiva por consola.
-        var usuario = Usuario.Crear(Guid.NewGuid(), "enzo@example.com", "Enzo", Rol.Duenio);
+        var usuario = Usuario.Crear("enzo@example.com", "Enzo");
 
         usuario.Suspender();
         Assert.True(usuario.Suspendido);

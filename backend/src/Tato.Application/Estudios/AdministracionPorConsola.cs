@@ -83,11 +83,12 @@ public sealed class AdministracionPorConsola
 
         if (cambios.Roles is { } roles)
         {
-            usuario.CambiarRoles(roles);
+            var integrante = await _registro.ObtenerIntegranteAsync(usuario.Id, cancellationToken);
+            integrante.CambiarRoles(roles);
 
             // Todo Tatuador tiene su perfil, como en el alta. Si deja de serlo, el perfil y su página quedan: nada se borra.
             if (roles.HasFlag(Rol.Tatuador) && !await _registro.TienePerfilTatuadorAsync(usuario.Id, cancellationToken))
-                perfilNuevo = Tatuador.Crear(usuario, cambios.NombreArtistico ?? string.Empty);
+                perfilNuevo = Tatuador.Crear(integrante, cambios.NombreArtistico ?? string.Empty);
         }
 
         return await _registro.GuardarUsuarioAsync(usuario, perfilNuevo, cerrarSesiones: false, cancellationToken);

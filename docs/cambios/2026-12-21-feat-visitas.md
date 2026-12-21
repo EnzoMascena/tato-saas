@@ -1,6 +1,6 @@
 # Las visitas
 
-21/12/2026 · rama `feat/visitas` · PR: — · Decisiones: [D-74 y D-77](../05_Decisiones_Glosario_y_Pendientes.md), RN-BLG-14 y R-18
+21/12/2026 · rama `feat/visitas` · PR: #42 · Decisiones: [D-74 y D-77](../05_Decisiones_Glosario_y_Pendientes.md), RN-BLG-14 y R-18
 
 ## Por qué
 

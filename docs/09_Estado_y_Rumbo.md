@@ -4,7 +4,7 @@ Dónde está el proyecto, qué falta para la versión 1 y en qué orden se sigue
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 1.18 | 21 de diciembre de 2026 | Propuesta | Docs 01 a 08 |
+| 1.19 | 21 de diciembre de 2026 | Propuesta | Docs 01 a 08 |
 
 > **Sin fechas comprometidas (D-60).** La fecha de la versión 1 (D-46, 17/11/2026) venció. Este documento ordena lo que falta por prioridad y dependencia, sin fechas nuevas. Las fechas que aparecen en la sección 7 son historia, no compromisos.
 
@@ -19,7 +19,7 @@ Dónde está el proyecto, qué falta para la versión 1 y en qué orden se sigue
 - **Qué es:** un SaaS multi-tenant para estudios de tatuajes. La primera entrega es el **blog y portfolio público**, parecido a Instagram, con un **panel** para cargar el contenido. Después llega el **MVP de gestión**: agenda, señas, clientes, tatuajes y sesiones.
 - **Qué está hecho:** todo lo planeado al principio para la versión 1, incluidas las vistas previas y el sitemap, y la preparación para producción, en local (D-61). En el panel: inicio de sesión, «Mis publicaciones», crear y editar publicaciones con fotos, y «Mi página». El sitio público, para el celular y el escritorio, sin diseño visual. De la ampliación (D-71): los comandos de consola para administrar (D-76), la suspensión de usuarios (D-69), la negrita y la cursiva en los textos largos (D-72), el mapa con la ubicación y los horarios en todas las páginas (D-73), y las visitas, con un registro de cada una (D-74, D-77).
 - **Qué falta para terminar la versión 1:** el resto de la ampliación (D-71), en este orden:
-  1. Los tatuadores en varios estudios (D-75), con el modelo diseñado antes (R-17).
+  1. Los tatuadores en varios estudios (D-75), con el modelo ya diseñado (D-78).
   2. Los temas a medida (D-70), con el diseño de alta fidelidad aprobado.
 
   Después, la prueba con el estudio piloto.
@@ -207,6 +207,7 @@ Todas las decisiones están en el doc 05. Las principales:
 | D-61 | Todo en local con Docker hasta que el producto esté terminado; P-18 en pausa |
 | D-65, D-66 | Eliminar una publicación con sus fotos. El consentimiento, solo para los trabajos |
 | D-67, D-68 | Vistas previas: los robots reciben el HTML con Open Graph, y la foto va en JPEG |
+| D-78 | Cada tatuador tiene su propio espacio, y una cuenta puede ser integrante de varios. El crédito en los trabajos es opcional |
 | D-77 | Un registro por visita, que se borra a los 6 meses, para las métricas de después de la versión 1 |
 | D-69 a D-76 | La ampliación de la versión 1 (D-71): suspensión, temas a medida, formato de texto, mapa, visitas, tatuadores en varios estudios, y cuentas por consola con el modelo de venta |
 
@@ -267,7 +268,7 @@ Todas las decisiones están en el doc 05. Las principales:
 4. **El contenido:** aunque el software esté listo, sin fotos y textos no hay portfolio para mostrar.
 5. **Todo depende de la PC del desarrollador** mientras dure D-61: las pruebas del estudio piloto solo andan con ella prendida, y los datos de prueba se pierden si se rompe el disco y no hay backups fuera de ella. Al reabrir P-18, la renovación del VPS puede pasarse del presupuesto si se paga con tarjeta en pesos.
 6. **El alcance del MVP:** tiene muchos pendientes de definición. Si se arranca sin cerrarlos, hay que rehacer.
-7. **La ampliación de la versión 1 (D-71)** la corre varias semanas. Lo más riesgoso es D-75 (tatuadores en varios estudios), porque cambia el aislamiento por estudio: se diseña antes del código (R-17), y va después de lo chico.
+7. **La ampliación de la versión 1 (D-71)** la corre varias semanas. Lo más riesgoso es D-75 (tatuadores en varios estudios), porque cambia de dónde salen el estudio y los roles de cada sesión. El diseño (D-78) deja el aislamiento por estudio como está, y el código va en cuatro PR, cada uno con el sistema andando.
 
 ### Deuda técnica
 
@@ -331,7 +332,7 @@ Opción A, en orden de prioridad. Cada paso depende de los anteriores, salvo don
 | 5 | **Mapa**, y ubicación y horarios para los artistas (D-73) | Desarrollador | **Hecho** |
 | 6 | **Visitas** (D-74, D-77) | Desarrollador | **Hecho** |
 | 7 | **Suspensión de usuarios** (D-69), con sus comandos | Desarrollador | **Hecho,** junto con el paso 3 |
-| 8 | **Tatuadores en varios estudios** (D-75): primero el diseño del modelo (R-17) y después el código, en varios PR | Desarrollador | Siguiente |
+| 8 | **Tatuadores en varios estudios** (D-75, D-78), en cuatro PR: las cuentas y sus espacios (hecho); el espacio propio del tatuador y el selector en el panel; las invitaciones y «Tatuadores del estudio»; y el crédito en los trabajos | Desarrollador | En curso |
 | 9 | **Temas a medida** (D-70), con el diseño de alta fidelidad aprobado | Desarrollador | Pendiente |
 | 10 | **Precios y cobro** (P-31) | Desarrollador | Antes de cobrar |
 | 11 | **Prueba del estudio piloto** desde el celular, con los túneles temporales (doc 08, 5) | Desarrollador y estudio piloto | Continuo |
@@ -365,6 +366,7 @@ Opción A, en orden de prioridad. Cada paso depende de los anteriores, salvo don
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.19 | 21/12/2026 | Los tatuadores en varios estudios, diseñados (D-78) y en curso, en cuatro PR. Hecho el primero: las cuentas y sus espacios. |
 | 1.18 | 21/12/2026 | Las visitas (D-74, D-77), hechas: resumen, entregas y próximos pasos. Siguen los tatuadores en varios estudios (D-75). |
 | 1.17 | 20/12/2026 | El mapa (D-73), hecho: resumen, entregas y próximos pasos. El siguiente son las visitas (D-74). |
 | 1.16 | 20/12/2026 | El formato de texto (D-72), hecho: resumen, entregas y próximos pasos. El siguiente es el mapa (D-73). |

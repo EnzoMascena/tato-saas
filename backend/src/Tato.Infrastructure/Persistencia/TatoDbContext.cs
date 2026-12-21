@@ -12,7 +12,7 @@ namespace Tato.Infrastructure.Persistencia;
 /// <summary>
 /// Contexto de EF Core del sistema: una sola base compartida por todos los estudios (D-42).
 /// Hereda de IdentityUserContext para guardar las cuentas de login (R-09). No usa las tablas
-/// de roles de Identity: los roles salen de Usuario.Roles.
+/// de roles de Identity: los roles salen de Integrante.Roles.
 /// El mapeo de cada entidad vive en su propia IEntityTypeConfiguration, en la carpeta de su módulo.
 /// </summary>
 public sealed class TatoDbContext : IdentityUserContext<CuentaUsuario, Guid>
@@ -35,6 +35,11 @@ public sealed class TatoDbContext : IdentityUserContext<CuentaUsuario, Guid>
     public DbSet<Estudio> Estudios => Set<Estudio>();
 
     public DbSet<Usuario> Usuarios => Set<Usuario>();
+
+    /// <summary>
+    /// En qué estudio está cada usuario, y con qué roles (D-78).
+    /// </summary>
+    public DbSet<Integrante> Integrantes => Set<Integrante>();
 
     public DbSet<Tatuador> Tatuadores => Set<Tatuador>();
 
@@ -92,7 +97,7 @@ public sealed class TatoDbContext : IdentityUserContext<CuentaUsuario, Guid>
     }
 
     /// <summary>
-    /// Aplica el filtro por estudio a todas las entidades que implementan <see cref="IPerteneceAEstudio"/>:
+    /// Aplica el filtro por estudio a los usuarios y a todas las entidades que implementan <see cref="IPerteneceAEstudio"/>:
     /// olvidarse un WHERE no expone datos de otro estudio (doc 06, 4). Sin estudio en la sesión no devuelve nada.
     /// </summary>
     private void AplicarFiltroEstudio(ModelBuilder modelBuilder)
@@ -108,6 +113,11 @@ public sealed class TatoDbContext : IdentityUserContext<CuentaUsuario, Guid>
 
         foreach (var tipo in tipos)
             aplicarA.MakeGenericMethod(tipo).Invoke(this, [modelBuilder]);
+
+        // Un usuario no es de un estudio (D-78): con la sesión de uno, se ven solo sus integrantes.
+        modelBuilder.Entity<Usuario>().HasQueryFilter(
+            FiltroEstudio,
+            u => Integrantes.Any(i => i.UsuarioId == u.Id && i.EstudioId == EstudioIdActual));
     }
 
     private void AplicarFiltroEstudioA<TEntidad>(ModelBuilder modelBuilder)

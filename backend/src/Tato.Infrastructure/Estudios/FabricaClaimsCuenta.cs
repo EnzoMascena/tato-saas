@@ -36,11 +36,17 @@ public sealed class FabricaClaimsCuenta : UserClaimsPrincipalFactory<CuentaUsuar
             .IgnoreQueryFilters([TatoDbContext.FiltroEstudio])
             .SingleAsync(u => u.Id == cuenta.Id);
 
-        identidad.AddClaim(new Claim(ClaimsTato.EstudioId, usuario.EstudioId.ToString()));
+        // El estudio y los roles salen de dónde es integrante. Por ahora, cada usuario está en un solo estudio (D-78).
+        var integrante = await _contexto.Integrantes
+            .AsNoTracking()
+            .IgnoreQueryFilters([TatoDbContext.FiltroEstudio])
+            .SingleAsync(i => i.UsuarioId == cuenta.Id);
+
+        identidad.AddClaim(new Claim(ClaimsTato.EstudioId, integrante.EstudioId.ToString()));
         identidad.AddClaim(new Claim(ClaimsTato.Nombre, usuario.Nombre));
 
-        // Rol es [Flags]: un claim por cada rol que tenga el usuario.
-        foreach (var rol in Enum.GetValues<Rol>().Where(r => usuario.Roles.HasFlag(r)))
+        // Rol es [Flags]: un claim por cada rol que tenga en ese estudio.
+        foreach (var rol in Enum.GetValues<Rol>().Where(r => integrante.Roles.HasFlag(r)))
             identidad.AddClaim(new Claim(Options.ClaimsIdentity.RoleClaimType, rol.ToString()));
 
         // El perfil de tatuador define cuál es su página pública (D-51). Quien no tatúa no tiene.
