@@ -40,6 +40,23 @@ describe('«Sobre» (doc 07, 7.4)', () => {
     expect(screen.getByRole('link', { name: 'Emma' }).getAttribute('href')).toBe('/emma')
   })
 
+  it('la bio, el texto y los horarios muestran la negrita y la cursiva; la ubicación, no (D-72)', async () => {
+    abrir(
+      pagina({
+        esDelEstudio: true,
+        bio: 'Blackwork _a mano_',
+        sobre: 'Somos *un equipo*',
+        ubicacion: 'Calle *1*',
+        horarios: '*Martes* a sábado',
+      }),
+    )
+
+    expect((await screen.findByText('a mano')).tagName).toBe('EM')
+    expect(screen.getByText('un equipo').tagName).toBe('STRONG')
+    expect(screen.getByText('Martes').tagName).toBe('STRONG')
+    screen.getByText('Calle *1*')
+  })
+
   it('sin nada cargado, lo dice', async () => {
     abrir(pagina({ sobre: null }))
 

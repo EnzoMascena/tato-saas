@@ -1,4 +1,5 @@
 import { TamanioFoto, type PaginaDelSitio } from '@tato/api-client'
+import { TextoConFormato } from '@/components/TextoConFormato'
 import { buttonVariants } from '@/components/ui/button'
 import { urlFoto } from '@/lib/fotos'
 import { cn } from '@/lib/utils'
@@ -20,7 +21,11 @@ export function Encabezado({ pagina }: { pagina: PaginaDelSitio }) {
         {instagram && <p className="text-sm text-muted-foreground sm:text-base">@{instagram}</p>}
       </div>
 
-      {bio && <p className="col-span-2 max-w-xl whitespace-pre-line sm:col-span-1">{bio}</p>}
+      {bio && (
+        <p className="col-span-2 max-w-xl whitespace-pre-line sm:col-span-1">
+          <TextoConFormato texto={bio} />
+        </p>
+      )}
 
       {(instagram || whatsApp) && (
         <div className="col-span-2 flex gap-2 sm:col-span-1 sm:gap-3">
