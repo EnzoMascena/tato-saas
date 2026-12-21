@@ -4,7 +4,7 @@ Cómo se levanta Tato con Docker Compose, cómo se hacen y se restauran los back
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 1.5 | 20 de diciembre de 2026 | Vigente mientras dure D-61 | Docs 05, 06, 07 y 09 |
+| 1.6 | 20 de diciembre de 2026 | Vigente mientras dure D-61 | Docs 05, 06, 07 y 09 |
 
 > **Por ahora, todo en la PC (D-61).** Hasta que la app sea vendible y el estudio piloto la haya probado, no hay servidor ni dominio: el compose corre en la PC del desarrollador y el estudio piloto prueba con un túnel temporal. La sección 10 dice qué cambia al reabrir P-18.
 
@@ -199,7 +199,7 @@ Después del `git pull`, `deploy/tato.sh actualizar` hace los otros cuatro pasos
 El compose es el mismo. Esto es lo que cambia:
 
 1. **El servidor:** actualizaciones automáticas, un usuario que no sea root, SSH solo con clave, y Docker con `curl -fsSL https://get.docker.com | sh`.
-2. **El firewall del proveedor, fuera del servidor:** SSH, y el 443 solo desde los rangos de Cloudflare (los mismos del `Caddyfile`). Tiene que ser el del proveedor, porque Docker abre los puertos publicados por encima de `ufw`.
+2. **El firewall del proveedor, fuera del servidor:** SSH, y el 443 solo desde los rangos de Cloudflare (los mismos del `Caddyfile`). Tiene que ser el del proveedor, porque Docker abre los puertos publicados por encima de `ufw`. Para salir, la API necesita HTTPS hacia `maps.app.goo.gl` y `google.com`: sigue los links de Google Maps al guardar una página (D-73).
 3. **Cloudflare:**
    - DNS del dominio y de `panel`, con proxy.
    - SSL «Full (strict)» con un certificado de origen para el dominio y `*.<dominio>`. Va en `deploy/certs/origen.pem` y `origen.key`, que git ignora, con permisos solo para el dueño.
@@ -225,3 +225,4 @@ El compose es el mismo. Esto es lo que cambia:
 | 1.2 | 12/12/2026 | Caddy sirve también el sitio público, en `https://localhost`. |
 | 1.4 | 17/12/2026 | Los comandos para administrar las cuentas (D-76) y la suspensión (D-69), en «Usarlo en la PC». |
 | 1.5 | 20/12/2026 | Los atajos de `deploy/tato.sh`, en «Usarlo en la PC» y en los túneles. |
+| 1.6 | 20/12/2026 | Al reabrir P-18, la salida a Google que necesita la API para los links de Google Maps (D-73). |

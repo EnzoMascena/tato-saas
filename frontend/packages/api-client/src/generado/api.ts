@@ -73,6 +73,13 @@ export const LugarFotoPagina = {
   Sobre: 'Sobre',
 } as const;
 
+export interface MapaDelSitio {
+  link: string;
+  latitud: number;
+  longitud: number;
+  zoom: number;
+}
+
 export interface PaginaCreadaRespuesta {
   id: string;
 }
@@ -95,6 +102,7 @@ export interface PaginaDelSitio {
   ubicacion: string | null;
   /** @nullable */
   horarios: string | null;
+  mapa: null | MapaDelSitio;
   estudio: null | EnlacePagina;
   artistas: EnlacePagina[];
 }
@@ -118,6 +126,8 @@ export interface PaginaDetalle {
   ubicacion: string | null;
   /** @nullable */
   horarios: string | null;
+  /** @nullable */
+  linkMapa: string | null;
   foto: null | FotoConMedidas;
   fotoSobre: null | FotoConMedidas;
   visible: boolean;
@@ -253,6 +263,8 @@ export interface SolicitudEditarPagina {
   ubicacion: string | null;
   /** @nullable */
   horarios: string | null;
+  /** @nullable */
+  linkMapa: string | null;
   version: string;
 }
 

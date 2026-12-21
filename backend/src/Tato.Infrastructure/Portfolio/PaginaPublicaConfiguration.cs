@@ -48,6 +48,15 @@ internal sealed class PaginaPublicaConfiguration : IEntityTypeConfiguration<Pagi
         builder.ComplexProperty(p => p.Foto, MapearFoto);
         builder.ComplexProperty(p => p.FotoSobre, MapearFoto);
 
+        // D-73: el lugar en Google Maps, también opcional. Seis decimales alcanzan para unos 10 cm.
+        builder.ComplexProperty(p => p.Mapa, mapa =>
+        {
+            mapa.Property(m => m.Link).HasMaxLength(UbicacionEnMapa.MaxLink);
+            mapa.Property(m => m.Latitud).HasPrecision(9, 6);
+            mapa.Property(m => m.Longitud).HasPrecision(9, 6);
+            mapa.Property(m => m.Zoom);
+        });
+
         builder.Property(p => p.Visible).IsRequired();
         builder.Property(p => p.CreadaEn).IsRequired();
         builder.Property(p => p.ActualizadaEn).IsRequired();

@@ -350,6 +350,25 @@ namespace Tato.Infrastructure.Persistencia.Migraciones
                                 .HasColumnType("uniqueidentifier");
                         });
 
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Mapa", "Tato.Domain.Portfolio.PaginaPublica.Mapa#UbicacionEnMapa", b1 =>
+                        {
+                            b1.Property<decimal>("Latitud")
+                                .HasPrecision(9, 6)
+                                .HasColumnType("decimal(9,6)");
+
+                            b1.Property<string>("Link")
+                                .IsRequired()
+                                .HasMaxLength(500)
+                                .HasColumnType("nvarchar(500)");
+
+                            b1.Property<decimal>("Longitud")
+                                .HasPrecision(9, 6)
+                                .HasColumnType("decimal(9,6)");
+
+                            b1.Property<int>("Zoom")
+                                .HasColumnType("int");
+                        });
+
                     b.HasKey("Id");
 
                     b.HasIndex("Direccion")

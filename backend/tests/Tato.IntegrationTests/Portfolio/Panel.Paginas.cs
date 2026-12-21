@@ -24,10 +24,11 @@ internal sealed partial class Panel
         return await new MisPaginas(new ConsultasPaginas(db), Usuario).EjecutarAsync();
     }
 
-    public async Task<string> EditarPaginaAsync(Guid id, DatosPagina datos, string version)
+    /// <param name="linkMapa">El link de Google Maps que manda el panel. Sin él, la página queda sin mapa.</param>
+    public async Task<string> EditarPaginaAsync(Guid id, DatosPagina datos, string version, string? linkMapa = null)
     {
         await using var db = Contexto();
-        return await Acciones(db).EditarAsync(id, datos, version);
+        return await Acciones(db).EditarAsync(id, datos, linkMapa, version);
     }
 
     public async Task<string> CambiarDireccionAsync(Guid id, string direccion, string version)
@@ -97,5 +98,5 @@ internal sealed partial class Panel
         new LeerFoto(_estudio, Almacenamiento).EjecutarAsync(fotoId, tamanio);
 
     private AccionesPagina Acciones(TatoDbContext db) =>
-        new(new RepositorioPaginas(db), Almacenamiento, Usuario, Reloj);
+        new(new RepositorioPaginas(db), Almacenamiento, Usuario, Reloj, Mapas);
 }

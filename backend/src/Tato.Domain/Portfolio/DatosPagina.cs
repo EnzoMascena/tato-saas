@@ -9,8 +9,9 @@ namespace Tato.Domain.Portfolio;
 /// <param name="Instagram">El usuario de Instagram, con o sin @.</param>
 /// <param name="WhatsApp">El número de WhatsApp en formato internacional, por ejemplo +54 9 221 555-0000.</param>
 /// <param name="Sobre">El texto de la pestaña «Sobre».</param>
-/// <param name="Ubicacion">Dónde queda el local. Solo en la página del estudio.</param>
-/// <param name="Horarios">Los horarios de atención. Solo en la página del estudio.</param>
+/// <param name="Ubicacion">Dónde queda: el local, la casa o la ciudad, en texto.</param>
+/// <param name="Horarios">Los horarios de atención.</param>
+/// <param name="Mapa">El lugar en Google Maps, ya leído del link (D-73).</param>
 public sealed record DatosPagina(
     string Nombre,
     string? Bio = null,
@@ -18,4 +19,5 @@ public sealed record DatosPagina(
     string? WhatsApp = null,
     string? Sobre = null,
     string? Ubicacion = null,
-    string? Horarios = null);
+    string? Horarios = null,
+    UbicacionEnMapa? Mapa = null);

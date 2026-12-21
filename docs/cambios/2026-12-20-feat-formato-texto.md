@@ -1,6 +1,6 @@
 # La negrita y la cursiva
 
-20/12/2026 · rama `feat/formato-texto` · PR: — · Decisiones: [D-72](../05_Decisiones_Glosario_y_Pendientes.md) y RN-BLG-17
+20/12/2026 · rama `feat/formato-texto` · PR: #39 · Decisiones: [D-72](../05_Decisiones_Glosario_y_Pendientes.md) y RN-BLG-17
 
 ## Por qué
 

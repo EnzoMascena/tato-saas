@@ -1835,6 +1835,32 @@
           "Sobre"
         ]
       },
+      "MapaDelSitio": {
+        "required": [
+          "link",
+          "latitud",
+          "longitud",
+          "zoom"
+        ],
+        "type": "object",
+        "properties": {
+          "link": {
+            "type": "string"
+          },
+          "latitud": {
+            "type": "number",
+            "format": "double"
+          },
+          "longitud": {
+            "type": "number",
+            "format": "double"
+          },
+          "zoom": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "PaginaCreadaRespuesta": {
         "required": [
           "id"
@@ -1860,6 +1886,7 @@
           "fotoSobre",
           "ubicacion",
           "horarios",
+          "mapa",
           "estudio",
           "artistas"
         ],
@@ -1930,6 +1957,16 @@
               "string"
             ]
           },
+          "mapa": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MapaDelSitio"
+              }
+            ]
+          },
           "estudio": {
             "oneOf": [
               {
@@ -1961,6 +1998,7 @@
           "sobre",
           "ubicacion",
           "horarios",
+          "linkMapa",
           "foto",
           "fotoSobre",
           "visible",
@@ -2020,6 +2058,12 @@
             ]
           },
           "horarios": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "linkMapa": {
             "type": [
               "null",
               "string"
@@ -2449,6 +2493,7 @@
           "sobre",
           "ubicacion",
           "horarios",
+          "linkMapa",
           "version"
         ],
         "type": "object",
@@ -2487,6 +2532,12 @@
             ]
           },
           "horarios": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "linkMapa": {
             "type": [
               "null",
               "string"

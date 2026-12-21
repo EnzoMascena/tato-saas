@@ -36,6 +36,11 @@ internal sealed partial class Panel
 
     public AlmacenamientoEnMemoria Almacenamiento { get; }
 
+    /// <summary>
+    /// Google simulado, para los links de Google Maps (D-73).
+    /// </summary>
+    public LectorDeMapasFalso Mapas { get; } = new();
+
     public RelojFijo Reloj { get; } = new(new DateTimeOffset(2026, 10, 16, 12, 0, 0, TimeSpan.Zero));
 
     /// <summary>

@@ -14,6 +14,7 @@ export const pagina = (cambios: object = {}) => ({
   sobre: 'Tatúo desde 2015.',
   ubicacion: null,
   horarios: null,
+  linkMapa: null,
   foto: null,
   fotoSobre: null,
   visible: false,

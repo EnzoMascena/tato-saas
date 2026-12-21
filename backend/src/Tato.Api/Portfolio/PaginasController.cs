@@ -65,7 +65,7 @@ public sealed class PaginasController : ControllerBase
         SolicitudEditarPagina solicitud,
         [FromServices] AccionesPagina acciones,
         CancellationToken cancellationToken) =>
-        new(await acciones.EditarAsync(id, solicitud.ADatos(), solicitud.Version, cancellationToken));
+        new(await acciones.EditarAsync(id, solicitud.ADatos(), solicitud.LinkMapa, solicitud.Version, cancellationToken));
 
     /// <summary>
     /// Cambia la dirección a propósito. 422 si otra página ya la usa (RN-BLG-07).
@@ -158,7 +158,8 @@ public sealed record SolicitudPagina(
 }
 
 /// <summary>
-/// Los datos nuevos de la página, más la versión que tenía el panel al abrirla. Reemplaza todos los datos.
+/// Los datos nuevos de la página, más la versión que tenía el panel al abrirla. Reemplaza todos los datos: sin
+/// LinkMapa, la página queda sin mapa (D-73).
 /// </summary>
 public sealed record SolicitudEditarPagina(
     string Nombre,
@@ -168,6 +169,7 @@ public sealed record SolicitudEditarPagina(
     string? Sobre,
     string? Ubicacion,
     string? Horarios,
+    string? LinkMapa,
     string Version)
 {
     internal DatosPagina ADatos() => new(Nombre, Bio, Instagram, WhatsApp, Sobre, Ubicacion, Horarios);

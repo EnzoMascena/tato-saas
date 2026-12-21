@@ -49,6 +49,25 @@ public sealed class PaginasPublicasPersistenciaTests : IClassFixture<BaseDeDatos
     }
 
     [Fact]
+    public async Task Guardar_ConMapaYSinMapa_SeLeeIgual()
+    {
+        // Arrange: D-73, el mapa es opcional; sin él, sus cuatro columnas quedan en null.
+        var mapa = UbicacionEnMapa.Crear("https://maps.app.goo.gl/AohD1tG48APhTdUM8", -34.951616m, -58.000106m, 12);
+        var conMapa = PaginaPublica.CrearDeArtista(
+            _estudioId, Guid.NewGuid(), new DatosPagina(NombreUnico(), Ubicacion: "City Bell", Mapa: mapa), Ahora);
+        var sinMapa = PaginaPublica.CrearDelEstudio(_estudioId, new DatosPagina(NombreUnico()), Ahora);
+
+        // Act
+        await GuardarAsync(_estudioId, conMapa);
+        await GuardarAsync(_estudioId, sinMapa);
+
+        // Assert
+        await using var contexto = _baseDeDatos.CrearContexto(_estudioId);
+        Assert.Equal(mapa, (await contexto.PaginasPublicas.SingleAsync(p => p.Id == conMapa.Id)).Mapa);
+        Assert.Null((await contexto.PaginasPublicas.SingleAsync(p => p.Id == sinMapa.Id)).Mapa);
+    }
+
+    [Fact]
     public async Task Buscar_PorDireccion_LaEncuentra()
     {
         // Arrange

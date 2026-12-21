@@ -4,7 +4,7 @@ Requerimientos de la primera entrega: las páginas públicas del estudio y de su
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 2.19 | 20 de diciembre de 2026 | Aprobado para la versión 1 | Docs 01, 04, 05, 06, 08 y 09 |
+| 2.20 | 20 de diciembre de 2026 | Aprobado para la versión 1 | Docs 01, 04, 05, 06, 08 y 09 |
 
 > **Prioridad (D-46, D-60):** el blog es la primera entrega, y el MVP de gestión sigue después. La fecha original, el **17 de noviembre de 2026**, venció. La versión 1 no tiene una fecha nueva: lo que falta se ordena por prioridad en la sección 11 y en el doc 09.
 
@@ -117,7 +117,7 @@ Los datos de cada página (nombre, bio, foto, contacto y «Sobre») los edita su
 | --- | --- | --- |
 | Publicación | Tipo (Trabajo o Blog), título, texto de hasta 2200 caracteres, de 1 a 10 fotos (la primera es la portada), fijada, estado (Borrador, Publicada u Oculta) y consentimiento (quién lo confirmó y cuándo). Pendientes: las visitas (D-74) y, en un trabajo del estudio, los tatuadores que lo hicieron (D-75). | Va a la página de su artista; sin artista, a la del estudio (RN-BLG-12). Nunca guarda datos del cliente. Estilo, zona del cuerpo y fecha del trabajo ya existen en el modelo, pero el front de la versión 1 no los usa. |
 | Foto | Tres versiones optimizadas (miniatura, galería y detalle), orden, ancho y alto. | Implementada en el corte 2 (doc 04). |
-| Página pública | Dirección, nombre, bio corta, foto o logo, Instagram, WhatsApp, y el texto y la foto de «Sobre». En la del estudio, además, la ubicación y los horarios. Pendiente: el link de Google Maps, y la ubicación y los horarios también en la de cada artista (D-73), y el tema (D-70). | Una por estudio y una por artista. Implementada, con la foto o logo y la foto de «Sobre» (R-16, doc 04). |
+| Página pública | Dirección, nombre, bio corta, foto o logo, Instagram, WhatsApp, y el texto y la foto de «Sobre». También la ubicación, los horarios y el link de Google Maps, en la del estudio y en la de cada artista (D-73). Pendiente: el tema (D-70). | Una por estudio y una por artista. Implementada, con la foto o logo y la foto de «Sobre» (R-16, doc 04) y el lugar en Google Maps (R-19). |
 
 ---
 
@@ -149,8 +149,8 @@ Las fotos para deslizar, el título, el texto y la fecha, con los botones **Comp
 
 | Página | Qué muestra |
 | --- | --- |
-| Artista | Un texto libre y una foto. Si trabaja en un estudio, un link a la página del estudio. Pendientes: la ubicación con su mapa y los horarios (D-73), y un link a cada estudio donde trabaja (D-75). |
-| Estudio | Un texto libre y una foto, la ubicación y los horarios, y la foto y el nombre de cada artista, con un link a su página. Pendiente: el mapa de la ubicación (D-73). |
+| Artista | Un texto libre y una foto, la ubicación con su mapa y los horarios (D-73). Si trabaja en un estudio, un link a la página del estudio. Pendiente: un link a cada estudio donde trabaja (D-75). |
+| Estudio | Un texto libre y una foto, la ubicación con su mapa y los horarios (D-73), y la foto y el nombre de cada artista, con un link a su página. |
 
 ### 7.5 Vistas previas y SEO
 
@@ -174,7 +174,7 @@ Todo el panel se diseña primero para el celular: es donde se sacan las fotos y 
 | Inicio de sesión | Email y contraseña, con la sesión en cookie (D-39). En la versión 1 no hay «Olvidé mi contraseña»: la contraseña la cambia el desarrollador por consola (D-76). Un usuario suspendido no puede entrar, y ve el motivo solo si escribió bien la contraseña (D-69). |
 | Mis publicaciones | Elegir la página, si la persona gestiona más de una; filtrar por estado (Todas, Borradores, Publicadas u Ocultas) y crear una publicación nueva, de tipo Trabajo o Blog. Pendiente: las visitas de cada una (D-74). |
 | Crear o editar publicación | Agregar hasta 10 fotos desde la cámara o la galería, elegir la portada, ordenarlas y quitarlas. Completar el título y el texto, fijarla y, en un trabajo, confirmar el consentimiento. Guardar, publicar, ocultar, eliminarla (con confirmación, D-65) y verla en el sitio. El texto tiene los botones **Negrita** y **Cursiva** (D-72). Pendiente: en un trabajo del estudio, elegir qué tatuadores lo hicieron (D-75). |
-| Mi página | Nombre (define la dirección), bio, foto o logo, Instagram, WhatsApp y el «Sobre». En la del estudio, además, la ubicación y los horarios. La dirección se puede cambiar a propósito. La bio, el «Sobre» y los horarios tienen los botones **Negrita** y **Cursiva** (D-72). Pendiente: el link de Google Maps, con la ubicación y los horarios en todas las páginas (D-73). |
+| Mi página | Nombre (define la dirección), bio, foto o logo, Instagram, WhatsApp, el «Sobre», la ubicación y los horarios, en todas las páginas. La dirección se puede cambiar a propósito. La bio, el «Sobre» y los horarios tienen los botones **Negrita** y **Cursiva** (D-72). Al editarla, el link de Google Maps, que se copia desde **Compartir** (D-73). |
 | Tatuadores del estudio | Pendiente (D-75): para un Dueño, generar el link de invitación y ver quiénes son los tatuadores del estudio. |
 
 Si otra persona modificó la publicación mientras se editaba, el panel muestra un aviso con el botón **Recargar**, en lugar de pisar sus cambios. Si la persona se va con cambios sin guardar, o con fotos todavía subiendo, el panel le pregunta antes.
@@ -205,6 +205,7 @@ En la pantalla de una publicación, publicar y ocultar los ve solo quien puede u
 | RN-BLG-16 | Un tatuador puede pertenecer a varios estudios, y se suma a uno con su link de invitación. Su página y sus publicaciones son solo suyas (D-75). | Pendiente |
 | RN-BLG-17 | Los textos largos (el de las publicaciones, la bio, el «Sobre» y los horarios) admiten negrita y cursiva, con `*…*` y `_…_` (D-72). Una marca cuenta si va pegada al texto, en el borde de una palabra y en un mismo renglón: `@juan_perez_tattoo` queda como está. Se pueden combinar. | Implementada |
 | RN-BLG-18 | Un usuario suspendido no puede iniciar sesión, y sus páginas siguen visibles (D-69). | Implementada |
+| RN-BLG-19 | El link de la ubicación tiene que ser de Google Maps y señalar un lugar: si no, no se guarda y el panel dice por qué. La API sigue los links cortos de **Compartir** solo dentro de Google (D-73). | Implementada |
 
 ---
 
@@ -235,7 +236,7 @@ La fecha del 17/11/2026 (D-46) venció, y la versión 1 no tiene una fecha nueva
 | 2 | Preparación para producción, con todo levantado en local con Docker Compose (D-61). | Listo (doc 08): Docker Compose, backups y túnel para el estudio piloto. |
 | 3 | El sitio público y las pruebas en celulares. | El sitio, listo según el wireframe, sin diseño visual. Faltan las pruebas en celulares. |
 | 4 | Vistas previas y SEO. | Listo: las vistas previas (D-67, D-68), el sitemap y `robots.txt`. La portada de la raíz queda para después. |
-| 5 | La ampliación (D-71): comandos de consola, formato de texto, mapa, visitas, suspensión, tatuadores en varios estudios y temas a medida, en ese orden. | En curso: hechos los comandos de consola y la suspensión, en el mismo bloque, y el formato de texto. |
+| 5 | La ampliación (D-71): comandos de consola, formato de texto, mapa, visitas, suspensión, tatuadores en varios estudios y temas a medida, en ese orden. | En curso: hechos los comandos de consola y la suspensión, en el mismo bloque, el formato de texto y el mapa. |
 | 6 | Prueba del estudio piloto con un túnel temporal. | Pendiente. El estudio puede empezar a cargar contenido ya. |
 | 7 | Hosting y dominio (P-18), cuando la app sea vendible y esté probada. | En pausa (D-61). |
 
@@ -304,6 +305,7 @@ Salen del Instagram de cada uno. Se usan en la etapa de diseño, después de apr
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 2.20 | 20/12/2026 | El mapa (D-73): la ubicación, los horarios y el link de Google Maps en todas las páginas (4, 7.4 y 8), la regla RN-BLG-19 y el plan (11). |
 | 2.19 | 20/12/2026 | El formato de texto (D-72): RN-BLG-17 implementada, con la regla de las marcas; el detalle (7), el panel (8) y el plan (11). |
 | 2.18 | 17/12/2026 | Los comandos de consola (D-76) y la suspensión (D-69): RN-BLG-18 implementada, el inicio de sesión (8) y el plan (11). |
 | 2.17 | 17/12/2026 | La ampliación de la versión 1 (D-71) y sus decisiones, D-69 a D-76: alcance (3.1 y 3.2), páginas (4), permisos (5), contenido (6), sitio (7), panel (8), reglas RN-BLG-14 a RN-BLG-18 (9) y plan (11). |

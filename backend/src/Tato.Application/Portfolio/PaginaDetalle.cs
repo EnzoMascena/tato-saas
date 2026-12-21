@@ -7,6 +7,7 @@ namespace Tato.Application.Portfolio;
 /// <param name="Direccion">La ruta de la página en el sitio: plataforma.com/{Direccion} (RN-BLG-07).</param>
 /// <param name="Foto">La foto o logo del encabezado, o null si no tiene (R-16).</param>
 /// <param name="FotoSobre">La foto de «Sobre», o null si no tiene (R-16).</param>
+/// <param name="LinkMapa">El link de Google Maps que se cargó, o null (D-73).</param>
 /// <param name="Version">Versión de la fila en base64. Al guardar cambios, el panel la devuelve.</param>
 public sealed record PaginaDetalle(
     Guid Id,
@@ -20,6 +21,7 @@ public sealed record PaginaDetalle(
     string? Sobre,
     string? Ubicacion,
     string? Horarios,
+    string? LinkMapa,
     FotoConMedidas? Foto,
     FotoConMedidas? FotoSobre,
     bool Visible,

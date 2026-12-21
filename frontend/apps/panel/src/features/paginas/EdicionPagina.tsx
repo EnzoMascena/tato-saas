@@ -44,7 +44,7 @@ export function EdicionPagina({
 
   async function guardar(valores: ValoresPagina) {
     const { id, version } = cache.actual()
-    const datos = datosDe(valores)
+    const datos = { ...datosDe(valores), linkMapa: valores.linkMapa.trim() || null }
     const respuesta = await trabajar(() => editarPagina(id, { ...datos, version }))
 
     if (!respuesta) return false
@@ -110,6 +110,7 @@ export function EdicionPagina({
       <FormularioPagina
         key={carga}
         delEstudio={pagina.esDelEstudio}
+        conMapa
         valores={valoresDe(base)}
         etiquetaGuardar="Guardar cambios"
         ocupado={trabajando > 0}

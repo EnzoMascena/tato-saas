@@ -15,6 +15,7 @@ const MAX_BIO = 150
 const MAX_SOBRE = 2200
 const MAX_UBICACION = 200
 const MAX_HORARIOS = 300
+const MAX_LINK_MAPA = 500
 
 const hasta = (maximo: number, que: string) => z.string().max(maximo, `${que} no puede pasar de ${maximo} caracteres.`)
 
@@ -26,20 +27,23 @@ const esquema = z.object({
   sobre: hasta(MAX_SOBRE, 'Este texto'),
   ubicacion: hasta(MAX_UBICACION, 'La ubicación'),
   horarios: hasta(MAX_HORARIOS, 'Los horarios'),
+  // Que señale un lugar lo controla la API, que sigue el link hasta Google (RN-BLG-19).
+  linkMapa: hasta(MAX_LINK_MAPA, 'El link'),
 })
 
 export type ValoresPagina = z.infer<typeof esquema>
 
 /**
- * Los datos que se escriben de una página (doc 07, 8): nombre, bio, Instagram, WhatsApp y el texto de «Sobre»; en la del
- * estudio, además, la ubicación y los horarios. En la de un artista esos dos no se muestran, pero viajan con el valor que
- * tenían: el PUT reemplaza todo.
+ * Los datos que se escriben de una página (doc 07, 8): nombre, bio, Instagram, WhatsApp, el texto de «Sobre», la ubicación
+ * y los horarios, en todas las páginas (D-73). Con conMapa, también el link de Google Maps: se carga al editarla, porque
+ * el alta no lo recibe.
  *
  * alGuardar devuelve true si la API aceptó el cambio; entonces lo guardado pasa a ser el valor «limpio» del formulario.
  * alCambiarSucio avisa cada vez que hay (o deja de haber) cambios sin guardar.
  */
 export function FormularioPagina({
   delEstudio,
+  conMapa = false,
   valores,
   etiquetaGuardar,
   ocupado,
@@ -47,6 +51,7 @@ export function FormularioPagina({
   alCambiarSucio,
 }: {
   delEstudio: boolean
+  conMapa?: boolean
   valores: ValoresPagina
   etiquetaGuardar: string
   ocupado: boolean
@@ -76,10 +81,11 @@ export function FormularioPagina({
     if (await alGuardar(guardados)) reset(guardados)
   }
 
-  const campo = (nombre: keyof ValoresPagina) => ({
+  const campo = (nombre: keyof ValoresPagina, conAyuda = false) => ({
     id: nombre,
     'aria-invalid': errors[nombre] ? true : undefined,
-    'aria-describedby': errors[nombre] ? `${nombre}-error` : undefined,
+    'aria-describedby':
+      [conAyuda && `${nombre}-ayuda`, errors[nombre] && `${nombre}-error`].filter(Boolean).join(' ') || undefined,
     ...register(nombre),
   })
 
@@ -123,22 +129,30 @@ export function FormularioPagina({
         <Textarea rows={8} {...campo('sobre')} />
       </Campo>
 
-      {delEstudio && (
-        <>
-          <Campo id="ubicacion" etiqueta="Ubicación" error={errors.ubicacion?.message}>
-            <Input {...campo('ubicacion')} />
-          </Campo>
+      <Campo id="ubicacion" etiqueta="Ubicación" error={errors.ubicacion?.message}>
+        <Input {...campo('ubicacion')} />
+      </Campo>
 
-          <Campo
-            id="horarios"
-            etiqueta="Horarios"
-            error={errors.horarios?.message}
-            alFormatear={formatear('horarios')}
-          >
-            <Textarea rows={3} {...campo('horarios')} />
-          </Campo>
-        </>
+      {conMapa && (
+        <Campo
+          id="linkMapa"
+          etiqueta="Link de Google Maps"
+          error={errors.linkMapa?.message}
+          ayuda="En Google Maps, buscá el lugar, tocá Compartir y copiá el link. En el sitio se ve un mapa chico."
+        >
+          <Input
+            type="url"
+            inputMode="url"
+            autoCapitalize="none"
+            placeholder="https://maps.app.goo.gl/…"
+            {...campo('linkMapa', true)}
+          />
+        </Campo>
       )}
+
+      <Campo id="horarios" etiqueta="Horarios" error={errors.horarios?.message} alFormatear={formatear('horarios')}>
+        <Textarea rows={3} {...campo('horarios')} />
+      </Campo>
 
       <Button type="submit" disabled={ocupado || isSubmitting}>
         {isSubmitting ? 'Guardando…' : etiquetaGuardar}
@@ -148,13 +162,14 @@ export function FormularioPagina({
 }
 
 /**
- * Un campo con su etiqueta, su error y, si tiene un máximo, un contador. Con alFormatear, suma los botones de negrita
- * y cursiva (D-72).
+ * Un campo con su etiqueta, su error, una ayuda si la tiene y, si tiene un máximo, un contador. Con alFormatear, suma los
+ * botones de negrita y cursiva (D-72).
  */
 function Campo({
   id,
   etiqueta,
   error,
+  ayuda,
   largo,
   maximo,
   alFormatear,
@@ -163,6 +178,7 @@ function Campo({
   id: string
   etiqueta: string
   error?: string
+  ayuda?: string
   largo?: number
   maximo?: number
   alFormatear?: (texto: string) => void
@@ -175,6 +191,11 @@ function Campo({
         {alFormatear && <BotonesFormato idCampo={id} etiqueta={etiqueta} alCambiar={alFormatear} />}
       </div>
       {children}
+      {ayuda && (
+        <p id={`${id}-ayuda`} className="text-sm text-muted-foreground">
+          {ayuda}
+        </p>
+      )}
       {maximo !== undefined && largo !== undefined && (
         <p className={`text-right text-sm ${largo > maximo ? 'text-destructive' : 'text-muted-foreground'}`}>
           {largo} / {maximo}

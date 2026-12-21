@@ -5,7 +5,7 @@ Plataforma SaaS multi-tenant para la gestión de estudios de tatuajes.
 La primera entrega es el **blog y portfolio público**: una página parecida a un perfil de Instagram para cada estudio y para cada artista. Sobre la misma base llega después el **MVP de gestión**: agenda, señas, clientes, tatuajes y sesiones.
 
 > **Estado:** en desarrollo. La versión 1 (blog) tenía que estar online el **17 de noviembre de 2026** (D-46). Esa fecha venció, y no hay una nueva (D-60): lo que falta se ordena por prioridad en la [hoja de ruta](#hoja-de-ruta-de-la-versión-1) y en el [doc 09](docs/09_Estado_y_Rumbo.md). Hasta que el producto esté terminado, todo corre en local con Docker y no se contrata hosting (D-61).
-> Listo: login, estudios, usuarios, aislamiento por estudio y el backend del panel: publicaciones con fotos, tipo Trabajo o Blog, permisos por página y «Mi página», con la foto o logo y la foto de «Sobre». También los endpoints del sitio público, con caché, y en el panel, el inicio de sesión, «Mis publicaciones», crear, editar y eliminar publicaciones (D-65), con fotos, consentimiento en los trabajos (D-66) y publicar, y «Mi página»: los datos, las dos fotos, la dirección y mostrarla u ocultarla. También la preparación para producción, en local (D-61): Docker Compose con SQL Server Express, la API y Caddy, la IP real detrás del proxy, `/api/salud`, claves de sesión persistentes (D-62), migraciones con un bundle (D-63), backups con copia a otro disco (D-64) y un túnel para el estudio piloto. Y el sitio público, para el celular y el escritorio: las páginas con Trabajos, Blog y «Sobre», y el detalle, todavía sin diseño visual. El panel también se adapta a la computadora. Y las vistas previas de los links, el sitemap y `robots.txt`. De la ampliación de la versión 1 (D-71) ya están los comandos de consola para administrar estudios y usuarios (D-76), la suspensión (D-69) y la negrita y la cursiva en los textos largos (D-72). Siguen el mapa, las visitas, los tatuadores en varios estudios y los temas a medida.
+> Listo: login, estudios, usuarios, aislamiento por estudio y el backend del panel: publicaciones con fotos, tipo Trabajo o Blog, permisos por página y «Mi página», con la foto o logo y la foto de «Sobre». También los endpoints del sitio público, con caché, y en el panel, el inicio de sesión, «Mis publicaciones», crear, editar y eliminar publicaciones (D-65), con fotos, consentimiento en los trabajos (D-66) y publicar, y «Mi página»: los datos, las dos fotos, la dirección y mostrarla u ocultarla. También la preparación para producción, en local (D-61): Docker Compose con SQL Server Express, la API y Caddy, la IP real detrás del proxy, `/api/salud`, claves de sesión persistentes (D-62), migraciones con un bundle (D-63), backups con copia a otro disco (D-64) y un túnel para el estudio piloto. Y el sitio público, para el celular y el escritorio: las páginas con Trabajos, Blog y «Sobre», y el detalle, todavía sin diseño visual. El panel también se adapta a la computadora. Y las vistas previas de los links, el sitemap y `robots.txt`. De la ampliación de la versión 1 (D-71) ya están los comandos de consola para administrar estudios y usuarios (D-76), la suspensión (D-69), la negrita y la cursiva en los textos largos (D-72) y el mapa de Google Maps en «Sobre» (D-73). Siguen las visitas, los tatuadores en varios estudios y los temas a medida.
 
 ---
 
@@ -25,7 +25,7 @@ Cada estudio que usa la plataforma es un *tenant* aislado: sus usuarios, conteni
 - **Fotos optimizadas** al subirlas (tamaño de galería, de detalle y miniatura). El sitio nunca sirve los originales.
 - **Vistas previas y SEO**: cada página pública sale con título, descripción y foto (Open Graph), más un sitemap.
 - **Base del sistema**: login, estudios, usuarios y aislamiento por estudio, que después reutiliza el MVP.
-- **Ampliación (D-71), en camino:** el mapa de la ubicación, las visitas de cada publicación con un ojito, tatuadores en varios estudios con crédito en cada trabajo y un diseño a medida para cada página. Ya están la negrita y la cursiva en los textos, y los comandos de consola para administrar cuentas, incluida la suspensión.
+- **Ampliación (D-71), en camino:** las visitas de cada publicación con un ojito, tatuadores en varios estudios con crédito en cada trabajo y un diseño a medida para cada página. Ya están el mapa de la ubicación, la negrita y la cursiva en los textos, y los comandos de consola para administrar cuentas, incluida la suspensión.
 
 El alcance completo, con las pantallas y las reglas, está en el [doc 07](docs/07_Blog_y_Portfolio_Publico.md).
 
@@ -146,7 +146,7 @@ Cada cambio recibe la `version` que tenía el panel y devuelve la nueva, para se
 | `GET` | `/api/paginas` | Las páginas que gestiona la persona: la suya de artista y, si es Dueño, la del estudio |
 | `GET` | `/api/paginas/{id}` | Detalle, con su `direccion`, sus fotos (`foto` y `fotoSobre`, con Id, ancho y alto) y su `version` |
 | `POST` | `/api/paginas` | Crea la del estudio (`delEstudio: true`) o la propia de artista (`201`). Nace oculta y la dirección sale del nombre |
-| `PUT` | `/api/paginas/{id}` | Reemplaza los datos. La dirección no cambia (RN-BLG-07) |
+| `PUT` | `/api/paginas/{id}` | Reemplaza los datos. La dirección no cambia (RN-BLG-07). Con `linkMapa`, la API lee el lugar del link de Google Maps; si no tiene uno, `422` (RN-BLG-19) |
 | `PUT` | `/api/paginas/{id}/direccion` | Cambia la dirección a propósito. Única en toda la plataforma |
 | `POST` | `/api/paginas/{id}/mostrar` | La muestra en el sitio |
 | `POST` | `/api/paginas/{id}/ocultar` | La saca del sitio sin borrarla |
@@ -184,7 +184,7 @@ Lo que lee el sitio: sin sesión, de solo lectura y con caché. Solo sale lo vis
 
 | Método | Ruta | Qué devuelve |
 | --- | --- | --- |
-| `GET` | `/api/publico/paginas/{direccion}` | Encabezado (nombre, bio, foto o logo, Instagram y WhatsApp), «Sobre» (texto y foto; en la del estudio, también ubicación y horarios) y relacionadas: la del estudio trae a sus artistas visibles, y la de un artista, su estudio si está visible |
+| `GET` | `/api/publico/paginas/{direccion}` | Encabezado (nombre, bio, foto o logo, Instagram y WhatsApp), «Sobre» (texto, foto, ubicación, horarios y el `mapa`: link, latitud, longitud y zoom) y relacionadas: la del estudio trae a sus artistas visibles, y la de un artista, su estudio si está visible |
 | `GET` | `/api/publico/paginas/{direccion}/publicaciones?tipo=&pagina=&tamanio=` | Las de un tipo (`Trabajo` por defecto, o `Blog`), primero las fijadas y después de la más nueva a la más vieja (RN-BLG-13). Cada una con su portada, título, fecha y si está fijada; las del Blog, con el comienzo del texto |
 | `GET` | `/api/publico/paginas/{direccion}/publicaciones/{id}` | El detalle: fotos en orden, título, texto y fecha |
 | `GET` | `/api/publico/fotos/{fotoId}/{tamanio}.webp` | Una foto de una publicación Publicada de una página visible, o de una página visible. La extensión va en la ruta porque Cloudflare cachea por extensión |
@@ -327,7 +327,7 @@ Los tests de integración levantan un solo SQL Server 2025 en Docker para toda l
 Nada hardcodeado (D-34):
 
 - **Parámetros de negocio**: viven en la configuración de cada estudio, en la base, con valores por defecto (por ejemplo, el máximo de fotos por publicación, 10 por defecto). Nunca en el código.
-- **Parámetros técnicos**: `appsettings.json` tipados con el patrón Options y validados al arrancar: con una configuración imposible, la API no levanta. Por ejemplo, `Fotos` (peso y píxeles máximos, lado de cada tamaño, calidad de WebP y de JPEG), `Sitio` (tiempos de caché y largo del comienzo del texto del Blog) y `Almacenamiento:Disco:CarpetaRaiz`.
+- **Parámetros técnicos**: `appsettings.json` tipados con el patrón Options y validados al arrancar: con una configuración imposible, la API no levanta. Por ejemplo, `Fotos` (peso y píxeles máximos, lado de cada tamaño, calidad de WebP y de JPEG), `Sitio` (tiempos de caché y largo del comienzo del texto del Blog), `Mapas:SegundosEspera` (cuánto se espera a Google al seguir un link corto, D-73) y `Almacenamiento:Disco:CarpetaRaiz`.
 - **Producción**: `Proxy:RedesConocidas`, las redes de los proxies a los que la API les cree la IP y el esquema reales (`X-Forwarded-For` y `X-Forwarded-Proto`); sin esto, todos los visitantes compartirían el límite de intentos del login. Y `DataProtection:CarpetaClaves`, la carpeta persistente de las claves que cifran la cookie de sesión (D-62): en producción es obligatoria, y si falta la API no arranca. Como variables de entorno: `Proxy__RedesConocidas__0` (una por red) y `DataProtection__CarpetaClaves`.
 - **Secretos**: nunca en el repositorio. `dotnet user-secrets` en desarrollo; variables de entorno en producción.
 - **Front**: llama siempre a `/api`, en el mismo origen, así que no necesita la URL de la API. La única variable es `VITE_URL_SITIO` en el panel, la dirección base del sitio público, para el botón «Verla en el sitio» que llega con el sitio (`apps/panel/.env.example`). Las variables van en `.env.local` (ignorado por git), con un `.env.example` versionado como referencia. Todo lo que llega al front es público: ahí no van secretos.
@@ -365,7 +365,7 @@ La fecha original, el 17/11/2026 (D-46), venció, y la versión 1 no tiene una f
 - [x] 2. Listo para producción, en local (D-61): configuración, Docker Compose, backups y guía de despliegue (doc 08)
 - [ ] 3. El sitio público y las pruebas en celulares (el sitio está; faltan las pruebas)
 - [x] 4. Vistas previas y SEO (la portada de la raíz quedó para después)
-- [ ] 5. La ampliación (D-71): comandos de consola, suspensión y formato de texto (hechos), mapa, visitas, tatuadores en varios estudios y temas a medida
+- [ ] 5. La ampliación (D-71): comandos de consola, suspensión, formato de texto y mapa (hechos), visitas, tatuadores en varios estudios y temas a medida
 - [ ] 6. Prueba del estudio piloto con un túnel temporal
 - [ ] 7. Hosting y dominio (P-18), cuando la app sea vendible y esté probada
 

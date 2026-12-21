@@ -8,6 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Tato.Api.Estudios;
 using Tato.Application.Comun;
 using Tato.Application.Estudios;
+using Tato.Application.Portfolio;
 using Tato.Domain.Estudios;
 using Tato.IntegrationTests.Portfolio;
 
@@ -40,8 +41,12 @@ public sealed class ApiFixture : IAsyncLifetime
 
             // El proxy de los tests (ProxyTests). Los demás pedidos llegan sin IP, así que no les cambia nada.
             web.UseSetting("Proxy:RedesConocidas:0", "10.0.0.0/8");
+            // Google simulado (D-73): los tests no salen a internet.
             web.ConfigureTestServices(servicios =>
-                servicios.AddSingleton<IAlmacenamientoArchivos>(Almacenamiento));
+            {
+                servicios.AddSingleton<IAlmacenamientoArchivos>(Almacenamiento);
+                servicios.AddSingleton<ILectorDeMapas>(new LectorDeMapasFalso());
+            });
         });
     }
 

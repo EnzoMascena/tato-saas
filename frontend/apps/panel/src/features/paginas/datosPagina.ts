@@ -12,10 +12,12 @@ export const valoresDe = (pagina?: PaginaDetalle): ValoresPagina => ({
   sobre: pagina?.sobre ?? '',
   ubicacion: pagina?.ubicacion ?? '',
   horarios: pagina?.horarios ?? '',
+  linkMapa: pagina?.linkMapa ?? '',
 })
 
 /**
- * Los valores como los espera la API: sin espacios de más, y null lo que está vacío.
+ * Los valores como los espera la API para crearla: sin espacios de más, y null lo que está vacío. Sin el link del mapa,
+ * que se manda al editarla (D-73).
  */
 export function datosDe(valores: ValoresPagina) {
   const opcional = (texto: string) => texto.trim() || null

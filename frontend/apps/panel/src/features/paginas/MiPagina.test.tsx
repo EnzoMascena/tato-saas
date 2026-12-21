@@ -59,8 +59,10 @@ describe('crear la página', () => {
       },
     })
     await screen.findByText(/Todavía no tenés tu página/)
-    // La ubicación y los horarios son solo de la página del estudio.
-    expect(screen.queryByLabelText('Ubicación')).toBeNull()
+    // Un artista también tiene ubicación y horarios (D-73). El link del mapa se carga al editarla: el alta no lo recibe.
+    screen.getByLabelText('Ubicación')
+    screen.getByLabelText('Horarios')
+    expect(screen.queryByLabelText('Link de Google Maps')).toBeNull()
 
     escribir('Nombre', '  Ink  ')
     escribir('Bio', 'Black & grey')
