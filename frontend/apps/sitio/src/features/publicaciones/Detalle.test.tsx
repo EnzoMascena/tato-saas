@@ -18,6 +18,7 @@ const detalle = (cambios: object = {}) => ({
   descripcion: 'Dos sesiones.',
   // 01:00 UTC del 12 es todavía el 11 en Argentina (D-43).
   publicadaEn: '2026-12-12T01:00:00+00:00',
+  visitas: 0,
   fotos: [foto('f1'), foto('f2')],
   ...cambios,
 })
@@ -66,12 +67,15 @@ describe('el detalle', () => {
   it('«Compartir» sin menú del sistema copia el link', async () => {
     const escribir = vi.fn().mockResolvedValue(undefined)
     vi.stubGlobal('navigator', { clipboard: { writeText: escribir } })
+    window.history.replaceState(null, '', '/ink/publicaciones/p1?de=ig')
     abrir(detalle())
 
     fireEvent.click((await screen.findAllByRole('button', { name: 'Compartir' }))[0])
 
     await screen.findByText('Link copiado')
-    expect(escribir).toHaveBeenCalledOnce()
+    // Sin la marca de cómo llegó esta persona (D-77).
+    expect(escribir).toHaveBeenCalledExactlyOnceWith(`${window.location.origin}/ink/publicaciones/p1`)
+    window.history.replaceState(null, '', '/')
   })
 
   it('lo que no existe o no se ve lo dice (RN-BLG-01)', async () => {

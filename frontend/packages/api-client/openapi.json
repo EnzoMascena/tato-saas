@@ -1515,6 +1515,121 @@
         }
       }
     },
+    "/api/publico/paginas/{direccion}/visitas": {
+      "post": {
+        "tags": [
+          "Sitio"
+        ],
+        "operationId": "registrarVisitaDePagina",
+        "parameters": [
+          {
+            "name": "direccion",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudVisita"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudVisita"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudVisita"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/publico/paginas/{direccion}/publicaciones/{id}/visitas": {
+      "post": {
+        "tags": [
+          "Sitio"
+        ],
+        "operationId": "registrarVisitaDePublicacion",
+        "parameters": [
+          {
+            "name": "direccion",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudVisita"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudVisita"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudVisita"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/publico/fotos/{fotoId}/{tamanio}.webp": {
       "get": {
         "tags": [
@@ -2232,6 +2347,7 @@
           "titulo",
           "publicadaEn",
           "destacada",
+          "visitas",
           "extracto",
           "portada"
         ],
@@ -2251,6 +2367,10 @@
           "destacada": {
             "type": "boolean"
           },
+          "visitas": {
+            "type": "integer",
+            "format": "int32"
+          },
           "extracto": {
             "type": [
               "null",
@@ -2269,6 +2389,7 @@
           "titulo",
           "descripcion",
           "publicadaEn",
+          "visitas",
           "fotos"
         ],
         "type": "object",
@@ -2292,6 +2413,10 @@
           "publicadaEn": {
             "type": "string",
             "format": "date-time"
+          },
+          "visitas": {
+            "type": "integer",
+            "format": "int32"
           },
           "fotos": {
             "type": "array",
@@ -2407,6 +2532,7 @@
           "actualizadaEn",
           "portadaFotoId",
           "cantidadFotos",
+          "visitas",
           "tatuadorId"
         ],
         "type": "object",
@@ -2446,6 +2572,10 @@
             "format": "uuid"
           },
           "cantidadFotos": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "visitas": {
             "type": "integer",
             "format": "int32"
           },
@@ -2766,6 +2896,27 @@
         "properties": {
           "version": {
             "type": "string"
+          }
+        }
+      },
+      "SolicitudVisita": {
+        "required": [
+          "referente",
+          "marca"
+        ],
+        "type": "object",
+        "properties": {
+          "referente": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "marca": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },

@@ -140,6 +140,7 @@ export interface PublicacionDelSitio {
   titulo: string;
   publicadaEn: string;
   destacada: boolean;
+  visitas: number;
   /** @nullable */
   extracto: string | null;
   portada: FotoConMedidas;
@@ -173,6 +174,7 @@ export interface PublicacionResumen {
   /** @nullable */
   portadaFotoId: string | null;
   cantidadFotos: number;
+  visitas: number;
   /** @nullable */
   tatuadorId: string | null;
 }
@@ -213,6 +215,7 @@ export interface PublicacionDelSitioDetalle {
   /** @nullable */
   descripcion: string | null;
   publicadaEn: string;
+  visitas: number;
   fotos: FotoConMedidas[];
 }
 
@@ -330,6 +333,13 @@ export interface SolicitudPublicacion {
 
 export interface SolicitudVersion {
   version: string;
+}
+
+export interface SolicitudVisita {
+  /** @nullable */
+  referente: string | null;
+  /** @nullable */
+  marca: string | null;
 }
 
 export type Stream = Blob;
@@ -2408,6 +2418,146 @@ export function useObtenerPublicacionDelSitio<TData = Awaited<ReturnType<typeof 
 
 
 
+
+export const getRegistrarVisitaDePaginaUrl = (direccion: string,) => {
+
+
+
+
+  return `/api/publico/paginas/${direccion}/visitas`
+}
+
+export const registrarVisitaDePagina = async (direccion: string,
+    solicitudVisita: SolicitudVisita, options?: Parameters<typeof pedirApi>[1]): Promise<void> => {
+
+  return pedirApi<void>(getRegistrarVisitaDePaginaUrl(direccion),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(solicitudVisita)
+  }
+);}
+
+
+
+
+
+export const getRegistrarVisitaDePaginaMutationKey = () => ['registrarVisitaDePagina'] as const;
+
+export const getRegistrarVisitaDePaginaMutationOptions = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registrarVisitaDePagina>>, TError,RegistrarVisitaDePaginaMutationVariables, TContext>, request?: SecondParameter<typeof pedirApi>}
+): UseMutationOptions<Awaited<ReturnType<typeof registrarVisitaDePagina>>, TError,RegistrarVisitaDePaginaMutationVariables, TContext> => {
+
+const mutationKey = getRegistrarVisitaDePaginaMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof registrarVisitaDePagina>>, RegistrarVisitaDePaginaMutationVariables> = (props) => {
+          const {direccion,data} = props ?? {};
+
+          return  registrarVisitaDePagina(direccion,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RegistrarVisitaDePaginaMutationResult = NonNullable<Awaited<ReturnType<typeof registrarVisitaDePagina>>>
+    export type RegistrarVisitaDePaginaMutationBody = SolicitudVisita
+    export type RegistrarVisitaDePaginaMutationError = ErrorType<ProblemDetails>
+    export type RegistrarVisitaDePaginaMutationVariables = {direccion: string;data: SolicitudVisita}
+
+    export const useRegistrarVisitaDePagina = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registrarVisitaDePagina>>, TError,RegistrarVisitaDePaginaMutationVariables, TContext>, request?: SecondParameter<typeof pedirApi>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof registrarVisitaDePagina>>,
+        TError,
+        RegistrarVisitaDePaginaMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRegistrarVisitaDePaginaMutationOptions(options), queryClient);
+    }
+
+export const getRegistrarVisitaDePublicacionUrl = (direccion: string,
+    id: string,) => {
+
+
+
+
+  return `/api/publico/paginas/${direccion}/publicaciones/${id}/visitas`
+}
+
+export const registrarVisitaDePublicacion = async (direccion: string,
+    id: string,
+    solicitudVisita: SolicitudVisita, options?: Parameters<typeof pedirApi>[1]): Promise<void> => {
+
+  return pedirApi<void>(getRegistrarVisitaDePublicacionUrl(direccion,id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(solicitudVisita)
+  }
+);}
+
+
+
+
+
+export const getRegistrarVisitaDePublicacionMutationKey = () => ['registrarVisitaDePublicacion'] as const;
+
+export const getRegistrarVisitaDePublicacionMutationOptions = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registrarVisitaDePublicacion>>, TError,RegistrarVisitaDePublicacionMutationVariables, TContext>, request?: SecondParameter<typeof pedirApi>}
+): UseMutationOptions<Awaited<ReturnType<typeof registrarVisitaDePublicacion>>, TError,RegistrarVisitaDePublicacionMutationVariables, TContext> => {
+
+const mutationKey = getRegistrarVisitaDePublicacionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof registrarVisitaDePublicacion>>, RegistrarVisitaDePublicacionMutationVariables> = (props) => {
+          const {direccion,id,data} = props ?? {};
+
+          return  registrarVisitaDePublicacion(direccion,id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RegistrarVisitaDePublicacionMutationResult = NonNullable<Awaited<ReturnType<typeof registrarVisitaDePublicacion>>>
+    export type RegistrarVisitaDePublicacionMutationBody = SolicitudVisita
+    export type RegistrarVisitaDePublicacionMutationError = ErrorType<ProblemDetails>
+    export type RegistrarVisitaDePublicacionMutationVariables = {direccion: string;id: string;data: SolicitudVisita}
+
+    export const useRegistrarVisitaDePublicacion = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registrarVisitaDePublicacion>>, TError,RegistrarVisitaDePublicacionMutationVariables, TContext>, request?: SecondParameter<typeof pedirApi>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof registrarVisitaDePublicacion>>,
+        TError,
+        RegistrarVisitaDePublicacionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRegistrarVisitaDePublicacionMutationOptions(options), queryClient);
+    }
 
 export const getLeerFotoDelSitioUrl = (fotoId: string,
     tamanio: TamanioFoto,) => {

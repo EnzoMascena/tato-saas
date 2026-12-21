@@ -1,6 +1,7 @@
 import { TamanioFoto, TipoPublicacion } from '@tato/api-client'
 import { Pin } from 'lucide-react'
 import { Link } from 'react-router'
+import { Visitas } from '@/components/Visitas'
 import { fecha } from '@/lib/fechas'
 import { urlFoto } from '@/lib/fotos'
 import { Listado } from './Listado'
@@ -28,7 +29,10 @@ export function Blog() {
                     </span>
                   )}
                   <h2 className="font-semibold break-words sm:text-xl">{entrada.titulo}</h2>
-                  <p className="text-sm text-muted-foreground">{fecha(entrada.publicadaEn)}</p>
+                  <p className="flex items-center gap-3 text-sm text-muted-foreground">
+                    <span>{fecha(entrada.publicadaEn)}</span>
+                    <Visitas cantidad={entrada.visitas} />
+                  </p>
                   {entrada.extracto && <p className="text-sm break-words">{entrada.extracto}</p>}
                 </div>
               </Link>

@@ -5,8 +5,10 @@ import { useLocation, useNavigate, useParams } from 'react-router'
 import { NoExiste } from '@/components/NoExiste'
 import { NoSePudoCargar } from '@/components/NoSePudoCargar'
 import { TextoConFormato } from '@/components/TextoConFormato'
+import { Visitas } from '@/components/Visitas'
 import { Button } from '@/components/ui/button'
 import { fecha } from '@/lib/fechas'
+import { useVisita } from '@/lib/visitas'
 import { Carrusel } from './Carrusel'
 import { Compartir } from './Compartir'
 
@@ -16,6 +18,7 @@ export function Detalle() {
   const { data: publicacion, error, refetch } = useObtenerPublicacionDelSitio(direccion!, id!)
   const navegar = useNavigate()
   const { key } = useLocation()
+  useVisita(direccion!, id!, publicacion !== undefined)
 
   useEffect(() => {
     if (publicacion) document.title = publicacion.titulo
@@ -48,7 +51,10 @@ export function Detalle() {
 
         <div className="flex min-w-0 flex-col gap-2 px-4 sm:flex-1 sm:px-0">
           <h1 className="text-xl font-bold break-words sm:text-[26px]">{publicacion.titulo}</h1>
-          <p className="text-sm text-muted-foreground">{fecha(publicacion.publicadaEn)}</p>
+          <p className="flex items-center gap-3 text-sm text-muted-foreground">
+            <span>{fecha(publicacion.publicadaEn)}</span>
+            <Visitas cantidad={publicacion.visitas} />
+          </p>
           {publicacion.descripcion && (
             <p className="break-words whitespace-pre-line">
               <TextoConFormato texto={publicacion.descripcion} />
