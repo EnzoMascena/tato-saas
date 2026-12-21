@@ -40,10 +40,17 @@ const envejecer = (horas: number) => {
   )
 }
 
+// Cada llamada adelanta el reloj desde donde quedó.
+const adelantarElReloj = (minutos: number) => {
+  const ahora = Date.now()
+  vi.spyOn(Date, 'now').mockReturnValue(ahora + minutos * 60 * 1000)
+}
+
 beforeEach(() => localStorage.clear())
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
+  vi.restoreAllMocks()
   window.history.replaceState(null, '', '/')
 })
 
@@ -96,5 +103,26 @@ describe('contar las visitas (D-74, D-77, RN-BLG-14)', () => {
     await screen.findByText('Esta página no existe')
 
     expect(visitas()).toEqual([])
+  })
+})
+
+describe('abrir el sitio desde el panel (D-80)', () => {
+  it('ese navegador no cuenta nada durante una hora, aunque recargue, y la marca sale de la dirección', async () => {
+    let visitas = await cargar('/ink?de=panel')
+    fireEvent.click(await screen.findByRole('link', { name: 'Espiral' }))
+    await screen.findByRole('heading', { name: 'Espiral' })
+    expect(visitas()).toEqual([])
+    // Lo que se copie de la dirección ya no lleva la marca: quien lo reciba, cuenta.
+    expect(`${window.location.pathname}${window.location.search}`).toBe('/ink')
+
+    adelantarElReloj(59)
+    visitas = await cargar('/ink/publicaciones/p1')
+    await screen.findByRole('heading', { name: 'Espiral' })
+    expect(visitas()).toEqual([])
+
+    adelantarElReloj(2)
+    visitas = await cargar('/ink/publicaciones/p1')
+    await screen.findByRole('heading', { name: 'Espiral' })
+    expect(visitas()).toHaveLength(1)
   })
 })
