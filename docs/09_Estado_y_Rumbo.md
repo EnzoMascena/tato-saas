@@ -4,7 +4,7 @@ Dónde está el proyecto, qué falta para la versión 1 y en qué orden se sigue
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 1.15 | 17 de diciembre de 2026 | Propuesta | Docs 01 a 08 |
+| 1.16 | 20 de diciembre de 2026 | Propuesta | Docs 01 a 08 |
 
 > **Sin fechas comprometidas (D-60).** La fecha de la versión 1 (D-46, 17/11/2026) venció. Este documento ordena lo que falta por prioridad y dependencia, sin fechas nuevas. Las fechas que aparecen en la sección 7 son historia, no compromisos.
 
@@ -17,13 +17,12 @@ Dónde está el proyecto, qué falta para la versión 1 y en qué orden se sigue
 ## 1. Resumen
 
 - **Qué es:** un SaaS multi-tenant para estudios de tatuajes. La primera entrega es el **blog y portfolio público**, parecido a Instagram, con un **panel** para cargar el contenido. Después llega el **MVP de gestión**: agenda, señas, clientes, tatuajes y sesiones.
-- **Qué está hecho:** todo lo planeado al principio para la versión 1, incluidas las vistas previas y el sitemap, y la preparación para producción, en local (D-61). En el panel: inicio de sesión, «Mis publicaciones», crear y editar publicaciones con fotos, y «Mi página». El sitio público, para el celular y el escritorio, sin diseño visual. De la ampliación (D-71): los comandos de consola para administrar (D-76) y la suspensión de usuarios (D-69).
+- **Qué está hecho:** todo lo planeado al principio para la versión 1, incluidas las vistas previas y el sitemap, y la preparación para producción, en local (D-61). En el panel: inicio de sesión, «Mis publicaciones», crear y editar publicaciones con fotos, y «Mi página». El sitio público, para el celular y el escritorio, sin diseño visual. De la ampliación (D-71): los comandos de consola para administrar (D-76), la suspensión de usuarios (D-69) y la negrita y la cursiva en los textos largos (D-72).
 - **Qué falta para terminar la versión 1:** el resto de la ampliación (D-71), en este orden:
-  1. El formato de texto (D-72).
-  2. El mapa, y la ubicación y los horarios para los artistas (D-73).
-  3. Las visitas (D-74).
-  4. Los tatuadores en varios estudios (D-75), con el modelo diseñado antes (R-17).
-  5. Los temas a medida (D-70), con el diseño de alta fidelidad aprobado.
+  1. El mapa, y la ubicación y los horarios para los artistas (D-73).
+  2. Las visitas (D-74).
+  3. Los tatuadores en varios estudios (D-75), con el modelo diseñado antes (R-17).
+  4. Los temas a medida (D-70), con el diseño de alta fidelidad aprobado.
 
   Después, la prueba con el estudio piloto.
 - **Qué bloquea:** nada externo por ahora. El hosting y el dominio (P-18) quedan en pausa por D-61 y se retoman cuando la app sea vendible y el estudio piloto la haya probado.
@@ -126,7 +125,7 @@ Están postergadas RN-BLG-08 y RN-BLG-10.
 | Panel en la computadora | Barra fija con la foto y el nombre, secciones arriba, contenido centrado y publicaciones en grilla | — | Hecho |
 | **Sitio público** | Encabezado, Trabajos, Blog, detalle, «Sobre» y tema común | — | **Hecho** según el wireframe, en grises. Faltan el diseño visual y las pruebas en celulares |
 | **Vistas previas y SEO** | HTML con Open Graph desde la API, imagen JPEG liviana para WhatsApp, sitemap y portada de la raíz | — | **Hecho:** las vistas previas (D-67, D-68), el sitemap y `robots.txt`. La portada de la raíz, para después |
-| **Ampliación (D-71)** | Comandos de consola (D-76), formato de texto (D-72), mapa (D-73), visitas (D-74), suspensión (D-69), tatuadores en varios estudios (D-75) y temas a medida (D-70) | — | **En curso,** en ese orden: los comandos de consola y la suspensión, hechos |
+| **Ampliación (D-71)** | Comandos de consola (D-76), formato de texto (D-72), mapa (D-73), visitas (D-74), suspensión (D-69), tatuadores en varios estudios (D-75) y temas a medida (D-70) | — | **En curso,** en ese orden: hechos los comandos de consola, la suspensión y el formato de texto |
 
 Todas las ramas están mergeadas en `main`. No hay pull requests ni issues abiertos.
 
@@ -329,8 +328,8 @@ Opción A, en orden de prioridad. Cada paso depende de los anteriores, salvo don
 | 1 | Panel, preparación para producción en local, sitio público, vistas previas y SEO | Desarrollador | **Hecho** |
 | 2 | En paralelo: el estudio piloto **carga el contenido** con lo que hay, confirma cómo se escribe su nombre y responde P-25 y P-26 | Estudio piloto | Continuo |
 | 3 | **Comandos de consola** (D-76): listar y editar estudios y usuarios, cambiar la contraseña | Desarrollador | **Hecho** |
-| 4 | **Formato de texto** (D-72) | Desarrollador | Siguiente |
-| 5 | **Mapa**, y ubicación y horarios para los artistas (D-73) | Desarrollador | Pendiente |
+| 4 | **Formato de texto** (D-72) | Desarrollador | **Hecho** |
+| 5 | **Mapa**, y ubicación y horarios para los artistas (D-73) | Desarrollador | Siguiente |
 | 6 | **Visitas** (D-74) | Desarrollador | Pendiente |
 | 7 | **Suspensión de usuarios** (D-69), con sus comandos | Desarrollador | **Hecho,** junto con el paso 3 |
 | 8 | **Tatuadores en varios estudios** (D-75): primero el diseño del modelo (R-17) y después el código, en varios PR | Desarrollador | Pendiente |
@@ -367,6 +366,7 @@ Opción A, en orden de prioridad. Cada paso depende de los anteriores, salvo don
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.16 | 20/12/2026 | El formato de texto (D-72), hecho: resumen, entregas y próximos pasos. El siguiente es el mapa (D-73). |
 | 1.15 | 17/12/2026 | Los comandos de consola (D-76) y la suspensión (D-69), hechos: resumen, entregas y próximos pasos. El siguiente es el formato de texto (D-72). |
 | 1.14 | 17/12/2026 | La ampliación de la versión 1 (D-71) y sus decisiones, D-69 a D-76: resumen, entregas, estado, pendientes (P-31), riesgos y próximos pasos. |
 | 1.13 | 13/12/2026 | El sitemap y `robots.txt`: el paso de las vistas previas y el SEO, hecho. La portada de la raíz, para después. |

@@ -1,6 +1,6 @@
 # Los atajos de deploy/tato.sh
 
-20/12/2026 · rama `chore/atajos` · PR: — · Usa [D-61, D-64 y D-76](../05_Decisiones_Glosario_y_Pendientes.md)
+20/12/2026 · rama `chore/atajos` · PR: #38 · Usa [D-61, D-64 y D-76](../05_Decisiones_Glosario_y_Pendientes.md)
 
 ## Por qué
 
