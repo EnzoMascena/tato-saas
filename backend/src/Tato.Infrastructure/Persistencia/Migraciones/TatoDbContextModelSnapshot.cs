@@ -166,40 +166,6 @@ namespace Tato.Infrastructure.Persistencia.Migraciones
                     b.ToTable("Integrantes", (string)null);
                 });
 
-            modelBuilder.Entity("Tato.Domain.Estudios.Tatuador", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("Bio")
-                        .HasMaxLength(1000)
-                        .HasColumnType("nvarchar(1000)");
-
-                    b.Property<Guid>("EstudioId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("Instagram")
-                        .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
-
-                    b.Property<string>("NombreArtistico")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<Guid>("UsuarioId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("EstudioId");
-
-                    b.HasIndex("UsuarioId")
-                        .IsUnique();
-
-                    b.ToTable("Tatuadores", (string)null);
-                });
-
             modelBuilder.Entity("Tato.Domain.Estudios.Usuario", b =>
                 {
                     b.Property<Guid>("Id")
@@ -616,21 +582,6 @@ namespace Tato.Infrastructure.Persistencia.Migraciones
                     b.HasOne("Tato.Domain.Estudios.Usuario", null)
                         .WithMany()
                         .HasForeignKey("UsuarioId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("Tato.Domain.Estudios.Tatuador", b =>
-                {
-                    b.HasOne("Tato.Domain.Estudios.Estudio", null)
-                        .WithMany()
-                        .HasForeignKey("EstudioId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("Tato.Domain.Estudios.Usuario", null)
-                        .WithOne()
-                        .HasForeignKey("Tato.Domain.Estudios.Tatuador", "UsuarioId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

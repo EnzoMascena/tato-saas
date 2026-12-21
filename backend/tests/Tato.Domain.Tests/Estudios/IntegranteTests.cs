@@ -9,9 +9,7 @@ public class IntegranteTests
     [InlineData(Rol.Duenio)]
     [InlineData(Rol.Tatuador)]
     [InlineData(Rol.Administrativo)]
-    [InlineData(Rol.Duenio | Rol.Tatuador)]
     [InlineData(Rol.Duenio | Rol.Administrativo)]
-    [InlineData(Rol.Duenio | Rol.Tatuador | Rol.Administrativo)]
     public void Crear_ConRolesValidos_DevuelveIntegrante(Rol roles)
     {
         // Arrange
@@ -36,7 +34,9 @@ public class IntegranteTests
     [Theory]
     [InlineData((Rol)0, "debe tener al menos un rol")]
     [InlineData((Rol)8, "rol desconocido")]
-    [InlineData(Rol.Tatuador | Rol.Administrativo, "no puede ser Tatuador y Administrativo a la vez")]
+    [InlineData(Rol.Duenio | Rol.Tatuador, "no se combina")]
+    [InlineData(Rol.Tatuador | Rol.Administrativo, "no se combina")]
+    [InlineData(Rol.Duenio | Rol.Tatuador | Rol.Administrativo, "no se combina")]
     public void CrearOCambiarRoles_ConRolesInvalidos_LanzaArgumentExceptionYNoLosCambia(Rol roles, string motivo)
     {
         // Arrange
@@ -58,8 +58,8 @@ public class IntegranteTests
     {
         var integrante = Integrante.Crear(Guid.NewGuid(), Guid.NewGuid(), Rol.Duenio);
 
-        integrante.CambiarRoles(Rol.Duenio | Rol.Tatuador);
+        integrante.CambiarRoles(Rol.Duenio | Rol.Administrativo);
 
-        Assert.Equal(Rol.Duenio | Rol.Tatuador, integrante.Roles);
+        Assert.Equal(Rol.Duenio | Rol.Administrativo, integrante.Roles);
     }
 }

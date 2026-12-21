@@ -121,24 +121,6 @@ public sealed class AdministracionPorConsolaTests : IClassFixture<ApiFixture>
     }
 
     [Fact]
-    public async Task EditarUsuario_AlSumarElRolTatuador_LeCreaElPerfil()
-    {
-        // Arrange
-        var cuenta = await _api.CrearDuenioAsync();
-
-        // Act
-        var resultado = await AdminAsync(a => a.EditarUsuarioAsync(
-            cuenta.Email, new CambiosUsuario(Roles: Rol.Duenio | Rol.Tatuador, NombreArtistico: "Ink")));
-
-        // Assert
-        Assert.True(resultado.Exito);
-        await using var db = _api.BaseDeDatos.CrearContexto(cuenta.EstudioId);
-        var tatuador = await db.Tatuadores.SingleAsync();
-        Assert.Equal("Ink", tatuador.NombreArtistico);
-        Assert.Equal(Rol.Duenio | Rol.Tatuador, (await db.Integrantes.SingleAsync()).Roles);
-    }
-
-    [Fact]
     public async Task EditarUsuario_ConOtrosRoles_LaSesionTomaElEstudioYLosRolesNuevos()
     {
         // Arrange
@@ -229,12 +211,22 @@ public sealed class AdministracionPorConsolaTests : IClassFixture<ApiFixture>
     }
 
     [Fact]
-    public async Task EditarUsuario_AlSumarElRolTatuadorSinNombreArtistico_LanzaArgumentException()
+    public async Task LaCuentaDeUnEstudio_NoPuedeSerDeUnTatuador()
     {
+        // Arrange (D-79)
         var cuenta = await _api.CrearDuenioAsync();
+        using var alcance = _api.Servicios.CreateScope();
 
-        await Assert.ThrowsAsync<ArgumentException>(() => AdminAsync(a => a.EditarUsuarioAsync(
-            cuenta.Email, new CambiosUsuario(Roles: Rol.Duenio | Rol.Tatuador))));
+        // Act
+        var alta = await alcance.ServiceProvider.GetRequiredService<AltaUsuario>().EjecutarAsync(
+            new SolicitudAltaUsuario(cuenta.EstudioId, $"{Guid.NewGuid():N}@tato.test", "Nico", Rol.Tatuador),
+            Guid.NewGuid().ToString("N"));
+        var edicion = await AdminAsync(a => a.EditarUsuarioAsync(cuenta.Email, new CambiosUsuario(Roles: Rol.Tatuador)));
+
+        // Assert
+        Assert.False(alta.Exito);
+        Assert.False(edicion.Exito);
+        Assert.Equal(Rol.Duenio, Assert.Single(await AdminAsync(a => a.ListarUsuariosAsync(cuenta.EstudioId))).Roles);
     }
 
     [Fact]

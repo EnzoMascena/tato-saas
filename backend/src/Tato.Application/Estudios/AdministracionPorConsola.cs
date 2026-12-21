@@ -79,8 +79,6 @@ public sealed class AdministracionPorConsola
         if (cambios.Nombre is not null)
             usuario.CambiarNombre(cambios.Nombre);
 
-        Tatuador? perfilNuevo = null;
-
         if (cambios.Roles is { } roles)
         {
             var integrante = await _registro.ObtenerIntegranteAsync(usuario.Id, cancellationToken);
@@ -89,14 +87,13 @@ public sealed class AdministracionPorConsola
             if (espacio!.Tipo == TipoEspacio.Tatuador)
                 return ResultadoAlta.Fallido([$"{email} es la cuenta de un tatuador: no tiene roles para cambiar (D-79)."]);
 
-            integrante.CambiarRoles(roles);
+            if (roles == Rol.Tatuador)
+                return ResultadoAlta.Fallido(["La cuenta de un estudio no puede pasar a ser de un tatuador (D-79)."]);
 
-            // Todo Tatuador tiene su perfil, como en el alta. Si deja de serlo, el perfil y su página quedan: nada se borra.
-            if (roles.HasFlag(Rol.Tatuador) && !await _registro.TienePerfilTatuadorAsync(usuario.Id, cancellationToken))
-                perfilNuevo = Tatuador.Crear(integrante, cambios.NombreArtistico ?? string.Empty);
+            integrante.CambiarRoles(roles);
         }
 
-        return await _registro.GuardarUsuarioAsync(usuario, perfilNuevo, cerrarSesiones: false, cancellationToken);
+        return await _registro.GuardarUsuarioAsync(usuario, cerrarSesiones: false, cancellationToken);
     }
 
     /// <summary>
@@ -139,8 +136,7 @@ public sealed class AdministracionPorConsola
         else
             usuario.Reactivar();
 
-        return await _registro.GuardarUsuarioAsync(
-            usuario, perfilNuevo: null, cerrarSesiones: suspender, cancellationToken);
+        return await _registro.GuardarUsuarioAsync(usuario, cerrarSesiones: suspender, cancellationToken);
     }
 
     private static ResultadoAlta NoExiste(string email) =>
@@ -157,14 +153,12 @@ public sealed record CambiosEstudio(
     int? MaxFotosPorPublicacion = null);
 
 /// <summary>
-/// Los datos de un usuario que se cambian por consola. Lo que va en null queda como estaba. NombreArtistico solo
-/// se usa si pasa a tener el rol Tatuador y todavía no tiene perfil.
+/// Los datos de un usuario que se cambian por consola. Lo que va en null queda como estaba.
 /// </summary>
 public sealed record CambiosUsuario(
     string? Email = null,
     string? Nombre = null,
-    Rol? Roles = null,
-    string? NombreArtistico = null);
+    Rol? Roles = null);
 
 public sealed record EstudioResumen(
     Guid Id,

@@ -35,17 +35,13 @@ internal sealed class RegistroEstudios : IRegistroEstudios
     public async Task<ResultadoAlta> AgregarUsuarioAsync(
         Usuario usuario,
         Integrante integrante,
-        Tatuador? perfilTatuador,
         string contrasenia,
         CancellationToken cancellationToken)
     {
         // Se agregan sin guardar. CreateAsync valida la contraseña y la cuenta, y solo si está todo bien
-        // guarda en un único SaveChanges el usuario, su lugar en el estudio, su perfil y la cuenta: una sola transacción.
+        // guarda en un único SaveChanges el usuario, su lugar en el estudio y la cuenta: una sola transacción.
         _contexto.Usuarios.Add(usuario);
         _contexto.Integrantes.Add(integrante);
-
-        if (perfilTatuador is not null)
-            _contexto.Tatuadores.Add(perfilTatuador);
 
         var resultado = await _userManager.CreateAsync(CuentaUsuario.Crear(usuario), contrasenia);
 
@@ -69,7 +65,7 @@ internal sealed class RegistroEstudios : IRegistroEstudios
         // Sin guardar: el espacio entra en el mismo SaveChanges que la cuenta. Si la cuenta no sirve, no queda ninguno.
         Agregar(espacio, estilos, zonasCuerpo);
 
-        return AgregarUsuarioAsync(usuario, integrante, perfilTatuador: null, contrasenia, cancellationToken);
+        return AgregarUsuarioAsync(usuario, integrante, contrasenia, cancellationToken);
     }
 
     public Task<bool> EstaSuspendidoAsync(Guid usuarioId, CancellationToken cancellationToken) =>
@@ -112,30 +108,21 @@ internal sealed class RegistroEstudios : IRegistroEstudios
             .IgnoreQueryFilters([TatoDbContext.FiltroEstudio])
             .SingleAsync(i => i.UsuarioId == usuarioId, cancellationToken);
 
-    public Task<bool> TienePerfilTatuadorAsync(Guid usuarioId, CancellationToken cancellationToken) =>
-        _contexto.Tatuadores
-            .IgnoreQueryFilters([TatoDbContext.FiltroEstudio])
-            .AnyAsync(t => t.UsuarioId == usuarioId, cancellationToken);
-
     public Task GuardarCambiosAsync(CancellationToken cancellationToken) =>
         _contexto.SaveChangesAsync(cancellationToken);
 
     public async Task<ResultadoAlta> GuardarUsuarioAsync(
         Usuario usuario,
-        Tatuador? perfilNuevo,
         bool cerrarSesiones,
         CancellationToken cancellationToken)
     {
-        if (perfilNuevo is not null)
-            _contexto.Tatuadores.Add(perfilNuevo);
-
         // La cuenta sigue al usuario: el email es también el nombre con el que inicia sesión.
         var cuenta = await BuscarCuentaAsync(usuario.Id);
         cuenta.Email = usuario.Email;
         cuenta.UserName = usuario.Email;
 
         // Los dos validan la cuenta (por ejemplo, que el email no sea de otra) y guardan en un único SaveChanges la
-        // cuenta, el usuario y su perfil. UpdateSecurityStampAsync, además, invalida sus cookies: Identity cierra cada
+        // cuenta y el usuario. UpdateSecurityStampAsync, además, invalida sus cookies: Identity cierra cada
         // sesión abierta la próxima vez que la valida, en hasta 30 minutos.
         var resultado = cerrarSesiones
             ? await _userManager.UpdateSecurityStampAsync(cuenta)

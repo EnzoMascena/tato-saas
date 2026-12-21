@@ -31,10 +31,8 @@ public sealed class AltaUsuario
         var usuario = Usuario.Crear(solicitud.Email, solicitud.Nombre);
         var integrante = Integrante.Crear(solicitud.EstudioId, usuario.Id, solicitud.Roles);
 
-        // Todo Tatuador tiene su perfil: es lo que muestra el blog (doc 07).
-        var perfilTatuador = integrante.Roles.HasFlag(Rol.Tatuador)
-            ? Tatuador.Crear(integrante, solicitud.NombreArtistico ?? string.Empty, instagram: solicitud.Instagram)
-            : null;
+        if (integrante.Roles == Rol.Tatuador)
+            return ResultadoAlta.Fallido(["La cuenta de un tatuador se crea con alta-tatuador (D-79)."]);
 
         if (await _registro.ObtenerEstudioAsync(solicitud.EstudioId, cancellationToken) is not { } estudio)
             return ResultadoAlta.Fallido([$"No existe un estudio con el Id {solicitud.EstudioId}."]);
@@ -42,17 +40,11 @@ public sealed class AltaUsuario
         if (estudio.Tipo == TipoEspacio.Tatuador)
             return ResultadoAlta.Fallido([$"«{estudio.Nombre}» es de un tatuador, que tiene una sola cuenta (D-79)."]);
 
-        return await _registro.AgregarUsuarioAsync(usuario, integrante, perfilTatuador, contrasenia, cancellationToken);
+        return await _registro.AgregarUsuarioAsync(usuario, integrante, contrasenia, cancellationToken);
     }
 }
 
 /// <summary>
-/// Datos de un usuario nuevo. NombreArtistico e Instagram solo se usan si tiene el rol Tatuador.
+/// Datos de un usuario nuevo de un estudio.
 /// </summary>
-public sealed record SolicitudAltaUsuario(
-    Guid EstudioId,
-    string Email,
-    string Nombre,
-    Rol Roles,
-    string? NombreArtistico = null,
-    string? Instagram = null);
+public sealed record SolicitudAltaUsuario(Guid EstudioId, string Email, string Nombre, Rol Roles);

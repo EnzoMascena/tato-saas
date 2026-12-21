@@ -79,8 +79,8 @@ public static class ComandosEstudios
         var email = Preguntar("Email");
         var nombre = Preguntar("Nombre");
 
-        // Enum.TryParse acepta varios roles separados por coma, por ejemplo "Duenio, Tatuador".
-        var textoRoles = Preguntar("Roles (Duenio, Tatuador, Administrativo; separados por coma)");
+        // Enum.TryParse acepta varios roles separados por coma, por ejemplo "Duenio, Administrativo".
+        var textoRoles = Preguntar("Roles (Duenio, Administrativo; separados por coma)");
 
         if (!Enum.TryParse<Rol>(textoRoles, ignoreCase: true, out var roles))
         {
@@ -88,19 +88,10 @@ public static class ComandosEstudios
             return 1;
         }
 
-        string? nombreArtistico = null;
-        string? instagram = null;
-
-        if (roles.HasFlag(Rol.Tatuador))
-        {
-            nombreArtistico = Preguntar("Nombre artístico");
-            instagram = PreguntarOpcional("Instagram (Enter para omitir)");
-        }
-
         if (PedirContrasenia(servicios) is not { } contrasenia)
             return 1;
 
-        var solicitud = new SolicitudAltaUsuario(estudioId, email, nombre, roles, nombreArtistico, instagram);
+        var solicitud = new SolicitudAltaUsuario(estudioId, email, nombre, roles);
         var resultado = await servicios.GetRequiredService<AltaUsuario>().EjecutarAsync(solicitud, contrasenia);
 
         return Informar(resultado, "Usuario creado: ya puede iniciar sesión.");
@@ -225,9 +216,8 @@ public static class ComandosEstudios
         var nombre = PreguntarOpcional($"Nombre (Enter para dejar «{actual.Nombre}»)");
         // La cuenta de un tatuador no tiene roles para elegir (D-79).
         var textoRoles = actual.Tipo == TipoEspacio.Tatuador ? null : PreguntarOpcional(
-            $"Roles: Duenio, Tatuador, Administrativo, separados por coma (Enter para dejar «{actual.Roles}»)");
+            $"Roles: Duenio, Administrativo, separados por coma (Enter para dejar «{actual.Roles}»)");
         Rol? roles = null;
-        string? nombreArtistico = null;
 
         if (textoRoles is not null)
         {
@@ -238,14 +228,10 @@ public static class ComandosEstudios
             }
 
             roles = rolesNuevos;
-
-            // Todo Tatuador tiene su perfil: si recién pasa a serlo, puede que haya que crearlo.
-            if (rolesNuevos.HasFlag(Rol.Tatuador) && !actual.Roles.HasFlag(Rol.Tatuador))
-                nombreArtistico = PreguntarOpcional("Nombre artístico (Enter si ya tenía perfil de tatuador)");
         }
 
         var resultado = await administracion.EditarUsuarioAsync(
-            actual.Email, new CambiosUsuario(emailNuevo, nombre, roles, nombreArtistico));
+            actual.Email, new CambiosUsuario(emailNuevo, nombre, roles));
 
         return Informar(resultado, "Usuario actualizado. Si tenía la sesión abierta, ve los cambios en hasta 30 minutos.");
     }

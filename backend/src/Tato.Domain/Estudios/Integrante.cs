@@ -3,7 +3,7 @@ using Tato.Domain.Comun;
 namespace Tato.Domain.Estudios;
 
 /// <summary>
-/// Un usuario que es parte de un estudio, con los roles que tiene ahí (D-03, D-78).
+/// Un usuario que es parte de un espacio, con los roles que tiene ahí (D-03, D-78).
 /// </summary>
 public sealed class Integrante : IPerteneceAEstudio
 {
@@ -45,7 +45,7 @@ public sealed class Integrante : IPerteneceAEstudio
     }
 
     /// <summary>
-    /// Valida que los roles cumplan con las reglas de negocio (D-03).
+    /// Valida que los roles cumplan con las reglas de negocio (D-03, D-79).
     /// </summary>
     private static void ValidarRoles(Rol roles)
     {
@@ -56,13 +56,8 @@ public sealed class Integrante : IPerteneceAEstudio
         if ((roles & ~RolesValidos) != 0)
             throw new ArgumentException("El usuario tiene un rol desconocido.", nameof(roles));
 
-        bool esDuenio = roles.HasFlag(Rol.Duenio);
-        bool esTatuador = roles.HasFlag(Rol.Tatuador);
-        bool esAdministrativo = roles.HasFlag(Rol.Administrativo);
-
-        // Si no es Dueño, no puede ser Tatuador y Administrativo juntos.
-        if (!esDuenio && esTatuador && esAdministrativo)
-            throw new ArgumentException(
-                "Un usuario que no es Dueño no puede ser Tatuador y Administrativo a la vez.", nameof(roles));
+        // Una cuenta es de un estudio o de un tatuador, nunca de los dos.
+        if (roles.HasFlag(Rol.Tatuador) && roles != Rol.Tatuador)
+            throw new ArgumentException("El rol Tatuador no se combina con otro.", nameof(roles));
     }
 }
