@@ -145,6 +145,24 @@ namespace Tato.Infrastructure.Persistencia.Migraciones
                     b.ToTable("Estudios", (string)null);
                 });
 
+            modelBuilder.Entity("Tato.Domain.Estudios.Integrante", b =>
+                {
+                    b.Property<Guid>("EstudioId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("UsuarioId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Roles")
+                        .HasColumnType("int");
+
+                    b.HasKey("EstudioId", "UsuarioId");
+
+                    b.HasIndex("UsuarioId");
+
+                    b.ToTable("Integrantes", (string)null);
+                });
+
             modelBuilder.Entity("Tato.Domain.Estudios.Tatuador", b =>
                 {
                     b.Property<Guid>("Id")
@@ -597,6 +615,21 @@ namespace Tato.Infrastructure.Persistencia.Migraciones
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Tato.Domain.Estudios.Integrante", b =>
+                {
+                    b.HasOne("Tato.Domain.Estudios.Estudio", null)
+                        .WithMany()
+                        .HasForeignKey("EstudioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Tato.Domain.Estudios.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 

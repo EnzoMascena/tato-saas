@@ -36,6 +36,11 @@ public sealed class TatoDbContext : IdentityUserContext<CuentaUsuario, Guid>
 
     public DbSet<Usuario> Usuarios => Set<Usuario>();
 
+    /// <summary>
+    /// En qué estudio está cada usuario, y con qué roles (D-78).
+    /// </summary>
+    public DbSet<Integrante> Integrantes => Set<Integrante>();
+
     public DbSet<Tatuador> Tatuadores => Set<Tatuador>();
 
     public DbSet<Estilo> Estilos => Set<Estilo>();
