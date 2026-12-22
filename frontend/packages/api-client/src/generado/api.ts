@@ -46,6 +46,12 @@ export const EstadoPublicacion = {
   Oculta: 'Oculta',
 } as const;
 
+export interface EstudioDelTatuador {
+  estudioId: string;
+  nombre: string;
+  seSumoEn: string;
+}
+
 export interface FotoDePublicacion {
   id: string;
   orden: number;
@@ -64,6 +70,16 @@ export interface FotoSubida {
 }
 
 export type IFormFile = Blob;
+
+export interface InvitacionGenerada {
+  codigo: string;
+  venceEn: string;
+}
+
+export interface InvitacionParaAceptar {
+  estudio: string;
+  venceEn: string;
+}
 
 export type LugarFotoPagina = typeof LugarFotoPagina[keyof typeof LugarFotoPagina];
 
@@ -280,6 +296,10 @@ export interface SolicitudEditarPublicacion {
   version: string;
 }
 
+export interface SolicitudInvitacion {
+  codigo: string;
+}
+
 export interface SolicitudLogin {
   email: string;
   password: string;
@@ -341,6 +361,12 @@ export const TamanioFoto = {
   Galeria: 'Galeria',
   Detalle: 'Detalle',
 } as const;
+
+export interface TatuadorDelEstudio {
+  usuarioId: string;
+  nombre: string;
+  seSumoEn: string;
+}
 
 export interface TokenAntiforgeryRespuesta {
   token: string;
@@ -2964,3 +2990,537 @@ export function useObtenerUsuarioActual<TData = Awaited<ReturnType<typeof obtene
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+
+
+
+
+
+
+export const getVerInvitacionUrl = () => {
+
+
+
+
+  return `/api/invitaciones/ver`
+}
+
+export const verInvitacion = async (solicitudInvitacion: SolicitudInvitacion, options?: Parameters<typeof pedirApi>[1]): Promise<InvitacionParaAceptar> => {
+
+  return pedirApi<InvitacionParaAceptar>(getVerInvitacionUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(solicitudInvitacion)
+  }
+);}
+
+
+
+
+
+export const getVerInvitacionMutationKey = () => ['verInvitacion'] as const;
+
+export const getVerInvitacionMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verInvitacion>>, TError,VerInvitacionMutationVariables, TContext>, request?: SecondParameter<typeof pedirApi>}
+): UseMutationOptions<Awaited<ReturnType<typeof verInvitacion>>, TError,VerInvitacionMutationVariables, TContext> => {
+
+const mutationKey = getVerInvitacionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof verInvitacion>>, VerInvitacionMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  verInvitacion(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type VerInvitacionMutationResult = NonNullable<Awaited<ReturnType<typeof verInvitacion>>>
+    export type VerInvitacionMutationBody = SolicitudInvitacion
+    export type VerInvitacionMutationError = ErrorType<unknown>
+    export type VerInvitacionMutationVariables = {data: SolicitudInvitacion}
+
+    export const useVerInvitacion = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verInvitacion>>, TError,VerInvitacionMutationVariables, TContext>, request?: SecondParameter<typeof pedirApi>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof verInvitacion>>,
+        TError,
+        VerInvitacionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getVerInvitacionMutationOptions(options), queryClient);
+    }
+
+export const getAceptarInvitacionUrl = () => {
+
+
+
+
+  return `/api/invitaciones/aceptar`
+}
+
+export const aceptarInvitacion = async (solicitudInvitacion: SolicitudInvitacion, options?: Parameters<typeof pedirApi>[1]): Promise<void> => {
+
+  return pedirApi<void>(getAceptarInvitacionUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(solicitudInvitacion)
+  }
+);}
+
+
+
+
+
+export const getAceptarInvitacionMutationKey = () => ['aceptarInvitacion'] as const;
+
+export const getAceptarInvitacionMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof aceptarInvitacion>>, TError,AceptarInvitacionMutationVariables, TContext>, request?: SecondParameter<typeof pedirApi>}
+): UseMutationOptions<Awaited<ReturnType<typeof aceptarInvitacion>>, TError,AceptarInvitacionMutationVariables, TContext> => {
+
+const mutationKey = getAceptarInvitacionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof aceptarInvitacion>>, AceptarInvitacionMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  aceptarInvitacion(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AceptarInvitacionMutationResult = NonNullable<Awaited<ReturnType<typeof aceptarInvitacion>>>
+    export type AceptarInvitacionMutationBody = SolicitudInvitacion
+    export type AceptarInvitacionMutationError = ErrorType<unknown>
+    export type AceptarInvitacionMutationVariables = {data: SolicitudInvitacion}
+
+    export const useAceptarInvitacion = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof aceptarInvitacion>>, TError,AceptarInvitacionMutationVariables, TContext>, request?: SecondParameter<typeof pedirApi>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof aceptarInvitacion>>,
+        TError,
+        AceptarInvitacionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAceptarInvitacionMutationOptions(options), queryClient);
+    }
+
+export const getListarMisEstudiosUrl = () => {
+
+
+
+
+  return `/api/estudios`
+}
+
+export const listarMisEstudios = async ( options?: Parameters<typeof pedirApi>[1]): Promise<EstudioDelTatuador[]> => {
+
+  return pedirApi<EstudioDelTatuador[]>(getListarMisEstudiosUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListarMisEstudiosQueryKey = () => {
+    return [
+    `/api/estudios`
+    ] as const;
+    }
+
+
+export const getListarMisEstudiosQueryOptions = <TData = Awaited<ReturnType<typeof listarMisEstudios>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarMisEstudios>>, TError, TData>>, request?: SecondParameter<typeof pedirApi>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListarMisEstudiosQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listarMisEstudios>>> = ({ signal }) => listarMisEstudios({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listarMisEstudios>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListarMisEstudiosQueryResult = NonNullable<Awaited<ReturnType<typeof listarMisEstudios>>>
+export type ListarMisEstudiosQueryError = ErrorType<unknown>
+
+
+export function useListarMisEstudios<TData = Awaited<ReturnType<typeof listarMisEstudios>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarMisEstudios>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listarMisEstudios>>,
+          TError,
+          Awaited<ReturnType<typeof listarMisEstudios>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof pedirApi>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListarMisEstudios<TData = Awaited<ReturnType<typeof listarMisEstudios>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarMisEstudios>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listarMisEstudios>>,
+          TError,
+          Awaited<ReturnType<typeof listarMisEstudios>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof pedirApi>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListarMisEstudios<TData = Awaited<ReturnType<typeof listarMisEstudios>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarMisEstudios>>, TError, TData>>, request?: SecondParameter<typeof pedirApi>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListarMisEstudios<TData = Awaited<ReturnType<typeof listarMisEstudios>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarMisEstudios>>, TError, TData>>, request?: SecondParameter<typeof pedirApi>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListarMisEstudiosQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getIrmeDelEstudioUrl = (estudioId: string,) => {
+
+
+
+
+  return `/api/estudios/${estudioId}/irme`
+}
+
+export const irmeDelEstudio = async (estudioId: string, options?: Parameters<typeof pedirApi>[1]): Promise<void> => {
+
+  return pedirApi<void>(getIrmeDelEstudioUrl(estudioId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getIrmeDelEstudioMutationKey = () => ['irmeDelEstudio'] as const;
+
+export const getIrmeDelEstudioMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof irmeDelEstudio>>, TError,IrmeDelEstudioMutationVariables, TContext>, request?: SecondParameter<typeof pedirApi>}
+): UseMutationOptions<Awaited<ReturnType<typeof irmeDelEstudio>>, TError,IrmeDelEstudioMutationVariables, TContext> => {
+
+const mutationKey = getIrmeDelEstudioMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof irmeDelEstudio>>, IrmeDelEstudioMutationVariables> = (props) => {
+          const {estudioId} = props ?? {};
+
+          return  irmeDelEstudio(estudioId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type IrmeDelEstudioMutationResult = NonNullable<Awaited<ReturnType<typeof irmeDelEstudio>>>
+
+    export type IrmeDelEstudioMutationError = ErrorType<unknown>
+    export type IrmeDelEstudioMutationVariables = {estudioId: string}
+
+    export const useIrmeDelEstudio = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof irmeDelEstudio>>, TError,IrmeDelEstudioMutationVariables, TContext>, request?: SecondParameter<typeof pedirApi>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof irmeDelEstudio>>,
+        TError,
+        IrmeDelEstudioMutationVariables,
+        TContext
+      > => {
+      return useMutation(getIrmeDelEstudioMutationOptions(options), queryClient);
+    }
+
+export const getListarTatuadoresUrl = () => {
+
+
+
+
+  return `/api/tatuadores`
+}
+
+export const listarTatuadores = async ( options?: Parameters<typeof pedirApi>[1]): Promise<TatuadorDelEstudio[]> => {
+
+  return pedirApi<TatuadorDelEstudio[]>(getListarTatuadoresUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListarTatuadoresQueryKey = () => {
+    return [
+    `/api/tatuadores`
+    ] as const;
+    }
+
+
+export const getListarTatuadoresQueryOptions = <TData = Awaited<ReturnType<typeof listarTatuadores>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarTatuadores>>, TError, TData>>, request?: SecondParameter<typeof pedirApi>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListarTatuadoresQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listarTatuadores>>> = ({ signal }) => listarTatuadores({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listarTatuadores>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListarTatuadoresQueryResult = NonNullable<Awaited<ReturnType<typeof listarTatuadores>>>
+export type ListarTatuadoresQueryError = ErrorType<unknown>
+
+
+export function useListarTatuadores<TData = Awaited<ReturnType<typeof listarTatuadores>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarTatuadores>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listarTatuadores>>,
+          TError,
+          Awaited<ReturnType<typeof listarTatuadores>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof pedirApi>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListarTatuadores<TData = Awaited<ReturnType<typeof listarTatuadores>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarTatuadores>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listarTatuadores>>,
+          TError,
+          Awaited<ReturnType<typeof listarTatuadores>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof pedirApi>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListarTatuadores<TData = Awaited<ReturnType<typeof listarTatuadores>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarTatuadores>>, TError, TData>>, request?: SecondParameter<typeof pedirApi>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListarTatuadores<TData = Awaited<ReturnType<typeof listarTatuadores>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarTatuadores>>, TError, TData>>, request?: SecondParameter<typeof pedirApi>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListarTatuadoresQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getInvitarTatuadorUrl = () => {
+
+
+
+
+  return `/api/tatuadores/invitaciones`
+}
+
+export const invitarTatuador = async ( options?: Parameters<typeof pedirApi>[1]): Promise<InvitacionGenerada> => {
+
+  return pedirApi<InvitacionGenerada>(getInvitarTatuadorUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getInvitarTatuadorMutationKey = () => ['invitarTatuador'] as const;
+
+export const getInvitarTatuadorMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof invitarTatuador>>, TError,void, TContext>, request?: SecondParameter<typeof pedirApi>}
+): UseMutationOptions<Awaited<ReturnType<typeof invitarTatuador>>, TError,void, TContext> => {
+
+const mutationKey = getInvitarTatuadorMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof invitarTatuador>>, void> = () => {
+
+
+          return  invitarTatuador(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type InvitarTatuadorMutationResult = NonNullable<Awaited<ReturnType<typeof invitarTatuador>>>
+
+    export type InvitarTatuadorMutationError = ErrorType<unknown>
+
+
+    export const useInvitarTatuador = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof invitarTatuador>>, TError,void, TContext>, request?: SecondParameter<typeof pedirApi>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof invitarTatuador>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getInvitarTatuadorMutationOptions(options), queryClient);
+    }
+
+export const getSacarTatuadorUrl = (usuarioId: string,) => {
+
+
+
+
+  return `/api/tatuadores/${usuarioId}/sacar`
+}
+
+export const sacarTatuador = async (usuarioId: string, options?: Parameters<typeof pedirApi>[1]): Promise<void> => {
+
+  return pedirApi<void>(getSacarTatuadorUrl(usuarioId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getSacarTatuadorMutationKey = () => ['sacarTatuador'] as const;
+
+export const getSacarTatuadorMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sacarTatuador>>, TError,SacarTatuadorMutationVariables, TContext>, request?: SecondParameter<typeof pedirApi>}
+): UseMutationOptions<Awaited<ReturnType<typeof sacarTatuador>>, TError,SacarTatuadorMutationVariables, TContext> => {
+
+const mutationKey = getSacarTatuadorMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sacarTatuador>>, SacarTatuadorMutationVariables> = (props) => {
+          const {usuarioId} = props ?? {};
+
+          return  sacarTatuador(usuarioId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SacarTatuadorMutationResult = NonNullable<Awaited<ReturnType<typeof sacarTatuador>>>
+
+    export type SacarTatuadorMutationError = ErrorType<unknown>
+    export type SacarTatuadorMutationVariables = {usuarioId: string}
+
+    export const useSacarTatuador = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sacarTatuador>>, TError,SacarTatuadorMutationVariables, TContext>, request?: SecondParameter<typeof pedirApi>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof sacarTatuador>>,
+        TError,
+        SacarTatuadorMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSacarTatuadorMutationOptions(options), queryClient);
+    }

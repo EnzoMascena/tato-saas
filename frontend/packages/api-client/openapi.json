@@ -1798,6 +1798,245 @@
           }
         }
       }
+    },
+    "/api/invitaciones/ver": {
+      "post": {
+        "tags": [
+          "EstudiosDelTatuador"
+        ],
+        "operationId": "verInvitacion",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudInvitacion"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudInvitacion"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudInvitacion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitacionParaAceptar"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitacionParaAceptar"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitacionParaAceptar"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/invitaciones/aceptar": {
+      "post": {
+        "tags": [
+          "EstudiosDelTatuador"
+        ],
+        "operationId": "aceptarInvitacion",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudInvitacion"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudInvitacion"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudInvitacion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/estudios": {
+      "get": {
+        "tags": [
+          "EstudiosDelTatuador"
+        ],
+        "operationId": "listarMisEstudios",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EstudioDelTatuador"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EstudioDelTatuador"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EstudioDelTatuador"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/estudios/{estudioId}/irme": {
+      "post": {
+        "tags": [
+          "EstudiosDelTatuador"
+        ],
+        "operationId": "irmeDelEstudio",
+        "parameters": [
+          {
+            "name": "estudioId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/tatuadores": {
+      "get": {
+        "tags": [
+          "Tatuadores"
+        ],
+        "operationId": "listarTatuadores",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TatuadorDelEstudio"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TatuadorDelEstudio"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TatuadorDelEstudio"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tatuadores/invitaciones": {
+      "post": {
+        "tags": [
+          "Tatuadores"
+        ],
+        "operationId": "invitarTatuador",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitacionGenerada"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitacionGenerada"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitacionGenerada"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tatuadores/{usuarioId}/sacar": {
+      "post": {
+        "tags": [
+          "Tatuadores"
+        ],
+        "operationId": "sacarTatuador",
+        "parameters": [
+          {
+            "name": "usuarioId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1834,6 +2073,27 @@
           "Publicada",
           "Oculta"
         ]
+      },
+      "EstudioDelTatuador": {
+        "required": [
+          "estudioId",
+          "nombre",
+          "seSumoEn"
+        ],
+        "type": "object",
+        "properties": {
+          "estudioId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "seSumoEn": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
       },
       "FotoConMedidas": {
         "required": [
@@ -1917,6 +2177,38 @@
       "IFormFile": {
         "type": "string",
         "format": "binary"
+      },
+      "InvitacionGenerada": {
+        "required": [
+          "codigo",
+          "venceEn"
+        ],
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "type": "string"
+          },
+          "venceEn": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "InvitacionParaAceptar": {
+        "required": [
+          "estudio",
+          "venceEn"
+        ],
+        "type": "object",
+        "properties": {
+          "estudio": {
+            "type": "string"
+          },
+          "venceEn": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
       },
       "LugarFotoPagina": {
         "enum": [
@@ -2682,6 +2974,17 @@
           }
         }
       },
+      "SolicitudInvitacion": {
+        "required": [
+          "codigo"
+        ],
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "type": "string"
+          }
+        }
+      },
       "SolicitudLogin": {
         "required": [
           "email",
@@ -2861,6 +3164,27 @@
           "Detalle"
         ]
       },
+      "TatuadorDelEstudio": {
+        "required": [
+          "usuarioId",
+          "nombre",
+          "seSumoEn"
+        ],
+        "type": "object",
+        "properties": {
+          "usuarioId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "seSumoEn": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "TipoPublicacion": {
         "enum": [
           "Trabajo",
@@ -2954,6 +3278,12 @@
     },
     {
       "name": "Autenticacion"
+    },
+    {
+      "name": "EstudiosDelTatuador"
+    },
+    {
+      "name": "Tatuadores"
     }
   ]
 }

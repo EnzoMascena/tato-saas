@@ -1,10 +1,12 @@
 using System.Net;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Tato.Application.Estudios;
 using Tato.Domain.Estudios;
 using Tato.Infrastructure.Estudios;
+using Tato.Infrastructure.Persistencia;
 using Tato.IntegrationTests.Api;
 
 namespace Tato.IntegrationTests.Estudios;
@@ -129,12 +131,8 @@ public sealed class AdministracionPorConsolaTests : IClassFixture<ApiFixture>
         // Act
         await AdminAsync(a => a.EditarUsuarioAsync(cuenta.Email, new CambiosUsuario(Roles: Rol.Administrativo)));
 
-        // Assert: los claims que van en la cookie, sin login por HTTP para no gastar el límite de 5 por minuto.
-        using var alcance = _api.Servicios.CreateScope();
-        var cuentaIdentity = await alcance.ServiceProvider.GetRequiredService<UserManager<CuentaUsuario>>()
-            .FindByEmailAsync(cuenta.Email);
-        var sesion = await alcance.ServiceProvider.GetRequiredService<IUserClaimsPrincipalFactory<CuentaUsuario>>()
-            .CreateAsync(cuentaIdentity!);
+        // Assert
+        var sesion = await SesionAsync(cuenta.Email);
 
         Assert.Equal(cuenta.EstudioId.ToString(), sesion.FindFirst(ClaimsTato.EstudioId)?.Value);
         Assert.True(sesion.IsInRole(nameof(Rol.Administrativo)));
@@ -208,6 +206,30 @@ public sealed class AdministracionPorConsolaTests : IClassFixture<ApiFixture>
         Assert.False(otraCuenta.Exito);
         Assert.False(otrosRoles.Exito);
         Assert.Equal(Rol.Duenio, Assert.Single(await AdminAsync(a => a.ListarUsuariosAsync(espacioId))).Roles);
+    }
+
+    [Fact]
+    public async Task UnTatuadorQueEstaEnUnEstudio_IniciaSesionEnSuEspacio_YSeAdministraIgual()
+    {
+        // Arrange: un tatuador que además se sumó a un estudio (D-78).
+        var (email, _) = await AltaTatuadorAsync(Guid.NewGuid().ToString("N"));
+        var espacioId = (await AdminAsync(a => a.ListarUsuariosAsync(estudioId: null))).Single(u => u.Email == email).EstudioId;
+        var estudio = await _api.CrearDuenioAsync();
+        await SumarComoTatuadorAsync(email, estudio.EstudioId);
+
+        // Act
+        var sesion = await SesionAsync(email);
+        var otrosRoles = await AdminAsync(a => a.EditarUsuarioAsync(email, new CambiosUsuario(Roles: Rol.Administrativo)));
+
+        // Assert: entra a su espacio, nunca al del estudio, y sigue siendo la cuenta de un tatuador (D-79).
+        Assert.Equal(espacioId.ToString(), sesion.FindFirst(ClaimsTato.EstudioId)?.Value);
+        Assert.True(sesion.IsInRole(nameof(Rol.Duenio)));
+        Assert.False(sesion.IsInRole(nameof(Rol.Tatuador)));
+        Assert.True(sesion.HasClaim(c => c.Type == ClaimsTato.EsTatuador));
+        Assert.False(otrosRoles.Exito);
+        Assert.Equal(
+            Rol.Tatuador,
+            (await AdminAsync(a => a.ListarUsuariosAsync(estudio.EstudioId))).Single(u => u.Email == email).Roles);
     }
 
     [Fact]
@@ -318,6 +340,29 @@ public sealed class AdministracionPorConsolaTests : IClassFixture<ApiFixture>
         var resultado = await alcance.ServiceProvider.GetRequiredService<AltaTatuador>()
             .EjecutarAsync(email, "Nico", "piloto", contrasenia);
         return (email, resultado);
+    }
+
+    /// <summary>
+    /// Los claims que van en la cookie, sin login por HTTP para no gastar el límite de 5 por minuto.
+    /// </summary>
+    private async Task<ClaimsPrincipal> SesionAsync(string email)
+    {
+        using var alcance = _api.Servicios.CreateScope();
+        var cuenta = await alcance.ServiceProvider.GetRequiredService<UserManager<CuentaUsuario>>().FindByEmailAsync(email);
+        return await alcance.ServiceProvider.GetRequiredService<IUserClaimsPrincipalFactory<CuentaUsuario>>()
+            .CreateAsync(cuenta!);
+    }
+
+    /// <summary>
+    /// Suma la cuenta a un estudio como tatuador, directo en la base: sin sesión, como por consola.
+    /// </summary>
+    private async Task SumarComoTatuadorAsync(string email, Guid estudioId)
+    {
+        using var alcance = _api.Servicios.CreateScope();
+        var cuenta = await alcance.ServiceProvider.GetRequiredService<UserManager<CuentaUsuario>>().FindByEmailAsync(email);
+        var contexto = alcance.ServiceProvider.GetRequiredService<TatoDbContext>();
+        contexto.Integrantes.Add(Integrante.Crear(estudioId, cuenta!.Id, Rol.Tatuador, DateTimeOffset.UtcNow));
+        await contexto.SaveChangesAsync();
     }
 
     private async Task<string?> SelloDeSeguridadAsync(string email)

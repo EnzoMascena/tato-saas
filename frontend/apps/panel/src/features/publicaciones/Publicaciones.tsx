@@ -10,6 +10,7 @@ import { Eye, Pin } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { elegido } from '@/lib/elegido'
+import { fechaYHora } from '@/lib/fechas'
 import { cn } from '@/lib/utils'
 import { Opciones } from '@/components/Opciones'
 
@@ -26,17 +27,7 @@ const tipos = [
   { valor: TipoPublicacion.Blog, nombre: 'Blog' },
 ]
 
-// shortcut: la hora de Argentina para todos (D-43); si hay estudios en otra zona, que yo traiga la del estudio.
 const formatoNumero = new Intl.NumberFormat('es-AR')
-const formatoFecha = new Intl.DateTimeFormat('es-AR', {
-  timeZone: 'America/Argentina/Buenos_Aires',
-  day: '2-digit',
-  month: '2-digit',
-  year: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-  hourCycle: 'h23',
-})
 
 /**
  * «Mis publicaciones» (doc 07, 8): las de su página, de la modificada más recientemente a la más vieja. Los filtros van en
@@ -162,7 +153,7 @@ function Tarjeta({ publicacion }: { publicacion: PublicacionResumen }) {
           {publicacion.tipo} · {publicacion.estado}
         </span>
         <span className="text-xs text-muted-foreground">
-          Modificada el {formatoFecha.format(new Date(publicacion.actualizadaEn)).replace(',', '')}
+          Modificada el {fechaYHora(publicacion.actualizadaEn)}
         </span>
       </span>
     </Link>

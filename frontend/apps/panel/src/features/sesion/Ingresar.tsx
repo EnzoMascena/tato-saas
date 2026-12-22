@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useQueryClient } from '@tanstack/react-query'
 import { useIniciarSesion, type ErrorApi } from '@tato/api-client'
 import { useForm } from 'react-hook-form'
-import { Navigate } from 'react-router'
+import { Navigate, useLocation } from 'react-router'
 import { z } from 'zod'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -27,10 +27,13 @@ function mensajeDeError(error: ErrorApi) {
 }
 
 /**
- * Inicio de sesión (doc 07, 8). En la versión 1 no hay «Olvidé mi contraseña». Con sesión, va a las publicaciones.
+ * Inicio de sesión (doc 07, 8). En la versión 1 no hay «Olvidé mi contraseña». Con sesión, vuelve a la ruta que se
+ * pidió sin sesión (RutaProtegida), o va a las publicaciones.
  */
 export function Ingresar() {
   const sesion = useSesion()
+  // Solo una ruta del panel: la pone RutaProtegida, nunca la dirección, así que no lleva a otro sitio.
+  const volverA = (useLocation().state as { volverA?: string } | null)?.volverA
   const cliente = useQueryClient()
   // Al entrar se vuelve a pedir la sesión, que trae el token antiforgery nuevo: el anterior ya no sirve.
   const login = useIniciarSesion({
@@ -46,7 +49,7 @@ export function Ingresar() {
 
   if (sesion.isError) return <SinConexion reintentar={() => void sesion.refetch()} />
 
-  if (sesion.data) return <Navigate to="/publicaciones" replace />
+  if (sesion.data) return <Navigate to={volverA ?? '/publicaciones'} replace />
 
   return (
     <main className="mx-auto flex max-w-sm flex-col gap-6 p-4 pt-12 md:mt-16 md:rounded-xl md:border md:p-8">

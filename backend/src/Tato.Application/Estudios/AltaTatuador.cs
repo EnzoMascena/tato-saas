@@ -9,10 +9,12 @@ namespace Tato.Application.Estudios;
 public sealed class AltaTatuador
 {
     private readonly IRegistroEstudios _registro;
+    private readonly TimeProvider _reloj;
 
-    public AltaTatuador(IRegistroEstudios registro)
+    public AltaTatuador(IRegistroEstudios registro, TimeProvider reloj)
     {
         _registro = registro;
+        _reloj = reloj;
     }
 
     /// <summary>
@@ -29,7 +31,7 @@ public sealed class AltaTatuador
     {
         var usuario = Usuario.Crear(email, nombre);
         var espacio = Estudio.Crear(usuario.Nombre, plan, tipo: TipoEspacio.Tatuador);
-        var integrante = Integrante.Crear(espacio.Id, usuario.Id, Rol.Duenio);
+        var integrante = Integrante.Crear(espacio.Id, usuario.Id, Rol.Duenio, _reloj.GetUtcNow());
 
         return await _registro.AgregarTatuadorAsync(
             espacio,

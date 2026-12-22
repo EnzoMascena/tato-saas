@@ -48,6 +48,34 @@ describe('la barra del panel', () => {
   })
 })
 
+describe('las secciones de cada cuenta (D-78, D-79)', () => {
+  const secciones = () => screen.getAllByRole('link').map((link) => link.textContent)
+
+  it('«Tatuadores» es solo de la cuenta de un estudio, para un Dueño', async () => {
+    abrir('/publicaciones', duenio, { 'GET /api/publicaciones': sinPublicaciones })
+    await screen.findByRole('link', { name: 'Tatuadores' })
+
+    for (const otro of [administrativo, artista]) {
+      cleanup()
+      abrir('/publicaciones', otro, { 'GET /api/publicaciones': sinPublicaciones })
+      await screen.findByRole('link', { name: 'Mi página' })
+      expect(secciones()).not.toContain('Tatuadores')
+    }
+  })
+
+  it('«Estudios» es solo de la cuenta de un tatuador', async () => {
+    abrir('/publicaciones', artista, { 'GET /api/publicaciones': sinPublicaciones })
+    await screen.findByRole('link', { name: 'Estudios' })
+
+    for (const otro of [duenio, administrativo]) {
+      cleanup()
+      abrir('/publicaciones', otro, { 'GET /api/publicaciones': sinPublicaciones })
+      await screen.findByRole('link', { name: 'Mi página' })
+      expect(secciones()).not.toContain('Estudios')
+    }
+  })
+})
+
 describe('«Ver página» (D-80)', () => {
   it('abre su página en otra pestaña, y la marca de que viene del panel va solo al tocarlo', async () => {
     vi.stubEnv('VITE_URL_SITIO', 'https://tato.test/')

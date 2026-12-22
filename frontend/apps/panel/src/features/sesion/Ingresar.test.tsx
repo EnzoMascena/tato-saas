@@ -55,6 +55,16 @@ describe('inicio de sesión', () => {
     expect(api.mock.calls.filter(([url]) => url === '/api/auth/antiforgery')).toHaveLength(2)
   })
 
+  it('si se pidió una página sin sesión, después de entrar vuelve a esa página', async () => {
+    // Por ejemplo, el link de una invitación abierto en un celular sin la sesión iniciada (D-78).
+    apiConLogin(() => new Response(null, { status: 204 }))
+    renderizarPanel('/mi-pagina')
+
+    await completarYEntrar('ink@ejemplo.com', 'una contraseña larga')
+
+    await screen.findByRole('heading', { name: 'Mi página' })
+  })
+
   it('con 401, avisa que el email o la contraseña no son correctos', async () => {
     apiConLogin(() => json({ status: 401 }, 401))
     renderizarPanel('/ingresar')
