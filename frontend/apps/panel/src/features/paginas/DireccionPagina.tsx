@@ -1,8 +1,11 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { cambiarDireccion } from '@tato/api-client'
 import { useState, type FormEvent } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { baseDelSitio } from '@/lib/sitio'
+import { clavePaginaDeLaCuenta } from './usePaginaDeLaCuenta'
 import type { CacheDePagina } from './usePaginas'
 
 /**
@@ -22,9 +25,10 @@ export function DireccionPagina({
   ocupado: boolean
   trabajar: <T>(accion: () => Promise<T>) => Promise<T | undefined>
 }) {
+  const cliente = useQueryClient()
   const [cambiando, setCambiando] = useState(false)
   const [nueva, setNueva] = useState(direccion)
-  const base = ((import.meta.env.VITE_URL_SITIO as string | undefined) ?? '').replace(/\/$/, '')
+  const base = baseDelSitio()
 
   async function cambiar(evento: FormEvent) {
     evento.preventDefault()
@@ -38,6 +42,7 @@ export function DireccionPagina({
     if (!respuesta) return
 
     cache.parchear(() => ({ direccion: valor, version: respuesta.version }))
+    void cliente.invalidateQueries({ queryKey: clavePaginaDeLaCuenta })
     setCambiando(false)
   }
 

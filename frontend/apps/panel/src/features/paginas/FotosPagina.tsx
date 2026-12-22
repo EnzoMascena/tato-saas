@@ -9,7 +9,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { achicarFoto } from '@/lib/achicarFoto'
-import { claveFotoDePerfil } from './useFotoDePerfil'
+import { clavePaginaDeLaCuenta } from './usePaginaDeLaCuenta'
 import type { CacheDePagina } from './usePaginas'
 
 type Trabajar = <T>(accion: () => Promise<T>) => Promise<T | undefined>
@@ -86,7 +86,7 @@ function FotoDeLugar({
         const { id, version } = cache.actual()
         const subida = await subirFotoPagina(id, lugar, { archivo: achicada, version })
         cache.parchear(() => ({ ...conFoto(subida.foto), version: subida.version }))
-        void cliente.invalidateQueries({ queryKey: claveFotoDePerfil })
+        void cliente.invalidateQueries({ queryKey: clavePaginaDeLaCuenta })
       })
     } finally {
       setSubiendo(false)
@@ -100,7 +100,7 @@ function FotoDeLugar({
       const { id, version } = cache.actual()
       const respuesta = await quitarFotoPagina(id, lugar, { version })
       cache.parchear(() => ({ ...conFoto(null), version: respuesta.version }))
-      void cliente.invalidateQueries({ queryKey: claveFotoDePerfil })
+      void cliente.invalidateQueries({ queryKey: clavePaginaDeLaCuenta })
     })
   }
 

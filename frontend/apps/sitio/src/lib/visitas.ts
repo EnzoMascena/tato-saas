@@ -13,6 +13,32 @@ const llegada = {
   marca: new URLSearchParams(window.location.search).get('de')?.slice(0, 50) ?? null,
 }
 
+const DESDE_EL_PANEL = 'desde-el-panel'
+const UNA_HORA = 60 * 60 * 1000
+
+// «Ver página» abre el sitio con ?de=panel, y ese navegador no cuenta durante una hora (D-80). Se marca el navegador y
+// no la IP, que nunca se guarda (D-77). La marca sale de la dirección: si alguien la copia y la comparte, esas visitas
+// cuentan.
+if (llegada.marca === 'panel') {
+  try {
+    localStorage.setItem(DESDE_EL_PANEL, String(Date.now()))
+  } catch {
+    // Sin localStorage, no se puede marcar: cuenta como antes.
+  }
+
+  const sinMarca = new URL(window.location.href)
+  sinMarca.searchParams.delete('de')
+  window.history.replaceState(window.history.state, '', sinMarca)
+}
+
+function vieneDelPanel() {
+  try {
+    return Date.now() - Number(localStorage.getItem(DESDE_EL_PANEL)) < UNA_HORA
+  } catch {
+    return false
+  }
+}
+
 // Por si el navegador no deja guardar nada: al menos no se repite mientras no se recargue.
 const enMemoria = new Set<string>()
 
@@ -43,7 +69,7 @@ function esNueva(clave: string) {
  */
 export function useVisita(direccion: string, publicacionId: string | null, seVe: boolean) {
   useEffect(() => {
-    if (!seVe || !esNueva(publicacionId ?? direccion)) return
+    if (!seVe || vieneDelPanel() || !esNueva(publicacionId ?? direccion)) return
 
     const pedido = publicacionId
       ? registrarVisitaDePublicacion(direccion, publicacionId, llegada)

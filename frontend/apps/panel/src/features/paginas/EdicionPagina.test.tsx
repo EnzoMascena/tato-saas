@@ -7,6 +7,7 @@ import { abrirMiPagina, pagina } from './pruebasPagina'
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
 })
 
 const valor = (etiqueta: string) => (screen.getByLabelText(etiqueta) as HTMLInputElement).value
@@ -137,6 +138,29 @@ describe('mostrar u ocultar', () => {
       ['/api/paginas/pg1/mostrar', { version: 'v1' }],
       ['/api/paginas/pg1/ocultar', { version: 'v2' }],
     ])
+  })
+
+  it('al ocultarla, «Ver página» se va de la barra, y al mostrarla vuelve (D-80)', async () => {
+    vi.stubEnv('VITE_URL_SITIO', 'https://tato.test/')
+    let actual = pagina({ visible: true })
+    abrirMiPagina(artista, {
+      'GET /api/paginas': () => json([actual]),
+      'POST /api/paginas/pg1/ocultar': () => {
+        actual = { ...actual, visible: false, version: 'v2' }
+        return json({ version: 'v2' })
+      },
+      'POST /api/paginas/pg1/mostrar': () => {
+        actual = { ...actual, visible: true, version: 'v3' }
+        return json({ version: 'v3' })
+      },
+    })
+    await screen.findByRole('link', { name: /Ver página/ })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ocultar' }))
+    await waitFor(() => expect(screen.queryByRole('link', { name: /Ver página/ })).toBeNull())
+
+    fireEvent.click(screen.getByRole('button', { name: 'Mostrar en el sitio' }))
+    await screen.findByRole('link', { name: /Ver página/ })
   })
 
   it('si otra persona la cambió (409), lo avisa y no la muestra', async () => {

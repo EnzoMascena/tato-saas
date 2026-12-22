@@ -7,8 +7,11 @@ import {
   TipoPublicacion,
   type PublicacionDetalle,
 } from '@tato/api-client'
+import { ExternalLink } from 'lucide-react'
 import { useState } from 'react'
-import { Button } from '@/components/ui/button'
+import { LinkAlSitio } from '@/components/LinkAlSitio'
+import { Button, buttonVariants } from '@/components/ui/button'
+import { usePaginaDeLaCuenta } from '@/features/paginas/usePaginaDeLaCuenta'
 import type { CacheDePublicacion } from './useDetallePublicacion'
 
 /**
@@ -21,6 +24,8 @@ import type { CacheDePublicacion } from './useDetallePublicacion'
  *
  * Eliminar la borra con sus fotos y no se puede deshacer (D-65), así que pide confirmar. alEliminar: la pantalla se va a la
  * lista.
+ *
+ * Publicada, y con la página visible, se puede ver en el sitio (D-80).
  */
 export function AccionesPublicacion({
   detalle,
@@ -38,6 +43,7 @@ export function AccionesPublicacion({
   alEliminar: () => void
 }) {
   const [porEliminar, setPorEliminar] = useState(false)
+  const pagina = usePaginaDeLaCuenta()
   const publicada = detalle.estado === EstadoPublicacion.Publicada
   const pideConsentimiento = detalle.tipo === TipoPublicacion.Trabajo
 
@@ -100,9 +106,21 @@ export function AccionesPublicacion({
       )}
 
       {publicada ? (
-        <Button type="button" variant="outline" disabled={ocupado} onClick={() => void cambiarEstado(EstadoPublicacion.Oculta)}>
-          Ocultar
-        </Button>
+        <>
+          {/* Con la página oculta, el sitio diría que no existe. */}
+          {pagina?.visible && (
+            <LinkAlSitio
+              ruta={`/${pagina.direccion}/publicaciones/${detalle.id}`}
+              className={buttonVariants({ variant: 'outline' })}
+            >
+              <ExternalLink aria-hidden />
+              Verla en el sitio
+            </LinkAlSitio>
+          )}
+          <Button type="button" variant="outline" disabled={ocupado} onClick={() => void cambiarEstado(EstadoPublicacion.Oculta)}>
+            Ocultar
+          </Button>
+        </>
       ) : (
         <>
           {faltan.length > 0 && (
