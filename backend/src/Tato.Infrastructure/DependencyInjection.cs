@@ -42,6 +42,7 @@ public static class DependencyInjection
         services.AddScoped<IReferenciasDelEstudio, ReferenciasDelEstudio>();
         services.AddScoped<IRepositorioTatuadores, RepositorioTatuadores>();
         services.AddScoped<IConsultasTatuadores, ConsultasTatuadores>();
+        services.AddScoped<IRepositorioEstudiosDelTatuador, RepositorioEstudiosDelTatuador>();
         services.AddScoped<IConsultasPublicaciones, ConsultasPublicaciones>();
         services.AddSingleton(TimeProvider.System);
         services.AddScoped<IRepositorioPublicaciones, RepositorioPublicaciones>();

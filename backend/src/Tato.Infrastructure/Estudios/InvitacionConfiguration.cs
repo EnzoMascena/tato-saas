@@ -26,6 +26,9 @@ internal sealed class InvitacionConfiguration : IEntityTypeConfiguration<Invitac
         builder.Property(i => i.CreadaEn).IsRequired();
         builder.Property(i => i.VenceEn).IsRequired();
 
+        // Sirve una sola vez (RN-BLG-16): si dos la usan a la vez, el segundo UPDATE no la encuentra sin usar y falla.
+        builder.Property(i => i.UsadaEn).IsConcurrencyToken();
+
         // Sin cascada: los registros no se borran (RN-VIS-06).
         builder.HasOne<Estudio>()
             .WithMany()

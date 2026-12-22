@@ -36,7 +36,7 @@ public sealed class TatuadoresDelEstudioTests : IClassFixture<ApiFixture>
     public async Task Invitar_DevuelveElCodigoUnaSolaVez_YEnLaBaseQuedaSoloSuHuella()
     {
         // Arrange
-        var alkimya = await EstudioAsync();
+        var alkimya = await Cuentas.EstudioAsync(_api);
 
         // Act
         var generada = await ComoAsync(alkimya.Id, alkimya.Duenio, t => t.InvitarAsync());
@@ -55,8 +55,8 @@ public sealed class TatuadoresDelEstudioTests : IClassFixture<ApiFixture>
     public async Task SoloUnDuenioDeUnEstudio_GestionaSusTatuadores()
     {
         // Arrange
-        var alkimya = await EstudioAsync();
-        var nico = await TatuadorAsync("Nico");
+        var alkimya = await Cuentas.EstudioAsync(_api);
+        var nico = await Cuentas.TatuadorAsync(_api, "Nico");
         var administrativo = UsuarioFalso.Administrativo();
 
         // Act
@@ -81,11 +81,11 @@ public sealed class TatuadoresDelEstudioTests : IClassFixture<ApiFixture>
     public async Task Listar_TraeLosTatuadoresQueEstan_YNoLosQueSeFueronNiLosDeOtroEstudio()
     {
         // Arrange
-        var alkimya = await EstudioAsync();
-        var otro = await EstudioAsync();
-        var nico = await TatuadorAsync("Nico");
-        var emma = await TatuadorAsync("Emma");
-        var sofi = await TatuadorAsync("Sofi");
+        var alkimya = await Cuentas.EstudioAsync(_api);
+        var otro = await Cuentas.EstudioAsync(_api);
+        var nico = await Cuentas.TatuadorAsync(_api, "Nico");
+        var emma = await Cuentas.TatuadorAsync(_api, "Emma");
+        var sofi = await Cuentas.TatuadorAsync(_api, "Sofi");
         await SumarAsync(alkimya.Id, nico.UsuarioId);
         await SumarAsync(alkimya.Id, emma.UsuarioId);
         await SumarAsync(otro.Id, sofi.UsuarioId);
@@ -105,8 +105,8 @@ public sealed class TatuadoresDelEstudioTests : IClassFixture<ApiFixture>
     public async Task Sacar_NoLoBorra_QuedaCuandoSeFue()
     {
         // Arrange: el crédito de sus trabajos se mantiene porque sigue en la base (D-78).
-        var alkimya = await EstudioAsync();
-        var nico = await TatuadorAsync("Nico");
+        var alkimya = await Cuentas.EstudioAsync(_api);
+        var nico = await Cuentas.TatuadorAsync(_api, "Nico");
         await SumarAsync(alkimya.Id, nico.UsuarioId);
         _reloj.Avanzar(TimeSpan.FromDays(3));
 
@@ -123,9 +123,9 @@ public sealed class TatuadoresDelEstudioTests : IClassFixture<ApiFixture>
     public async Task Sacar_AUnoDeOtroEstudio_OAlDuenio_NoLoEncuentra()
     {
         // Arrange
-        var alkimya = await EstudioAsync();
-        var otro = await EstudioAsync();
-        var sofi = await TatuadorAsync("Sofi");
+        var alkimya = await Cuentas.EstudioAsync(_api);
+        var otro = await Cuentas.EstudioAsync(_api);
+        var sofi = await Cuentas.TatuadorAsync(_api, "Sofi");
         await SumarAsync(otro.Id, sofi.UsuarioId);
 
         // Act
@@ -175,32 +175,6 @@ public sealed class TatuadoresDelEstudioTests : IClassFixture<ApiFixture>
     }
 
     /// <summary>
-    /// Un estudio con su Dueño, dado de alta como por consola.
-    /// </summary>
-    private async Task<(Guid Id, UsuarioFalso Duenio)> EstudioAsync()
-    {
-        var cuenta = await _api.CrearDuenioAsync();
-        return (cuenta.EstudioId, UsuarioFalso.Duenio() with { UsuarioId = await UsuarioIdAsync(cuenta.Email) });
-    }
-
-    /// <summary>
-    /// La cuenta de un tatuador con su espacio, como alta-tatuador, y su sesión, que es la de su espacio (D-79).
-    /// </summary>
-    private async Task<(Guid UsuarioId, Guid EspacioId, UsuarioFalso Sesion)> TatuadorAsync(string nombre)
-    {
-        var email = $"{Guid.NewGuid():N}@tato.test";
-        using var alcance = _api.Servicios.CreateScope();
-        var alta = await alcance.ServiceProvider.GetRequiredService<AltaTatuador>()
-            .EjecutarAsync(email, nombre, "starter", Guid.NewGuid().ToString("N"));
-        Assert.True(alta.Exito, string.Join(" ", alta.Errores));
-
-        var usuarioId = await UsuarioIdAsync(email);
-        var espacioId = (await alcance.ServiceProvider.GetRequiredService<AdministracionPorConsola>()
-            .ListarUsuariosAsync(estudioId: null)).Single(u => u.Email == email).EstudioId;
-        return (usuarioId, espacioId, UsuarioFalso.Tatuador() with { UsuarioId = usuarioId });
-    }
-
-    /// <summary>
     /// Lo suma al estudio directo en la base, sin invitación, y en la hora del reloj del test.
     /// </summary>
     private async Task SumarAsync(Guid estudioId, Guid usuarioId)
@@ -208,11 +182,5 @@ public sealed class TatuadoresDelEstudioTests : IClassFixture<ApiFixture>
         await using var db = _api.BaseDeDatos.CrearContexto(estudioId: null);
         db.Integrantes.Add(Integrante.Crear(estudioId, usuarioId, Rol.Tatuador, _reloj.GetUtcNow()));
         await db.SaveChangesAsync();
-    }
-
-    private async Task<Guid> UsuarioIdAsync(string email)
-    {
-        using var alcance = _api.Servicios.CreateScope();
-        return (await alcance.ServiceProvider.GetRequiredService<UserManager<CuentaUsuario>>().FindByEmailAsync(email))!.Id;
     }
 }

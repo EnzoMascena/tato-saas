@@ -77,6 +77,17 @@ public sealed class Invitacion : IPerteneceAEstudio
     /// </summary>
     public void Usar(Guid usuarioId, DateTimeOffset ahora)
     {
+        ExigirVigente(ahora);
+
+        UsadaPor = usuarioId;
+        UsadaEn = ahora;
+    }
+
+    /// <summary>
+    /// Que todavía sirva: sin usar y sin vencer (RN-BLG-16). Para mostrarla antes de usarla.
+    /// </summary>
+    public void ExigirVigente(DateTimeOffset ahora)
+    {
         FechaUtc.Validar(ahora, nameof(ahora));
 
         if (UsadaEn is not null)
@@ -84,8 +95,5 @@ public sealed class Invitacion : IPerteneceAEstudio
 
         if (ahora >= VenceEn)
             throw new ReglaDeNegocioException("RN-BLG-16", "Esta invitación venció. Pedile al estudio otro link.");
-
-        UsadaPor = usuarioId;
-        UsadaEn = ahora;
     }
 }
