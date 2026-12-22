@@ -5,7 +5,7 @@ Plataforma SaaS multi-tenant para la gestión de estudios de tatuajes.
 La primera entrega es el **blog y portfolio público**: una página parecida a un perfil de Instagram para cada estudio y para cada artista. Sobre la misma base llega después el **MVP de gestión**: agenda, señas, clientes, tatuajes y sesiones.
 
 > **Estado:** en desarrollo. La versión 1 (blog) tenía que estar online el **17 de noviembre de 2026** (D-46). Esa fecha venció, y no hay una nueva (D-60): lo que falta se ordena por prioridad en la [hoja de ruta](#hoja-de-ruta-de-la-versión-1) y en el [doc 09](docs/09_Estado_y_Rumbo.md). Hasta que el producto esté terminado, todo corre en local con Docker y no se contrata hosting (D-61).
-> Listo: login, estudios, usuarios, aislamiento por estudio y el backend del panel: publicaciones con fotos, tipo Trabajo o Blog, permisos por página y «Mi página», con la foto o logo y la foto de «Sobre». También los endpoints del sitio público, con caché, y en el panel, el inicio de sesión, «Mis publicaciones», crear, editar y eliminar publicaciones (D-65), con fotos, consentimiento en los trabajos (D-66) y publicar, y «Mi página»: los datos, las dos fotos, la dirección y mostrarla u ocultarla. Y **Ver página** y **Verla en el sitio**, que abren el sitio sin sumar visitas durante una hora (D-80). También la preparación para producción, en local (D-61): Docker Compose con SQL Server Express, la API y Caddy, la IP real detrás del proxy, `/api/salud`, claves de sesión persistentes (D-62), migraciones con un bundle (D-63), backups con copia a otro disco (D-64) y un túnel para el estudio piloto. Y el sitio público, para el celular y el escritorio: las páginas con Trabajos, Blog y «Sobre», y el detalle, todavía sin diseño visual. El panel también se adapta a la computadora. Y las vistas previas de los links, el sitemap y `robots.txt`. De la ampliación de la versión 1 (D-71) ya están los comandos de consola para administrar estudios y usuarios (D-76), la suspensión (D-69), la negrita y la cursiva en los textos largos (D-72), el mapa de Google Maps en «Sobre» (D-73) las visitas de cada publicación (D-74, D-77) y la cuenta propia de cada tatuador, con su página (D-79). Siguen la invitación a un estudio, el crédito en los trabajos y los temas a medida.
+> Listo: login, estudios, usuarios, aislamiento por estudio y el backend del panel: publicaciones con fotos, tipo Trabajo o Blog, permisos por página y «Mi página», con la foto o logo y la foto de «Sobre». También los endpoints del sitio público, con caché, y en el panel, el inicio de sesión, «Mis publicaciones», crear, editar y eliminar publicaciones (D-65), con fotos, consentimiento en los trabajos (D-66) y publicar, y «Mi página»: los datos, las dos fotos, la dirección y mostrarla u ocultarla. Y **Ver página** y **Verla en el sitio**, que abren el sitio sin sumar visitas durante una hora (D-80). También la preparación para producción, en local (D-61): Docker Compose con SQL Server Express, la API y Caddy, la IP real detrás del proxy, `/api/salud`, claves de sesión persistentes (D-62), migraciones con un bundle (D-63), backups con copia a otro disco (D-64) y un túnel para el estudio piloto. Y el sitio público, para el celular y el escritorio: las páginas con Trabajos, Blog y «Sobre», y el detalle, todavía sin diseño visual. El panel también se adapta a la computadora. Y las vistas previas de los links, el sitemap y `robots.txt`. De la ampliación de la versión 1 (D-71) ya están los comandos de consola para administrar estudios y usuarios (D-76), la suspensión (D-69), la negrita y la cursiva en los textos largos (D-72), el mapa de Google Maps en «Sobre» (D-73), las visitas de cada publicación (D-74, D-77), la cuenta propia de cada tatuador, con su página (D-79), y la invitación para sumar un tatuador a un estudio, con «Tatuadores» para el Dueño y «Estudios» para el tatuador (D-78, D-81). Siguen el crédito en los trabajos, con los links entre las páginas, y los temas a medida.
 
 ---
 
@@ -153,6 +153,27 @@ Cada cambio recibe la `version` que tenía el panel y devuelve la nueva, para se
 | `POST` | `/api/paginas/{id}/fotos/{lugar}` | Sube la foto o logo del encabezado (`encabezado`) o la foto de «Sobre» (`sobre`): `multipart/form-data` con `archivo` y `version` (`201`). Si ya tenía una, la reemplaza (R-16) |
 | `POST` | `/api/paginas/{id}/fotos/{lugar}/quitar` | Quita esa foto y borra sus archivos. Si no tenía, no cambia nada |
 
+### Tatuadores del estudio
+
+Para el Dueño de la cuenta de un estudio (D-78, RN-BLG-16). Otro rol, `403`.
+
+| Método | Ruta | Qué hace |
+| --- | --- | --- |
+| `GET` | `/api/tatuadores` | Los tatuadores que están hoy en el estudio, con el nombre de su cuenta y desde cuándo (`seSumoEn`) |
+| `POST` | `/api/tatuadores/invitaciones` | Genera el link de invitación: devuelve `codigo` y `venceEn` (7 días). El código vuelve solo esta vez: en la base queda su huella (D-81). Desde el espacio de un tatuador, `422` |
+| `POST` | `/api/tatuadores/{usuarioId}/sacar` | Lo saca del estudio sin borrarlo: queda cuándo se fue. Si no está en el estudio, `404` |
+
+### Estudios del tatuador
+
+Para la cuenta de un tatuador (D-78, D-79). El código del link va en el cuerpo, nunca en la ruta (D-81).
+
+| Método | Ruta | Qué hace |
+| --- | --- | --- |
+| `POST` | `/api/invitaciones/ver` | Con `{ codigo }`: de qué estudio es la invitación y hasta cuándo sirve, sin usarla. Si no existe, `404`; si ya se usó, venció o la cuenta es de un estudio, `422` (RN-BLG-16) |
+| `POST` | `/api/invitaciones/aceptar` | Con `{ codigo }`: se suma al estudio como Tatuador, o vuelve si se había ido (`204`). Si ya es parte, `422`, y el link no se gasta |
+| `GET` | `/api/estudios` | Los estudios en los que está hoy. La cuenta de un estudio, `403` |
+| `POST` | `/api/estudios/{estudioId}/irme` | Se va del estudio sin borrarse (`204`). Si no está en ese estudio, `404` |
+
 ### Permisos
 
 Una cuenta es de un estudio o de un tatuador, nunca de los dos (D-79, doc 07). Cada tatuador gestiona su propia página, y nadie más la edita. En la página del estudio:
@@ -161,6 +182,8 @@ Una cuenta es de un estudio o de un tatuador, nunca de los dos (D-79, doc 07). C
 | --- | --- | --- |
 | Dueño | Sí | Sí |
 | Administrativo | Sí | No |
+
+Invitar tatuadores y sacarlos del estudio es de los Dueños. Un tatuador que se suma a un estudio no entra a su página: su sesión sigue siendo la de su espacio (D-79).
 
 ### Errores
 
@@ -367,7 +390,7 @@ La fecha original, el 17/11/2026 (D-46), venció, y la versión 1 no tiene una f
 - [x] 2. Listo para producción, en local (D-61): configuración, Docker Compose, backups y guía de despliegue (doc 08)
 - [ ] 3. El sitio público y las pruebas en celulares (el sitio está; faltan las pruebas)
 - [x] 4. Vistas previas y SEO (la portada de la raíz quedó para después)
-- [ ] 5. La ampliación (D-71): comandos de consola, suspensión, formato de texto, mapa y visitas (hechos), tatuadores en varios estudios y temas a medida
+- [ ] 5. La ampliación (D-71): comandos de consola, suspensión, formato de texto, mapa y visitas (hechos), tatuadores en varios estudios (hechas las cuentas y las invitaciones; falta el crédito en los trabajos) y temas a medida
 - [ ] 6. Prueba del estudio piloto con un túnel temporal
 - [ ] 7. Hosting y dominio (P-18), cuando la app sea vendible y esté probada
 

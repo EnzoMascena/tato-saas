@@ -4,7 +4,7 @@ Entidades, atributos, relaciones y puntos a revisar.
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 1.13 | 21 de diciembre de 2026 | Versión 1 implementada · MVP en borrador, pendiente de revisión (P-01) | Docs 02, 03, 05, 06 y 07 |
+| 1.14 | 22 de diciembre de 2026 | Versión 1 implementada · MVP en borrador, pendiente de revisión (P-01) | Docs 02, 03, 05, 06 y 07 |
 
 > **Estado:** la parte de la versión 1 (blog y base del sistema, sección 2) refleja lo implementado en los cortes 1 y 2. La Página pública está implementada, con sus dos fotos (R-16). La parte del MVP (sección 3) sigue en borrador y pendiente de revisión (P-01): es un punto de partida para la discusión, no el diseño final. Las reglas de negocio de los documentos 02, 03 y 07 tienen prioridad sobre este documento.
 
@@ -39,6 +39,7 @@ Entidades, atributos, relaciones y puntos a revisar.
 erDiagram
     ESTUDIO ||--o{ INTEGRANTE : tiene
     USUARIO ||--o{ INTEGRANTE : "es parte de un estudio como"
+    ESTUDIO ||--o{ INVITACION : genera
     USUARIO ||--|| CUENTA_USUARIO : "inicia sesión con"
     ESTUDIO ||--o{ ESTILO : define
     ESTUDIO ||--o{ ZONA_CUERPO : define
@@ -68,6 +69,18 @@ erDiagram
         uuid estudio_id PK, FK
         uuid usuario_id PK, FK
         flags roles
+        datetimeoffset se_sumo_en
+        datetimeoffset se_fue_en
+    }
+    INVITACION {
+        uuid id PK
+        uuid estudio_id FK
+        uuid creada_por FK
+        string huella_codigo UK
+        datetimeoffset creada_en
+        datetimeoffset vence_en
+        datetimeoffset usada_en
+        uuid usada_por FK
     }
     CUENTA_USUARIO {
         uuid id PK
@@ -143,7 +156,8 @@ erDiagram
 | --- | --- | --- | --- |
 | Estudio | id, tipo (Estudio o Tatuador), nombre (hasta 100), plan (hasta 50), zona_horaria (identificador IANA, Argentina por defecto), dias_vencimiento_sena (14), max_reagendamientos (2), max_fotos_por_publicacion (10) | Tenant raíz: un espacio, que es de un estudio o de un solo tatuador (D-78, D-79). El tipo no cambia. La configuración del estudio son columnas propias (R-10). | Implementada |
 | Usuario | id, email (único, hasta 256), nombre (hasta 100), suspendido (sí o no) | Una persona con cuenta en la plataforma. Ocupa un asiento. Suspendido, no puede iniciar sesión (D-69). No es de un estudio: con la sesión de uno, se ven solo sus integrantes (D-42, D-78). | Implementada |
-| Integrante | estudio_id, usuario_id, roles (Dueño y Administrativo, combinables; Tatuador, solo) | En qué espacio está cada usuario, y con qué roles (D-78, D-79). Un tatuador es el Dueño de su espacio. El rol Tatuador es para el que se suma a un estudio, y todavía no se usa. Los roles son banderas (R-01). Por ahora, cada usuario está en un solo espacio. | Implementada |
+| Integrante | estudio_id, usuario_id, roles (Dueño y Administrativo, combinables; Tatuador, solo), se_sumo_en, se_fue_en (opcional) | En qué espacio está cada usuario, y con qué roles (D-78, D-79). Un tatuador es el Dueño de su espacio, y el rol Tatuador es el del que se sumó a un estudio con una invitación. Irse no borra: queda se_fue_en, y si vuelve, la misma fila empieza de nuevo. Los roles son banderas (R-01). La sesión es siempre la de su propio espacio, el único donde no es Tatuador (D-81). | Implementada |
+| Invitación | id, estudio_id, creada_por (usuario), huella_codigo (SHA-256 del código del link, única), creada_en, vence_en, usada_en y usada_por (opcionales) | El link para sumar un tatuador a un estudio (D-78, D-81). Sirve una sola vez: usada_en es además el control de concurrencia, así dos pedidos a la vez no la usan dos veces. Vence a los 7 días (RN-BLG-16). | Implementada |
 | CuentaUsuario | id (el mismo que el del Usuario), email, hash de la contraseña, intentos fallidos y bloqueo | Tabla de ASP.NET Core Identity para iniciar sesión (R-09). El dominio no la conoce. | Implementada |
 | Estilo y ZonaCuerpo | id, estudio_id, nombre (hasta 50, único dentro del estudio), activo | Catálogos por estudio: cada uno arranca con 13 estilos y 16 zonas, y después los adapta. No se borran: se desactivan (R-11). | Implementadas |
 | Publicación | id, estudio_id, tipo (Trabajo o Blog), titulo (hasta 120), descripcion (hasta 2200), fecha_trabajo, estilo_id, zona_cuerpo_id, destacada, estado (Borrador, Publicada u Oculta), consentimiento_confirmado_por, consentimiento_confirmado_en, creada_por, creada_en, actualizada_en, publicada_en, version | Va a la página de su espacio (RN-BLG-12). destacada es «fijada» (RN-BLG-13). publicada_en guarda la primera vez que se publicó: no cambia al ocultar y volver a publicar. | Implementada |
@@ -169,13 +183,13 @@ erDiagram
 | mapa | El lugar en Google Maps (R-19): el link que se cargó, la latitud y la longitud con seis decimales, y el zoom. Opcional: cuatro columnas que admiten null, como las fotos. |
 | visible | La página no aparece en el sitio hasta que se habilita. |
 
-La pestaña «Sobre» va a enlazar la página de un estudio con las de sus tatuadores, y al revés, según los Integrantes. Todavía no: falta que un tatuador se pueda sumar a un estudio (R-17).
+La pestaña «Sobre» va a enlazar la página de un estudio con las de sus tatuadores, y al revés, según los Integrantes. Todavía no: ya se puede sumar un tatuador a un estudio, y los links llegan con el crédito, en el cuarto PR de R-17.
 
 ### 2.4 Relaciones y cardinalidades
 
 | Relación | Cardinalidad | Nota |
 | --- | --- | --- |
-| Estudio — Usuario | N a M (Integrante) | Por ahora, cada usuario está en un solo espacio (D-78). El de un tatuador tiene un solo usuario. Combinaciones de roles válidas: Dueño; Administrativo; Dueño + Administrativo; Tatuador (D-79). |
+| Estudio — Usuario | N a M (Integrante) | La cuenta de un estudio está en un solo espacio; la de un tatuador, en el suyo y en los estudios a los que se sumó (D-78, D-79). El de un tatuador tiene un solo usuario. Combinaciones de roles válidas: Dueño; Administrativo; Dueño + Administrativo; Tatuador (D-79). |
 | Usuario — CuentaUsuario | 1 a 1 | Comparten el Id. |
 | Estudio — Estilo / ZonaCuerpo | 1 a N | |
 | Estudio — Publicación | 1 a N | |
@@ -327,7 +341,7 @@ erDiagram
 | R-14 | Tema visual de cada página pública (colores, tipografías, ornamentos): columnas en la Página pública o una tabla aparte. | Definido por D-70: cada página guarda qué tema usa (uno a medida o el base), y los temas viven en el código del sitio. Se cierra en el bloque de temas |
 | R-15 | Datos repetidos entre Tatuador y Página pública (nombre artístico, bio, Instagram). | Resuelto por D-79: el perfil Tatuador se elimina, y esos datos son los de la página. |
 | R-16 | La foto o logo y la foto de «Sobre» de cada página reutilizan el procesamiento de fotos (WebP en varios tamaños), con claves propias en el almacenamiento. | Resuelto: cada una es un objeto de valor (Id, ancho y alto) en tres columnas que admiten null de la Página pública. Se procesan como las de las publicaciones, con la clave `estudios/{estudio}/paginas/{foto}/{tamaño}.webp`. |
-| R-17 | Tatuadores en varios estudios (D-75, D-78). El Estudio suma un tipo: estudio o tatuador, que es un espacio de una sola persona. El Usuario deja de tener estudio y roles, que pasan a **Integrante** (estudio, usuario, roles, cuándo se sumó y cuándo se fue). Se suman **Invitación** (estudio, quién la generó, cuándo vence y si ya se usó) y **Crédito** (publicación y tatuador). El aislamiento (D-42) no cambia. | En curso, en cuatro PR (doc 09, 10). Hecho: Integrante, con el estudio, el usuario y los roles; el tipo del Estudio, y el espacio propio de cada tatuador (D-79). Lo demás pasa a la sección 2.2 cuando entra su código |
+| R-17 | Tatuadores en varios estudios (D-75, D-78). El Estudio suma un tipo: estudio o tatuador, que es un espacio de una sola persona. El Usuario deja de tener estudio y roles, que pasan a **Integrante** (estudio, usuario, roles, cuándo se sumó y cuándo se fue). Se suman **Invitación** (estudio, quién la generó, cuándo vence y si ya se usó) y **Crédito** (publicación y tatuador). El aislamiento (D-42) no cambia. | En curso, en cuatro PR (doc 09, 10). Hecho: Integrante, con el estudio, el usuario, los roles y cuándo se sumó y se fue; el tipo del Estudio, el espacio propio de cada tatuador (D-79) y la Invitación (D-81). Falta el Crédito, que pasa a la sección 2.2 cuando entra su código |
 | R-18 | Visitas (D-74): un contador por publicación y por día, sin datos de quién la vio. | Resuelto por D-77: un registro por visita, que se borra a los 6 meses, y un contador por publicación, aparte de ella para que una visita no le cambie la versión a quien la está editando. |
 | R-19 | Ubicación de las páginas (D-73): el link de Google Maps y sus coordenadas, y la ubicación y los horarios también en las páginas de los artistas. | Resuelto: un objeto de valor en la Página pública (Mapa_Link, Mapa_Latitud, Mapa_Longitud y Mapa_Zoom), que la API completa al guardar el link. La ubicación y los horarios, en todas las páginas. |
 | R-20 | Suspensión de usuarios (D-69): un estado en el usuario, que se controla al iniciar sesión. | Resuelto: una columna `Suspendido` en Usuario. Se controla después de la contraseña, y al suspender se cierran las sesiones abiertas. |
@@ -339,6 +353,7 @@ erDiagram
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.14 | 22/12/2026 | D-81: entra la Invitación, y el Integrante suma cuándo se sumó y cuándo se fue (R-17). |
 | 1.13 | 21/12/2026 | D-79: el Estudio suma el tipo, y cada espacio tiene una sola página. Se van el perfil Tatuador (se resuelve R-15) y el tatuador_id de la Página pública y de la Publicación. Punto R-21. |
 | 1.12 | 21/12/2026 | R-17 queda diseñado (D-78): espacios, integrantes, invitaciones y créditos. Entra Integrante, con el estudio y los roles que tenía el Usuario. |
 | 1.11 | 21/12/2026 | Se resuelve R-18 con las tablas Visita y ContadorVisitas (D-77). |
