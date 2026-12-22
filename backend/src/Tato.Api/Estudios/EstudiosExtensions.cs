@@ -18,6 +18,7 @@ public static class EstudiosExtensions
         services.AddScoped<AltaUsuario>();
         services.AddScoped<AltaTatuador>();
         services.AddScoped<AdministracionPorConsola>();
+        services.AddScoped<TatuadoresDelEstudio>();
 
         return services;
     }
