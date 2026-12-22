@@ -106,7 +106,7 @@ internal sealed class RegistroEstudios : IRegistroEstudios
     public Task<Integrante> ObtenerIntegranteAsync(Guid usuarioId, CancellationToken cancellationToken) =>
         _contexto.Integrantes
             .IgnoreQueryFilters([TatoDbContext.FiltroEstudio])
-            .SingleAsync(i => i.UsuarioId == usuarioId, cancellationToken);
+            .SingleAsync(i => i.UsuarioId == usuarioId && i.Roles != Rol.Tatuador, cancellationToken);
 
     public Task GuardarCambiosAsync(CancellationToken cancellationToken) =>
         _contexto.SaveChangesAsync(cancellationToken);

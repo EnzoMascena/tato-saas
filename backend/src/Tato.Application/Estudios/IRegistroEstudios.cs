@@ -60,8 +60,8 @@ public interface IRegistroEstudios
     Task<Usuario?> ObtenerUsuarioAsync(string email, CancellationToken cancellationToken);
 
     /// <summary>
-    /// En qué estudio está el usuario y con qué roles, para cambiarlos y guardarlos con
-    /// <see cref="GuardarUsuarioAsync"/>. Por ahora, cada usuario está en uno solo (D-78).
+    /// Su propio espacio y sus roles ahí, para cambiarlos y guardarlos con <see cref="GuardarUsuarioAsync"/>. No trae
+    /// los estudios a los que se sumó como Tatuador: ahí no tiene roles para cambiar (D-79).
     /// </summary>
     Task<Integrante> ObtenerIntegranteAsync(Guid usuarioId, CancellationToken cancellationToken);
 

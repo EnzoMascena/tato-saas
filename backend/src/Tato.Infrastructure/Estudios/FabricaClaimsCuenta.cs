@@ -36,11 +36,12 @@ public sealed class FabricaClaimsCuenta : UserClaimsPrincipalFactory<CuentaUsuar
             .IgnoreQueryFilters([TatoDbContext.FiltroEstudio])
             .SingleAsync(u => u.Id == cuenta.Id);
 
-        // El estudio y los roles salen de dónde es integrante. Por ahora, cada usuario está en un solo estudio (D-78).
+        // El estudio y los roles salen de su propio espacio, el único donde no es Tatuador: ese rol es el del que se
+        // sumó a un estudio, y con él nunca se entra al estudio (D-79).
         var integrante = await _contexto.Integrantes
             .AsNoTracking()
             .IgnoreQueryFilters([TatoDbContext.FiltroEstudio])
-            .SingleAsync(i => i.UsuarioId == cuenta.Id);
+            .SingleAsync(i => i.UsuarioId == cuenta.Id && i.Roles != Rol.Tatuador);
 
         identidad.AddClaim(new Claim(ClaimsTato.EstudioId, integrante.EstudioId.ToString()));
         identidad.AddClaim(new Claim(ClaimsTato.Nombre, usuario.Nombre));
