@@ -1,6 +1,6 @@
 # «Ver página»
 
-21/12/2026 · rama `feat/ver-pagina` · PR: — · Decisión: [D-80](../05_Decisiones_Glosario_y_Pendientes.md) y RN-BLG-14
+21/12/2026 · rama `feat/ver-pagina` · PR: #45 · Decisión: [D-80](../05_Decisiones_Glosario_y_Pendientes.md) y RN-BLG-14
 
 ## Por qué
 
