@@ -19,6 +19,7 @@ internal sealed class IntegranteConfiguration : IEntityTypeConfiguration<Integra
         // Rol es [Flags]: se guarda como int (Dueño + Tatuador = 3).
         // Las combinaciones válidas las controla el dominio (doc 04).
         builder.Property(i => i.Roles).IsRequired();
+        builder.Property(i => i.SeSumoEn).IsRequired();
 
         // Sin cascada: los registros no se borran (RN-VIS-06).
         builder.HasOne<Estudio>()

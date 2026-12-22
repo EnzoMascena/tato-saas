@@ -12,11 +12,12 @@ public sealed class Integrante : IPerteneceAEstudio
     /// </summary>
     private const Rol RolesValidos = Rol.Duenio | Rol.Tatuador | Rol.Administrativo;
 
-    private Integrante(Guid estudioId, Guid usuarioId, Rol roles)
+    private Integrante(Guid estudioId, Guid usuarioId, Rol roles, DateTimeOffset seSumoEn)
     {
         EstudioId = estudioId;
         UsuarioId = usuarioId;
         Roles = roles;
+        SeSumoEn = seSumoEn;
     }
 
     public Guid EstudioId { get; }
@@ -25,7 +26,17 @@ public sealed class Integrante : IPerteneceAEstudio
 
     public Rol Roles { get; private set; }
 
-    public static Integrante Crear(Guid estudioId, Guid usuarioId, Rol roles)
+    /// <summary>
+    /// Cuándo se sumó al espacio, o cuándo volvió.
+    /// </summary>
+    public DateTimeOffset SeSumoEn { get; private set; }
+
+    /// <summary>
+    /// Cuándo se fue del estudio, o lo sacó un Dueño. No se borra: el crédito de sus trabajos se mantiene (D-78).
+    /// </summary>
+    public DateTimeOffset? SeFueEn { get; private set; }
+
+    public static Integrante Crear(Guid estudioId, Guid usuarioId, Rol roles, DateTimeOffset ahora)
     {
         if (estudioId == Guid.Empty)
             throw new ArgumentException("El EstudioId no puede estar vacío.", nameof(estudioId));
@@ -35,13 +46,41 @@ public sealed class Integrante : IPerteneceAEstudio
 
         ValidarRoles(roles);
 
-        return new Integrante(estudioId, usuarioId, roles);
+        return new Integrante(estudioId, usuarioId, roles, FechaUtc.Validar(ahora, nameof(ahora)));
     }
 
     public void CambiarRoles(Rol nuevosRoles)
     {
         ValidarRoles(nuevosRoles);
         Roles = nuevosRoles;
+    }
+
+    /// <summary>
+    /// Se va del estudio, o lo saca un Dueño (RN-BLG-16). Si ya se había ido, queda la primera fecha.
+    /// </summary>
+    public void Irse(DateTimeOffset ahora)
+    {
+        FechaUtc.Validar(ahora, nameof(ahora));
+
+        // Solo se va el que se sumó a un estudio: el Dueño de un espacio no se va del suyo.
+        if (Roles != Rol.Tatuador)
+            throw new InvalidOperationException("Solo un tatuador se va de un estudio.");
+
+        SeFueEn ??= ahora;
+    }
+
+    /// <summary>
+    /// Vuelve a un estudio del que se había ido, con una invitación nueva (RN-BLG-16).
+    /// </summary>
+    public void Volver(DateTimeOffset ahora)
+    {
+        FechaUtc.Validar(ahora, nameof(ahora));
+
+        if (SeFueEn is null)
+            throw new ReglaDeNegocioException("RN-BLG-16", "Ya sos parte de este estudio.");
+
+        SeSumoEn = ahora;
+        SeFueEn = null;
     }
 
     /// <summary>

@@ -41,6 +41,11 @@ public sealed class TatoDbContext : IdentityUserContext<CuentaUsuario, Guid>
     /// </summary>
     public DbSet<Integrante> Integrantes => Set<Integrante>();
 
+    /// <summary>
+    /// Los links para sumar un tatuador a un estudio (D-78).
+    /// </summary>
+    public DbSet<Invitacion> Invitaciones => Set<Invitacion>();
+
     public DbSet<Estilo> Estilos => Set<Estilo>();
 
     public DbSet<ZonaCuerpo> ZonasCuerpo => Set<ZonaCuerpo>();

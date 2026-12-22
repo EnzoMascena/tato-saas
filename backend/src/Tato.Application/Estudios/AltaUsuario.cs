@@ -9,10 +9,12 @@ namespace Tato.Application.Estudios;
 public sealed class AltaUsuario
 {
     private readonly IRegistroEstudios _registro;
+    private readonly TimeProvider _reloj;
 
-    public AltaUsuario(IRegistroEstudios registro)
+    public AltaUsuario(IRegistroEstudios registro, TimeProvider reloj)
     {
         _registro = registro;
+        _reloj = reloj;
     }
 
     /// <summary>
@@ -29,7 +31,7 @@ public sealed class AltaUsuario
         ArgumentNullException.ThrowIfNull(solicitud);
 
         var usuario = Usuario.Crear(solicitud.Email, solicitud.Nombre);
-        var integrante = Integrante.Crear(solicitud.EstudioId, usuario.Id, solicitud.Roles);
+        var integrante = Integrante.Crear(solicitud.EstudioId, usuario.Id, solicitud.Roles, _reloj.GetUtcNow());
 
         if (integrante.Roles == Rol.Tatuador)
             return ResultadoAlta.Fallido(["La cuenta de un tatuador se crea con alta-tatuador (D-79)."]);

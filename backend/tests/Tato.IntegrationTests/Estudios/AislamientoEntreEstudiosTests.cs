@@ -31,8 +31,8 @@ public sealed class AislamientoEntreEstudiosTests : IClassFixture<BaseDeDatosFix
         // Sin estudio en la sesión, como los comandos de consola: puede dar de alta en cualquier estudio.
         await using var contexto = _baseDeDatos.CrearContexto(estudioId: null);
 
-        var integranteA = Integrante.Crear(_estudioA.Id, _usuarioA.Id, Rol.Duenio);
-        var integranteB = Integrante.Crear(_estudioB.Id, _usuarioB.Id, Rol.Duenio);
+        var integranteA = Integrante.Crear(_estudioA.Id, _usuarioA.Id, Rol.Duenio, DateTimeOffset.UtcNow);
+        var integranteB = Integrante.Crear(_estudioB.Id, _usuarioB.Id, Rol.Duenio, DateTimeOffset.UtcNow);
 
         contexto.AddRange(
             _estudioA,
@@ -96,7 +96,7 @@ public sealed class AislamientoEntreEstudiosTests : IClassFixture<BaseDeDatosFix
     {
         // Con la sesión de A, sumarse a B.
         await using var contexto = _baseDeDatos.CrearContexto(_estudioA.Id);
-        contexto.Integrantes.Add(Integrante.Crear(_estudioB.Id, _usuarioA.Id, Rol.Duenio));
+        contexto.Integrantes.Add(Integrante.Crear(_estudioB.Id, _usuarioA.Id, Rol.Duenio, DateTimeOffset.UtcNow));
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => contexto.SaveChangesAsync());
     }

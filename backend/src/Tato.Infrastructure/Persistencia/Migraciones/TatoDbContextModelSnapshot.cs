@@ -159,11 +159,61 @@ namespace Tato.Infrastructure.Persistencia.Migraciones
                     b.Property<int>("Roles")
                         .HasColumnType("int");
 
+                    b.Property<DateTimeOffset?>("SeFueEn")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset>("SeSumoEn")
+                        .HasColumnType("datetimeoffset");
+
                     b.HasKey("EstudioId", "UsuarioId");
 
                     b.HasIndex("UsuarioId");
 
                     b.ToTable("Integrantes", (string)null);
+                });
+
+            modelBuilder.Entity("Tato.Domain.Estudios.Invitacion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreadaEn")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("CreadaPor")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("EstudioId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("HuellaCodigo")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("char(64)")
+                        .IsFixedLength();
+
+                    b.Property<DateTimeOffset?>("UsadaEn")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid?>("UsadaPor")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("VenceEn")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreadaPor");
+
+                    b.HasIndex("EstudioId");
+
+                    b.HasIndex("HuellaCodigo")
+                        .IsUnique();
+
+                    b.HasIndex("UsadaPor");
+
+                    b.ToTable("Invitaciones", (string)null);
                 });
 
             modelBuilder.Entity("Tato.Domain.Estudios.Usuario", b =>
@@ -584,6 +634,26 @@ namespace Tato.Infrastructure.Persistencia.Migraciones
                         .HasForeignKey("UsuarioId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Tato.Domain.Estudios.Invitacion", b =>
+                {
+                    b.HasOne("Tato.Domain.Estudios.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("CreadaPor")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Tato.Domain.Estudios.Estudio", null)
+                        .WithMany()
+                        .HasForeignKey("EstudioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Tato.Domain.Estudios.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("UsadaPor")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("Tato.Domain.Portfolio.ContadorVisitas", b =>

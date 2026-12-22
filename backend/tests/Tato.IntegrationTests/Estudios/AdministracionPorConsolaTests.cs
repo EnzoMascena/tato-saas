@@ -361,7 +361,7 @@ public sealed class AdministracionPorConsolaTests : IClassFixture<ApiFixture>
         using var alcance = _api.Servicios.CreateScope();
         var cuenta = await alcance.ServiceProvider.GetRequiredService<UserManager<CuentaUsuario>>().FindByEmailAsync(email);
         var contexto = alcance.ServiceProvider.GetRequiredService<TatoDbContext>();
-        contexto.Integrantes.Add(Integrante.Crear(estudioId, cuenta!.Id, Rol.Tatuador));
+        contexto.Integrantes.Add(Integrante.Crear(estudioId, cuenta!.Id, Rol.Tatuador, DateTimeOffset.UtcNow));
         await contexto.SaveChangesAsync();
     }
 
