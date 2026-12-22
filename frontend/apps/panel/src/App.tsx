@@ -1,4 +1,6 @@
 import { Navigate, type RouteObject } from 'react-router'
+import { Estudios } from '@/features/estudios/Estudios'
+import { Invitacion } from '@/features/estudios/Invitacion'
 import { MiPagina } from '@/features/paginas/MiPagina'
 import { EditarPublicacion } from '@/features/publicaciones/EditarPublicacion'
 import { Publicaciones } from '@/features/publicaciones/Publicaciones'
@@ -24,6 +26,8 @@ export const rutas: RouteObject[] = [
           { path: '/publicaciones/:id', element: <EditarPublicacion /> },
           { path: '/mi-pagina', element: <MiPagina /> },
           { path: '/tatuadores', element: <Tatuadores /> },
+          { path: '/estudios', element: <Estudios /> },
+          { path: '/invitacion/:codigo', element: <Invitacion /> },
         ],
       },
     ],

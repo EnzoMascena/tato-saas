@@ -1,4 +1,4 @@
-import { CircleUser, ExternalLink, Images, Users } from 'lucide-react'
+import { Building2, CircleUser, ExternalLink, Images, Users } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router'
 import { LinkAlSitio } from '@/components/LinkAlSitio'
 import { usePaginaDeLaCuenta } from '@/features/paginas/usePaginaDeLaCuenta'
@@ -10,8 +10,10 @@ const secciones = [
   { ruta: '/mi-pagina', nombre: 'Mi página', Icono: CircleUser },
 ]
 
-// Invitar y sacar tatuadores es de los Dueños de un estudio (doc 07, 5); el espacio de un tatuador no tiene (D-79).
+// Invitar y sacar tatuadores es de los Dueños de un estudio (doc 07, 5); los estudios a los que se suma son de la cuenta
+// de un tatuador (D-79).
 const tatuadores = { ruta: '/tatuadores', nombre: 'Tatuadores', Icono: Users }
+const estudios = { ruta: '/estudios', nombre: 'Estudios', Icono: Building2 }
 
 const claseSeccion =
   'flex min-h-16 flex-col items-center justify-center gap-1 text-xs md:min-h-11 md:flex-row md:gap-2 md:rounded-lg md:px-4 md:text-sm'
@@ -24,8 +26,11 @@ const claseSeccion =
 export function MarcoDelPanel() {
   const { data: usuario } = useSesion()
   const pagina = usePaginaDeLaCuenta()
-  const deLaCuenta =
-    usuario?.roles.includes('Duenio') && !usuario.esTatuador ? [...secciones, tatuadores] : secciones
+  const deLaCuenta = usuario?.esTatuador
+    ? [...secciones, estudios]
+    : usuario?.roles.includes('Duenio')
+      ? [...secciones, tatuadores]
+      : secciones
 
   return (
     <div className="min-h-dvh pb-16 md:pb-0">

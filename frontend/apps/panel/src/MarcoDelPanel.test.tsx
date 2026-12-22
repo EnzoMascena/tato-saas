@@ -62,6 +62,18 @@ describe('las secciones de cada cuenta (D-78, D-79)', () => {
       expect(secciones()).not.toContain('Tatuadores')
     }
   })
+
+  it('«Estudios» es solo de la cuenta de un tatuador', async () => {
+    abrir('/publicaciones', artista, { 'GET /api/publicaciones': sinPublicaciones })
+    await screen.findByRole('link', { name: 'Estudios' })
+
+    for (const otro of [duenio, administrativo]) {
+      cleanup()
+      abrir('/publicaciones', otro, { 'GET /api/publicaciones': sinPublicaciones })
+      await screen.findByRole('link', { name: 'Mi página' })
+      expect(secciones()).not.toContain('Estudios')
+    }
+  })
 })
 
 describe('«Ver página» (D-80)', () => {
