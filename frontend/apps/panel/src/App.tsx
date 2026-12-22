@@ -4,6 +4,7 @@ import { EditarPublicacion } from '@/features/publicaciones/EditarPublicacion'
 import { Publicaciones } from '@/features/publicaciones/Publicaciones'
 import { Ingresar } from '@/features/sesion/Ingresar'
 import { RutaProtegida } from '@/features/sesion/RutaProtegida'
+import { Tatuadores } from '@/features/tatuadores/Tatuadores'
 import { MarcoDelPanel } from '@/MarcoDelPanel'
 
 /**
@@ -22,6 +23,7 @@ export const rutas: RouteObject[] = [
           { path: '/publicaciones/nueva', element: <EditarPublicacion /> },
           { path: '/publicaciones/:id', element: <EditarPublicacion /> },
           { path: '/mi-pagina', element: <MiPagina /> },
+          { path: '/tatuadores', element: <Tatuadores /> },
         ],
       },
     ],
