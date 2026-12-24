@@ -20,7 +20,13 @@ async function cargar(ruta: string, referente = '') {
     'GET /api/publico/paginas/ink': () => json(pagina()),
     'GET /api/publico/paginas/ink/publicaciones': () => json(lista([publicacion('p1', 'Espiral')], 1, 1)),
     'GET /api/publico/paginas/ink/publicaciones/p1': () =>
-      json({ ...publicacion('p1', 'Espiral'), tipo: 'Trabajo', descripcion: null, fotos: [{ id: 'f1', ancho: 8, alto: 10 }] }),
+      json({
+        ...publicacion('p1', 'Espiral'),
+        tipo: 'Trabajo',
+        descripcion: null,
+        fotos: [{ id: 'f1', ancho: 8, alto: 10 }],
+        tatuadores: [],
+      }),
     'POST /api/publico/paginas/ink/visitas': contada,
     'POST /api/publico/paginas/ink/publicaciones/p1/visitas': contada,
   })

@@ -80,7 +80,7 @@ public sealed class PublicacionesController : ControllerBase
 
 /// <summary>
 /// Datos de una publicación nueva tal como los manda el panel. No trae estudio ni usuario: salen de la sesión.
-/// Si no trae el tipo, es un trabajo.
+/// Si no trae el tipo, es un trabajo; si no trae tatuadores, va sin crédito (RN-BLG-15).
 /// </summary>
 public sealed record SolicitudPublicacion(
     string Titulo,
@@ -89,15 +89,17 @@ public sealed record SolicitudPublicacion(
     Guid? EstiloId,
     Guid? ZonaCuerpoId,
     bool Destacada,
-    TipoPublicacion Tipo = TipoPublicacion.Trabajo)
+    TipoPublicacion Tipo = TipoPublicacion.Trabajo,
+    IReadOnlyList<Guid>? Tatuadores = null)
 {
     internal DatosPublicacion ADatos() =>
-        new(Titulo, Descripcion, FechaTrabajo, EstiloId, ZonaCuerpoId, Destacada, Tipo);
+        new(Titulo, Descripcion, FechaTrabajo, EstiloId, ZonaCuerpoId, Destacada, Tipo, Tatuadores);
 }
 
 /// <summary>
 /// Los datos nuevos de la publicación, más la versión que tenía el panel al abrirla. Reemplaza todos los datos,
 /// así que el tipo es obligatorio: si no viene, el dominio lo rechaza (400) en lugar de volverlo a Trabajo.
+/// Los tatuadores, también (400): si faltan, no se sabe si había que borrar el crédito.
 /// </summary>
 public sealed record SolicitudEditarPublicacion(
     string Titulo,
@@ -107,10 +109,11 @@ public sealed record SolicitudEditarPublicacion(
     Guid? ZonaCuerpoId,
     bool Destacada,
     TipoPublicacion Tipo,
+    IReadOnlyList<Guid> Tatuadores,
     string Version)
 {
     internal DatosPublicacion ADatos() =>
-        new(Titulo, Descripcion, FechaTrabajo, EstiloId, ZonaCuerpoId, Destacada, Tipo);
+        new(Titulo, Descripcion, FechaTrabajo, EstiloId, ZonaCuerpoId, Destacada, Tipo, Tatuadores);
 }
 
 public sealed record PublicacionCreadaRespuesta(Guid Id);

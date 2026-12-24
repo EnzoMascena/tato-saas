@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Tato.Application.Estudios;
+using Tato.Domain.Estudios;
 using Tato.Infrastructure.Persistencia;
 
 namespace Tato.Infrastructure.Estudios;
@@ -24,6 +25,20 @@ internal sealed class ReferenciasDelEstudio : IReferenciasDelEstudio
 
     public Task<bool> ZonaCuerpoDisponibleAsync(Guid zonaCuerpoId, CancellationToken cancellationToken) =>
         _db.ZonasCuerpo.AnyAsync(z => z.Id == zonaCuerpoId && z.Activo, cancellationToken);
+
+    public async Task<bool> SonTatuadoresDelEstudioAsync(
+        IReadOnlyCollection<Guid> usuarioIds,
+        CancellationToken cancellationToken) =>
+        await _db.Integrantes.CountAsync(
+            i => usuarioIds.Contains(i.UsuarioId) && i.Roles == Rol.Tatuador && i.SeFueEn == null, cancellationToken)
+        == usuarioIds.Distinct().Count();
+
+    public async Task<IReadOnlyDictionary<Guid, string>> NombresAsync(
+        IReadOnlyCollection<Guid> usuarioIds,
+        CancellationToken cancellationToken) =>
+        await _db.Usuarios
+            .Where(u => usuarioIds.Contains(u.Id))
+            .ToDictionaryAsync(u => u.Id, u => u.Nombre, cancellationToken);
 
     public async Task<int> MaxFotosPorPublicacionAsync(CancellationToken cancellationToken)
     {

@@ -75,6 +75,7 @@ function Creacion() {
         zonaCuerpoId: null,
         destacada: valores.destacada,
         tipo,
+        tatuadores: valores.tatuadores,
       }),
     )
 
@@ -98,7 +99,8 @@ function Creacion() {
       {aviso && <AvisoDeError aviso={aviso} que="esta publicación" recargar={() => undefined} />}
 
       <FormularioPublicacion
-        valores={{ titulo: '', descripcion: '', destacada: false }}
+        tipo={tipo}
+        valores={{ titulo: '', descripcion: '', destacada: false, tatuadores: [] }}
         etiquetaGuardar="Crear publicación"
         ocupado={false}
         alGuardar={crear}
@@ -154,16 +156,19 @@ function Edicion({
         zonaCuerpoId: actual.zonaCuerpoId,
         destacada: valores.destacada,
         tipo: actual.tipo,
+        tatuadores: valores.tatuadores,
         version: actual.version,
       }),
     )
 
     if (!respuesta) return false
 
-    cache.parchear(() => ({
+    cache.parchear(({ tatuadores }) => ({
       titulo: valores.titulo,
       descripcion: valores.descripcion || null,
       destacada: valores.destacada,
+      // Al que se sacó y ya no está en el estudio no se lo puede volver a elegir. Los nuevos salen de la lista del estudio.
+      tatuadores: tatuadores.filter((t) => valores.tatuadores.includes(t.usuarioId)),
       version: respuesta.version,
     }))
     return true
@@ -208,7 +213,14 @@ function Edicion({
 
       <FormularioPublicacion
         key={carga}
-        valores={{ titulo: base.titulo, descripcion: base.descripcion ?? '', destacada: base.destacada }}
+        tipo={detalle.tipo}
+        acreditados={detalle.tatuadores}
+        valores={{
+          titulo: base.titulo,
+          descripcion: base.descripcion ?? '',
+          destacada: base.destacada,
+          tatuadores: base.tatuadores.map((t) => t.usuarioId).sort(),
+        }}
         etiquetaGuardar="Guardar cambios"
         ocupado={trabajando > 0}
         alGuardar={guardar}

@@ -1,6 +1,7 @@
 using Tato.Application.Comun;
 using Tato.Application.Portfolio;
 using Tato.Domain.Portfolio;
+using Tato.Infrastructure.Estudios;
 using Tato.Infrastructure.Portfolio;
 
 namespace Tato.IntegrationTests.Portfolio;
@@ -110,7 +111,7 @@ public sealed class ConsultasPublicacionesTests : IClassFixture<BaseDeDatosFixtu
         await GuardarAsync(Crear("Del estudio", Ahora));
 
         await using var contexto = _baseDeDatos.CrearContexto(Guid.NewGuid());
-        var pagina = await new ConsultasPublicaciones(contexto)
+        var pagina = await new ConsultasPublicaciones(contexto, new ReferenciasDelEstudio(contexto, new EstudioFalso(null)))
             .ListarAsync(new FiltroPublicaciones(null, new Paginacion()), CancellationToken.None);
 
         Assert.Empty(pagina.Items);
@@ -167,7 +168,7 @@ public sealed class ConsultasPublicacionesTests : IClassFixture<BaseDeDatosFixtu
         await GuardarAsync(publicacion);
 
         await using var contexto = _baseDeDatos.CrearContexto(Guid.NewGuid());
-        var detalle = await new ConsultasPublicaciones(contexto)
+        var detalle = await new ConsultasPublicaciones(contexto, new ReferenciasDelEstudio(contexto, new EstudioFalso(null)))
             .ObtenerAsync(publicacion.Id, CancellationToken.None);
 
         Assert.Null(detalle);
@@ -194,12 +195,12 @@ public sealed class ConsultasPublicacionesTests : IClassFixture<BaseDeDatosFixtu
     private async Task<Pagina<PublicacionResumen>> ListarAsync(FiltroPublicaciones filtro)
     {
         await using var contexto = _baseDeDatos.CrearContexto(_estudioId);
-        return await new ConsultasPublicaciones(contexto).ListarAsync(filtro, CancellationToken.None);
+        return await new ConsultasPublicaciones(contexto, new ReferenciasDelEstudio(contexto, new EstudioFalso(null))).ListarAsync(filtro, CancellationToken.None);
     }
 
     private async Task<PublicacionDetalle?> ObtenerAsync(Guid id)
     {
         await using var contexto = _baseDeDatos.CrearContexto(_estudioId);
-        return await new ConsultasPublicaciones(contexto).ObtenerAsync(id, CancellationToken.None);
+        return await new ConsultasPublicaciones(contexto, new ReferenciasDelEstudio(contexto, new EstudioFalso(null))).ObtenerAsync(id, CancellationToken.None);
     }
 }

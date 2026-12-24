@@ -67,9 +67,10 @@ Estas decisiones son del wireframe, no del doc 07:
 
 ## Diferencias con el sitio implementado
 
-El sitio (`frontend/apps/sitio`) sigue este wireframe, con dos diferencias:
+El sitio (`frontend/apps/sitio`) sigue este wireframe, con tres diferencias:
 
-- En «Sobre nosotros», la tarjeta de cada artista muestra su foto y su nombre, como dice el doc 07 (7.4), sin el Instagram que dibuja el wireframe.
+- En «Sobre nosotros», la tarjeta de cada artista muestra su foto y su nombre, como dice el doc 07 (7.4), sin el Instagram que dibuja el wireframe. La del estudio, en «Sobre mí», es igual, con el título «Trabaja en».
+- El detalle de un trabajo de un estudio suma «Hecho por», con las tarjetas de quienes lo hicieron (doc 07, 7.3).
 - Mientras carga o si falla la conexión, muestra «Cargando…» o un aviso con **Reintentar**.
 
 Las capturas del panel, que no tiene wireframe, están en [`../panel/`](../panel/README.md).

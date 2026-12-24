@@ -20,6 +20,7 @@ public sealed class Publicacion : IPerteneceAEstudio
     public const int MaxDescripcion = 2200;
 
     private readonly List<Foto> _fotos = [];
+    private readonly List<Credito> _creditos = [];
 
     private Publicacion(Guid id, Guid estudioId, Guid creadaPor, DateTimeOffset creadaEn)
     {
@@ -109,6 +110,11 @@ public sealed class Publicacion : IPerteneceAEstudio
     /// Fotos en el orden en que se muestran.
     /// </summary>
     public IReadOnlyList<Foto> Fotos => [.. _fotos.OrderBy(f => f.Orden)];
+
+    /// <summary>
+    /// Quiénes hicieron el trabajo (RN-BLG-15). Vacío si no se indicó: es opcional (D-78).
+    /// </summary>
+    public IReadOnlyList<Credito> Creditos => [.. _creditos];
 
     /// <summary>
     /// La portada es siempre la primera foto (RN-BLG-04). No hay un campo «es portada» que se pueda
@@ -311,6 +317,14 @@ public sealed class Publicacion : IPerteneceAEstudio
         if (!Enum.IsDefined(datos.Tipo))
             throw new ArgumentException("El tipo de publicación no es válido.", nameof(datos.Tipo));
 
+        var tatuadores = (datos.Tatuadores ?? []).Distinct().ToList();
+
+        foreach (var tatuador in tatuadores)
+            ValidarId(tatuador, nameof(datos.Tatuadores));
+
+        if (datos.Tipo == TipoPublicacion.Blog && tatuadores.Count > 0)
+            throw new ReglaDeNegocioException("RN-BLG-15", "Solo un trabajo indica qué tatuadores lo hicieron.");
+
         Titulo = titulo;
         Descripcion = descripcion;
         FechaTrabajo = datos.FechaTrabajo;
@@ -318,6 +332,13 @@ public sealed class Publicacion : IPerteneceAEstudio
         ZonaCuerpoId = datos.ZonaCuerpoId;
         Destacada = datos.Destacada;
         Tipo = datos.Tipo;
+
+        // El que sigue conserva su fila: borrarla y volver a crearla chocaría en la base.
+        _creditos.RemoveAll(c => !tatuadores.Contains(c.UsuarioId));
+        _creditos.AddRange(tatuadores
+            .Where(id => _creditos.All(c => c.UsuarioId != id))
+            .Select(id => Credito.Crear(this, id))
+            .ToList());
     }
 
     /// <summary>

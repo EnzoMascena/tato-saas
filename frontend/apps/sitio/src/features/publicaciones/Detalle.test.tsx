@@ -20,6 +20,7 @@ const detalle = (cambios: object = {}) => ({
   publicadaEn: '2026-12-12T01:00:00+00:00',
   visitas: 0,
   fotos: [foto('f1'), foto('f2')],
+  tatuadores: [],
   ...cambios,
 })
 
@@ -47,6 +48,21 @@ describe('el detalle', () => {
     screen.getByText('2/2')
     expect(screen.queryByRole('button', { name: 'Foto siguiente' })).toBeNull()
     screen.getByRole('button', { name: 'Foto anterior' })
+  })
+
+  it('un trabajo de un estudio dice quiénes lo hicieron, con el link a su página (RN-BLG-15)', async () => {
+    abrir(detalle({ tatuadores: [{ direccion: 'emma', nombre: 'Emma', foto: null }, { direccion: 'nico', nombre: 'Nico', foto: null }] }))
+
+    await screen.findByRole('heading', { name: 'Hecho por' })
+    expect(screen.getByRole('link', { name: 'Emma' }).getAttribute('href')).toBe('/emma')
+    expect(screen.getByRole('link', { name: 'Nico' }).getAttribute('href')).toBe('/nico')
+  })
+
+  it('sin crédito, no dice nada', async () => {
+    abrir(detalle())
+
+    await screen.findByRole('heading', { name: 'Espiral' })
+    expect(screen.queryByText('Hecho por')).toBeNull()
   })
 
   it('el texto muestra la negrita y la cursiva (D-72)', async () => {

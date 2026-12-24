@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Tato.Application.Comun;
+using Tato.Application.Estudios;
 using Tato.Application.Portfolio;
 using Tato.Domain.Portfolio;
 using Tato.Infrastructure.Persistencia;
@@ -13,10 +14,12 @@ namespace Tato.Infrastructure.Portfolio;
 internal sealed class ConsultasPublicaciones : IConsultasPublicaciones
 {
     private readonly TatoDbContext _db;
+    private readonly IReferenciasDelEstudio _referencias;
 
-    public ConsultasPublicaciones(TatoDbContext db)
+    public ConsultasPublicaciones(TatoDbContext db, IReferenciasDelEstudio referencias)
     {
         _db = db;
+        _referencias = referencias;
     }
 
     public async Task<Pagina<PublicacionResumen>> ListarAsync(
@@ -82,13 +85,20 @@ internal sealed class ConsultasPublicaciones : IConsultasPublicaciones
                 Fotos = p.Fotos
                     .OrderBy(f => f.Orden)
                     .Select(f => new FotoDePublicacion(f.Id, f.Orden, f.Ancho, f.Alto))
-                    .ToList()
+                    .ToList(),
+                Tatuadores = p.Creditos.Select(c => c.UsuarioId).ToList(),
             })
+            // Fotos y créditos son pocos: una sola consulta trae todo del mismo momento.
+            .AsSingleQuery()
             .FirstOrDefaultAsync(cancellationToken);
 
         // Null si no existe o es de otro estudio: el filtro lo oculta igual que si no existiera.
         if (fila is null)
             return null;
+
+        var nombres = fila.Tatuadores.Count > 0
+            ? await _referencias.NombresAsync(fila.Tatuadores, cancellationToken)
+            : new Dictionary<Guid, string>();
 
         return new PublicacionDetalle(
             fila.Id,
@@ -104,6 +114,7 @@ internal sealed class ConsultasPublicaciones : IConsultasPublicaciones
             fila.PublicadaEn,
             fila.ActualizadaEn,
             Convert.ToBase64String(fila.Version),
-            fila.Fotos);
+            fila.Fotos,
+            [.. nombres.Select(n => new TatuadorDelTrabajo(n.Key, n.Value)).OrderBy(t => t.Nombre)]);
     }
 }

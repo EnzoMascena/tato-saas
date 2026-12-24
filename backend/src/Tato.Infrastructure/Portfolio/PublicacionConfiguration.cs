@@ -60,6 +60,14 @@ internal sealed class PublicacionConfiguration : IEntityTypeConfiguration<Public
 
         builder.Navigation(p => p.Fotos).UsePropertyAccessMode(PropertyAccessMode.Field);
 
+        // Los créditos, igual que las fotos (RN-BLG-15).
+        builder.HasMany(p => p.Creditos)
+            .WithOne()
+            .HasForeignKey(c => c.PublicacionId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Navigation(p => p.Creditos).UsePropertyAccessMode(PropertyAccessMode.Field);
+
         // Para el panel («Mis publicaciones» filtrada por estado) y para el sitio público.
         builder.HasIndex(p => new { p.EstudioId, p.Estado });
     }

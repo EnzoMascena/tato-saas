@@ -62,8 +62,10 @@ public sealed class TatuadoresDelEstudioTests : IClassFixture<ApiFixture>
         // Act
         var invitarSiendoAdministrativo = await Assert.ThrowsAsync<AccesoDenegadoException>(
             () => ComoAsync(alkimya.Id, administrativo, t => t.InvitarAsync()));
-        var listarSiendoAdministrativo = await Assert.ThrowsAsync<AccesoDenegadoException>(
-            () => ComoAsync(alkimya.Id, administrativo, t => t.ListarAsync()));
+        // La lista sí, para elegir quién hizo un trabajo (D-82); un tatuador sumado, no.
+        var listaDelAdministrativo = await ComoAsync(alkimya.Id, administrativo, t => t.ListarAsync());
+        var listarSiendoSumado = await Assert.ThrowsAsync<AccesoDenegadoException>(
+            () => ComoAsync(alkimya.Id, UsuarioFalso.Sumado(), t => t.ListarAsync()));
         var sacarSiendoAdministrativo = await Assert.ThrowsAsync<AccesoDenegadoException>(
             () => ComoAsync(alkimya.Id, administrativo, async t => { await t.SacarAsync(nico.UsuarioId); return 0; }));
         // El tatuador es el Dueño de su espacio, pero su espacio no invita a nadie (D-79).
@@ -72,7 +74,8 @@ public sealed class TatuadoresDelEstudioTests : IClassFixture<ApiFixture>
 
         // Assert
         Assert.NotNull(invitarSiendoAdministrativo);
-        Assert.NotNull(listarSiendoAdministrativo);
+        Assert.Empty(listaDelAdministrativo);
+        Assert.NotNull(listarSiendoSumado);
         Assert.NotNull(sacarSiendoAdministrativo);
         Assert.Equal("RN-BLG-16", invitarEnSuEspacio.Regla);
     }

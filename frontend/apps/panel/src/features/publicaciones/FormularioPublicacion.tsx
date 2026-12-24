@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import type { TatuadorDelTrabajo, TipoPublicacion } from '@tato/api-client'
 import { useEffect } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { z } from 'zod'
@@ -7,6 +8,7 @@ import { Input } from '@/components/ui/input'
 import { BotonesFormato } from '@/components/BotonesFormato'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { QuienLoHizo } from './QuienLoHizo'
 
 // Los mismos límites que el dominio: título de 120 caracteres (Publicacion.MaxTitulo) y texto de 2200, como Instagram
 // (RN-BLG-11).
@@ -17,24 +19,30 @@ const esquema = z.object({
   titulo: z.string().trim().min(1, 'Escribí un título.').max(MAX_TITULO, `El título no puede pasar de ${MAX_TITULO} caracteres.`),
   descripcion: z.string().max(MAX_TEXTO, `El texto no puede pasar de ${MAX_TEXTO} caracteres.`),
   destacada: z.boolean(),
+  // Los Ids siempre ordenados: marcar y desmarcar a alguien no cuenta como un cambio.
+  tatuadores: z.array(z.string()),
 })
 
 export type ValoresPublicacion = z.infer<typeof esquema>
 
 /**
- * Los datos que se escriben de una publicación: título, texto (con contador) y si va fijada (RN-BLG-13). El texto
- * conserva los saltos de línea: el sitio lo muestra en párrafos.
+ * Los datos que se escriben de una publicación: título, texto (con contador), quién hizo el trabajo (RN-BLG-15) y si va
+ * fijada (RN-BLG-13). El texto conserva los saltos de línea: el sitio lo muestra en párrafos.
  *
  * alGuardar devuelve true si la API aceptó el cambio; entonces lo guardado pasa a ser el valor «limpio» del formulario.
  * alCambiarSucio avisa cada vez que hay (o deja de haber) cambios sin guardar.
  */
 export function FormularioPublicacion({
+  tipo,
+  acreditados = [],
   valores,
   etiquetaGuardar,
   ocupado,
   alGuardar,
   alCambiarSucio,
 }: {
+  tipo: TipoPublicacion
+  acreditados?: TatuadorDelTrabajo[]
   valores: ValoresPublicacion
   etiquetaGuardar: string
   ocupado: boolean
@@ -53,6 +61,7 @@ export function FormularioPublicacion({
   useEffect(() => alCambiarSucio(isDirty), [isDirty, alCambiarSucio])
 
   const largoTexto = useWatch({ control, name: 'descripcion' }).length
+  const tatuadores = useWatch({ control, name: 'tatuadores' })
 
   async function guardar(datos: ValoresPublicacion) {
     // La API recorta el texto: se manda y se guarda ya recortado.
@@ -103,6 +112,13 @@ export function FormularioPublicacion({
           </p>
         )}
       </div>
+
+      <QuienLoHizo
+        tipo={tipo}
+        acreditados={acreditados}
+        elegidos={tatuadores}
+        alCambiar={(elegidos) => setValue('tatuadores', elegidos, { shouldDirty: true })}
+      />
 
       <label className="flex min-h-11 items-center gap-3">
         <input type="checkbox" className="size-6" {...register('destacada')} />

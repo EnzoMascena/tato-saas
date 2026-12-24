@@ -1,6 +1,7 @@
 using Tato.Application.Comun;
 using Tato.Application.Portfolio;
 using Tato.Domain.Portfolio;
+using Tato.Infrastructure.Estudios;
 using Tato.Infrastructure.Portfolio;
 
 namespace Tato.IntegrationTests.Portfolio;
@@ -82,12 +83,12 @@ public sealed class ConsultasPublicacionesTipoTests : IClassFixture<BaseDeDatosF
     private async Task<Pagina<PublicacionResumen>> ListarAsync(FiltroPublicaciones filtro)
     {
         await using var contexto = _baseDeDatos.CrearContexto(_estudioId);
-        return await new ConsultasPublicaciones(contexto).ListarAsync(filtro, CancellationToken.None);
+        return await new ConsultasPublicaciones(contexto, new ReferenciasDelEstudio(contexto, new EstudioFalso(null))).ListarAsync(filtro, CancellationToken.None);
     }
 
     private async Task<PublicacionDetalle?> ObtenerAsync(Guid id)
     {
         await using var contexto = _baseDeDatos.CrearContexto(_estudioId);
-        return await new ConsultasPublicaciones(contexto).ObtenerAsync(id, CancellationToken.None);
+        return await new ConsultasPublicaciones(contexto, new ReferenciasDelEstudio(contexto, new EstudioFalso(null))).ObtenerAsync(id, CancellationToken.None);
     }
 }

@@ -1,5 +1,6 @@
 using Tato.Application.Portfolio;
 using Tato.Domain.Portfolio;
+using Tato.Infrastructure.Estudios;
 using Tato.Infrastructure.Portfolio;
 
 namespace Tato.IntegrationTests.Portfolio;
@@ -101,7 +102,7 @@ public sealed class FotosDelSitioTests : IClassFixture<BaseDeDatosFixture>
     private async Task<bool> SeVeAsync(Panel panel, Guid fotoId)
     {
         await using var db = _baseDeDatos.CrearContexto(estudioId: null);
-        var leer = new LeerFotoDelSitio(new ConsultasDelSitio(db), panel.Almacenamiento);
+        var leer = new LeerFotoDelSitio(new ConsultasDelSitio(db, new VinculosEntreEspacios(db)), panel.Almacenamiento);
         await using var contenido = await leer.EjecutarAsync(fotoId, TamanioFoto.Galeria);
 
         return contenido is not null;

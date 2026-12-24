@@ -47,9 +47,14 @@ public sealed class TatuadoresDelEstudio
         return new InvitacionGenerada(codigo, invitacion.VenceEn);
     }
 
+    /// <summary>
+    /// Los que están hoy. También la ve un Administrativo: carga los trabajos y elige quién los hizo (D-82).
+    /// </summary>
     public Task<IReadOnlyList<TatuadorDelEstudio>> ListarAsync(CancellationToken cancellationToken = default)
     {
-        ExigirDuenio();
+        if (!_usuario.EsDuenio && !_usuario.EsAdministrativo)
+            throw new AccesoDenegadoException("Los tatuadores del estudio los ve un Dueño o un Administrativo.");
+
         return _consultas.ListarAsync(cancellationToken);
     }
 

@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Tato.Application.Estudios;
+using Tato.Domain.Estudios;
 using Tato.Infrastructure.Estudios;
 using Tato.IntegrationTests.Api;
 using Tato.IntegrationTests.Portfolio;
@@ -36,6 +38,30 @@ internal static class Cuentas
         var espacioId = (await alcance.ServiceProvider.GetRequiredService<AdministracionPorConsola>()
             .ListarUsuariosAsync(estudioId: null)).Single(u => u.Email == email).EstudioId;
         return new(usuarioId, espacioId, UsuarioFalso.Tatuador() with { UsuarioId = usuarioId });
+    }
+
+    /// <summary>
+    /// Un tatuador que ya se sumó a ese estudio, directo en la base, sin invitación.
+    /// </summary>
+    public static async Task<TatuadorDePrueba> TatuadorSumadoAsync(ApiFixture api, Guid estudioId, string nombre)
+    {
+        var tatuador = await TatuadorAsync(api, nombre);
+        await SumarAsync(api, estudioId, tatuador.UsuarioId);
+        return tatuador;
+    }
+
+    public static async Task SumarAsync(ApiFixture api, Guid estudioId, Guid usuarioId)
+    {
+        await using var db = api.BaseDeDatos.CrearContexto(estudioId);
+        db.Integrantes.Add(Integrante.Crear(estudioId, usuarioId, Rol.Tatuador, DateTimeOffset.UtcNow));
+        await db.SaveChangesAsync();
+    }
+
+    public static async Task SeVaAsync(ApiFixture api, Guid estudioId, Guid usuarioId)
+    {
+        await using var db = api.BaseDeDatos.CrearContexto(estudioId);
+        (await db.Integrantes.SingleAsync(i => i.UsuarioId == usuarioId)).Irse(DateTimeOffset.UtcNow);
+        await db.SaveChangesAsync();
     }
 
     private static async Task<Guid> UsuarioIdAsync(ApiFixture api, string email)

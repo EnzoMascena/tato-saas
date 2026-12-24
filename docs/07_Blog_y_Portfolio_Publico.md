@@ -4,7 +4,7 @@ Requerimientos de la primera entrega: las páginas públicas del estudio y de su
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 2.26 | 22 de diciembre de 2026 | Aprobado para la versión 1 | Docs 01, 04, 05, 06, 08 y 09 |
+| 2.27 | 24 de diciembre de 2026 | Aprobado para la versión 1 | Docs 01, 04, 05, 06, 08 y 09 |
 
 > **Prioridad (D-46, D-60):** el blog es la primera entrega, y el MVP de gestión sigue después. La fecha original, el **17 de noviembre de 2026**, venció. La versión 1 no tiene una fecha nueva: lo que falta se ordena por prioridad en la sección 11 y en el doc 09.
 
@@ -48,6 +48,7 @@ Requerimientos de la primera entrega: las páginas públicas del estudio y de su
 | D-79 | Una cuenta es de un estudio o de un tatuador, nunca de los dos. La de un estudio es de un Dueño o de un Administrativo, y maneja solo la página del estudio. La de un tatuador maneja solo su página. Cada cuenta entra directo a su única página, así que el panel no tiene un selector de espacios. Quien es dueño de un estudio y además tatúa tiene dos cuentas, con emails distintos. Un tatuador que se suma a un estudio no entra a la página del estudio: los trabajos los sube el estudio, que elige quién los hizo. El perfil de tatuador se elimina: su nombre, su bio y su Instagram son los de su página. Modifica D-78, D-51 y, en la versión 1, D-03. | Un estudio va a tener funciones que un tatuador no, y separarlas deja claro qué ve cada uno. Si el estudio se vende o cierra, la cuenta y la página del tatuador siguen siendo suyas. Se descartó una cuenta que maneja las dos cosas con un selector: suma una elección al entrar y el riesgo de publicar en la página equivocada. Límite conocido: el dueño que tatúa usa dos emails. |
 | D-80 | El panel tiene el botón **Ver página**, que abre en el sitio la página de la cuenta, y cada publicación publicada, **Verla en el sitio**. Aparecen solo si la página se ve en el sitio: oculta o sin crear, no están. Abren otra pestaña con una marca en el link (`?de=panel`): el sitio la borra de la dirección, y ese navegador no suma visitas durante una hora. El link que se copia, del botón o de la dirección, va sin la marca. En la versión 1, el Administrativo no ve los botones, porque la API no le da la página (D-51). Amplía D-74 y D-77. | Quien carga el contenido mira seguido su página, y eso no tiene que inflar un número que es público. Se marca el navegador y no la IP: el WiFi del estudio la comparte con los clientes, cambia al pasar a los datos, y D-77 dice que nunca se guarda. Que la marca no quede en lo que se copia hace que, si alguien comparte ese link, esas visitas cuenten. Límites conocidos: si se entra escribiendo la dirección, o con «Abrir en una pestaña nueva», la visita cuenta; y desde los links de los túneles el botón no anda hasta que haya dominio (D-61). Se descartó que, con la página oculta, el botón lleve a «Mi página»: el mismo botón haría dos cosas distintas. |
 | D-81 | La invitación a un estudio es un link con un código al azar de 32 bytes. La base guarda solo su huella (SHA-256), así que el link se ve una sola vez, al generarlo: si se pierde, se genera otro. El código va en el cuerpo de los pedidos, nunca en la ruta de la API. La sesión de una cuenta es siempre la de su propio espacio, el único donde no es Tatuador. Lo que la cuenta de un tatuador guarda en un estudio (sumarse con la invitación o irse) pasa por un contexto limitado a ese estudio, con el mismo filtro y el mismo control al guardar (D-42). La invitación no sirve dos veces aunque lleguen dos pedidos a la vez. Integrante suma cuándo se sumó y cuándo se fue: irse no borra. En el panel, el Dueño de un estudio tiene la sección **Tatuadores**, y la cuenta de un tatuador, **Estudios**. Detalla D-78. | Con una copia de la base no se puede usar ningún link, y el código no queda en ningún registro de direcciones. El contexto limitado deja que el tatuador guarde en el estudio sin abrir el aislamiento: un error en el código queda adentro de ese estudio, nunca en un tercero. Se descartaron apagar el control al guardar, que con un error podría guardar en cualquier estudio, y poner las dos pantallas adentro de «Mi página», donde quedaban escondidas. Límite conocido: un link perdido sirve hasta que venza o se use, porque anular invitaciones queda para después. |
+| D-82 | Un trabajo de un estudio dice en el sitio quiénes lo hicieron, con la foto y el nombre de su **página**. El tatuador que tiene la página oculta o sin crear no aparece: el crédito queda guardado, y se ve solo cuando la muestre. Lo mismo vale para los links de «Sobre»: **Artistas**, en la del estudio, y **Trabaja en**, en la del tatuador, con los que están hoy. En el panel se elige entre los tatuadores que están hoy en el estudio; el que ya tenía el crédito y se fue lo conserva hasta que alguien lo saque, y después no se puede volver a elegir. La lista de tatuadores la ve también el Administrativo, porque carga los trabajos; invitar y sacar sigue siendo del Dueño. Detalla D-75 y D-78. | El nombre público de un tatuador es el que eligió para su página (D-79); el de la cuenta lo cargó el desarrollador por consola. Se descartó mostrar el nombre de la cuenta sin link. Límite conocido: en el panel se elige por el nombre de la cuenta, y en el sitio sale el de la página, que puede ser otro. |
 
 ---
 
@@ -111,7 +112,7 @@ Una cuenta es de un estudio o de un tatuador, nunca de los dos (D-79). En el est
 
 Los datos de cada página (nombre, bio, foto, contacto y «Sobre») los edita su tatuador. Los del estudio, los Dueños.
 
-Un tatuador que se suma a un estudio no entra a la página del estudio: los trabajos los sube el estudio, que elige quién los hizo (D-79). Invitar tatuadores y sacarlos del estudio es de los Dueños (D-78, D-81).
+Un tatuador que se suma a un estudio no entra a la página del estudio: los trabajos los sube el estudio, que elige quién los hizo (D-79). Invitar tatuadores y sacarlos del estudio es de los Dueños (D-78, D-81); el Administrativo ve la lista para elegir quién hizo un trabajo (D-82).
 
 ---
 
@@ -119,7 +120,7 @@ Un tatuador que se suma a un estudio no entra a la página del estudio: los trab
 
 | Entidad | Datos principales | Notas |
 | --- | --- | --- |
-| Publicación | Tipo (Trabajo o Blog), título, texto de hasta 2200 caracteres, de 1 a 10 fotos (la primera es la portada), fijada, estado (Borrador, Publicada u Oculta) y consentimiento (quién lo confirmó y cuándo). También, cuántas veces se vio (D-74). Pendiente: en un trabajo del estudio, los tatuadores que lo hicieron (D-75). | Va a la página de su artista; sin artista, a la del estudio (RN-BLG-12). Nunca guarda datos del cliente. Estilo, zona del cuerpo y fecha del trabajo ya existen en el modelo, pero el front de la versión 1 no los usa. |
+| Publicación | Tipo (Trabajo o Blog), título, texto de hasta 2200 caracteres, de 1 a 10 fotos (la primera es la portada), fijada, estado (Borrador, Publicada u Oculta) y consentimiento (quién lo confirmó y cuándo). También, cuántas veces se vio (D-74) y, en un trabajo del estudio, los tatuadores que lo hicieron (D-75). | Va a la página de su artista; sin artista, a la del estudio (RN-BLG-12). Nunca guarda datos del cliente. Estilo, zona del cuerpo y fecha del trabajo ya existen en el modelo, pero el front de la versión 1 no los usa. |
 | Foto | Tres versiones optimizadas (miniatura, galería y detalle), orden, ancho y alto. | Implementada en el corte 2 (doc 04). |
 | Página pública | Dirección, nombre, bio corta, foto o logo, Instagram, WhatsApp, y el texto y la foto de «Sobre». También la ubicación, los horarios y el link de Google Maps, en la del estudio y en la de cada artista (D-73). Pendiente: el tema (D-70). | Una por estudio y una por artista. Implementada, con la foto o logo y la foto de «Sobre» (R-16, doc 04) y el lugar en Google Maps (R-19). |
 
@@ -147,14 +148,14 @@ En el celular, también se pasa de una pestaña a otra deslizando el dedo. Al to
 
 ### 7.3 Detalle de una publicación
 
-Las fotos para deslizar, el título, el texto, la fecha y las visitas (D-74), con los botones **Compartir** y **Volver**. El texto muestra la negrita y la cursiva (D-72). Pendiente: en un trabajo del estudio, quiénes lo hicieron, con un link a su página (D-75).
+Las fotos para deslizar, el título, el texto, la fecha y las visitas (D-74), con los botones **Compartir** y **Volver**. El texto muestra la negrita y la cursiva (D-72). En un trabajo del estudio, abajo del texto, **Hecho por**: la foto y el nombre de quienes lo hicieron, con un link a su página, si se ve (D-75, D-82).
 
 ### 7.4 «Sobre»
 
 | Página | Qué muestra |
 | --- | --- |
-| Artista | Un texto libre y una foto, la ubicación con su mapa y los horarios (D-73). Pendiente: un link a cada estudio donde trabaja (D-75). |
-| Estudio | Un texto libre y una foto, la ubicación con su mapa y los horarios (D-73). Pendiente: la foto y el nombre de cada tatuador del estudio, con un link a su página (D-75). |
+| Artista | Un texto libre y una foto, la ubicación con su mapa y los horarios (D-73). **Trabaja en**: un link a cada estudio donde está hoy (D-75, D-82). |
+| Estudio | Un texto libre y una foto, la ubicación con su mapa y los horarios (D-73). **Artistas**: la foto y el nombre de cada tatuador que está hoy en el estudio, con un link a su página (D-75, D-82). |
 
 ### 7.5 Vistas previas y SEO
 
@@ -177,7 +178,7 @@ Todo el panel se diseña primero para el celular: es donde se sacan las fotos y 
 | --- | --- |
 | Inicio de sesión | Email y contraseña, con la sesión en cookie (D-39). En la versión 1 no hay «Olvidé mi contraseña»: la contraseña la cambia el desarrollador por consola (D-76). Un usuario suspendido no puede entrar, y ve el motivo solo si escribió bien la contraseña (D-69). |
 | Mis publicaciones | Las de su página. Filtrar por estado (Todas, Borradores, Publicadas u Ocultas) y crear una publicación nueva, de tipo Trabajo o Blog. Cada una muestra sus visitas, también si no tiene (D-74, D-77). |
-| Crear o editar publicación | Agregar hasta 10 fotos desde la cámara o la galería, elegir la portada, ordenarlas y quitarlas. Completar el título y el texto, fijarla y, en un trabajo, confirmar el consentimiento. Guardar, publicar, ocultar, eliminarla (con confirmación, D-65) y verla en el sitio. El texto tiene los botones **Negrita** y **Cursiva** (D-72). Pendiente: en un trabajo del estudio, elegir qué tatuadores lo hicieron, si se quiere (D-78). |
+| Crear o editar publicación | Agregar hasta 10 fotos desde la cámara o la galería, elegir la portada, ordenarlas y quitarlas. Completar el título y el texto, fijarla y, en un trabajo, confirmar el consentimiento. Guardar, publicar, ocultar, eliminarla (con confirmación, D-65) y verla en el sitio. El texto tiene los botones **Negrita** y **Cursiva** (D-72). En un trabajo del estudio, **¿Quién lo hizo?** permite marcar a sus tatuadores, si se quiere (D-78, D-82). |
 | Mi página | Nombre (define la dirección), bio, foto o logo, Instagram, WhatsApp, el «Sobre», la ubicación y los horarios, en todas las páginas. La dirección se puede cambiar a propósito. La bio, el «Sobre» y los horarios tienen los botones **Negrita** y **Cursiva** (D-72). Al editarla, el link de Google Maps, que se copia desde **Compartir** (D-73). |
 | Tatuadores | Para el Dueño de un estudio: generar el link de invitación, que se ve una sola vez y se comparte con el menú del celular; ver quiénes son los tatuadores del estudio y desde cuándo, y sacar a uno, con confirmación (D-78, D-81). |
 | Invitación | El link de invitación, abierto con la sesión del tatuador (si no la tiene, inicia sesión y vuelve al link): de qué estudio es, cuándo vence y **Sumarme**. Si el link ya no sirve, o la cuenta es de un estudio, dice por qué (RN-BLG-16). |
@@ -209,7 +210,7 @@ En todas las pantallas, **Ver página** abre en otra pestaña la página de la c
 | RN-BLG-12 | Una publicación va a la página de la cuenta que la crea: la del estudio o la del tatuador (D-79). Cada página muestra solo sus propias publicaciones. | Implementada |
 | RN-BLG-13 | Las publicaciones fijadas aparecen primero; las demás, de la publicada más recientemente a la más vieja. | Implementada |
 | RN-BLG-14 | Cada publicación muestra cuántas veces se vio, y el número es público. Una visita es abrir la publicación; el mismo navegador suma una sola vez cada 24 horas, y los robots no cuentan, ni durante una hora el navegador que abrió el sitio desde el panel (D-80). Cada visita, a una publicación o a una página, se guarda 6 meses con la fecha y la hora, el país y desde dónde llegó, y nada de quién fue. El total de la publicación no baja cuando se borran (D-74, D-77). | Implementada |
-| RN-BLG-15 | Un trabajo publicado en la página de un estudio puede indicar qué tatuadores lo hicieron, uno o más, entre los del estudio. El panel lo pide, pero deja publicar sin él. El crédito se mantiene aunque el tatuador deje el estudio (D-75, D-78). | Pendiente |
+| RN-BLG-15 | Un trabajo publicado en la página de un estudio puede indicar qué tatuadores lo hicieron, uno o más, entre los del estudio. El panel lo pide, pero deja publicar sin él. El crédito se mantiene aunque el tatuador deje el estudio. En el sitio se ven los que tienen su página visible (D-75, D-78, D-82). | Implementada |
 | RN-BLG-16 | Un tatuador puede pertenecer a varios estudios. Se suma a uno con un link de invitación de un Dueño, que sirve una sola vez y vence a los 7 días. Se va cuando quiere, o lo saca un Dueño. Su página y sus publicaciones son solo suyas (D-75, D-78). | Implementada |
 | RN-BLG-17 | Los textos largos (el de las publicaciones, la bio, el «Sobre» y los horarios) admiten negrita y cursiva, con `*…*` y `_…_` (D-72). Una marca cuenta si va pegada al texto, en el borde de una palabra y en un mismo renglón: `@juan_perez_tattoo` queda como está. Se pueden combinar. Los botones del panel ponen solo marcas que cuentan: completan la palabra a medio elegir, marcan cada renglón por separado y, si el texto ya está marcado, sacan la marca. | Implementada |
 | RN-BLG-18 | Un usuario suspendido no puede iniciar sesión, y sus páginas siguen visibles (D-69). | Implementada |
@@ -244,7 +245,7 @@ La fecha del 17/11/2026 (D-46) venció, y la versión 1 no tiene una fecha nueva
 | 2 | Preparación para producción, con todo levantado en local con Docker Compose (D-61). | Listo (doc 08): Docker Compose, backups y túnel para el estudio piloto. |
 | 3 | El sitio público y las pruebas en celulares. | El sitio, listo según el wireframe, sin diseño visual. Faltan las pruebas en celulares. |
 | 4 | Vistas previas y SEO. | Listo: las vistas previas (D-67, D-68), el sitemap y `robots.txt`. La portada de la raíz queda para después. |
-| 5 | La ampliación (D-71): comandos de consola, formato de texto, mapa, visitas, suspensión, tatuadores en varios estudios y temas a medida, en ese orden. | En curso: hechos los comandos de consola y la suspensión, en el mismo bloque, el formato de texto, el mapa, las visitas y, de los tatuadores en varios estudios, las cuentas y las invitaciones. Falta el crédito en los trabajos. |
+| 5 | La ampliación (D-71): comandos de consola, formato de texto, mapa, visitas, suspensión, tatuadores en varios estudios y temas a medida, en ese orden. | En curso: hechos los comandos de consola y la suspensión, en el mismo bloque, el formato de texto, el mapa, las visitas y los tatuadores en varios estudios. Faltan los temas a medida. |
 | 6 | Prueba del estudio piloto con un túnel temporal. | Pendiente. El estudio puede empezar a cargar contenido ya. |
 | 7 | Hosting y dominio (P-18), cuando la app sea vendible y esté probada. | En pausa (D-61). |
 
@@ -313,6 +314,7 @@ Salen del Instagram de cada uno. Se usan en la etapa de diseño, después de apr
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 2.27 | 24/12/2026 | Decisión D-82 y el crédito en los trabajos: contenido (6), detalle y «Sobre» (7.3 y 7.4), panel (8), RN-BLG-15 implementada (9) y el plan (11). |
 | 2.26 | 22/12/2026 | Decisión D-81 y las invitaciones: permisos (5), las pantallas Tatuadores, Invitación y Estudios (8), RN-BLG-16 implementada (9) y el plan (11). |
 | 2.25 | 21/12/2026 | Decisión D-80: **Ver página** y **Verla en el sitio** en el panel (8), y las visitas desde el panel, que no cuentan durante una hora (RN-BLG-14). |
 | 2.24 | 21/12/2026 | Decisión D-79: una cuenta es de un estudio o de un tatuador. Cambian los permisos (5), el panel sin selector (8) y RN-BLG-12 (9). |

@@ -1,6 +1,7 @@
 using Tato.Application.Comun;
 using Tato.Application.Portfolio;
 using Tato.Domain.Portfolio;
+using Tato.Infrastructure.Estudios;
 using Tato.Infrastructure.Portfolio;
 
 namespace Tato.IntegrationTests.Portfolio;
@@ -261,7 +262,7 @@ public sealed class ConsultasDelSitioTests : IClassFixture<BaseDeDatosFixture>
     private async Task<PaginaDelSitio?> PaginaAsync(DireccionPublica direccion)
     {
         await using var db = _baseDeDatos.CrearContexto(estudioId: null);
-        return await new ConsultasDelSitio(db).ObtenerPaginaAsync(direccion, CancellationToken.None);
+        return await new ConsultasDelSitio(db, new VinculosEntreEspacios(db)).ObtenerPaginaAsync(direccion, CancellationToken.None);
     }
 
     [Fact]
@@ -292,7 +293,7 @@ public sealed class ConsultasDelSitioTests : IClassFixture<BaseDeDatosFixture>
 
         // Act
         await using var db = _baseDeDatos.CrearContexto(estudioId: null);
-        var rutas = (await new ConsultasDelSitio(db).ListarParaSitemapAsync(CancellationToken.None))
+        var rutas = (await new ConsultasDelSitio(db, new VinculosEntreEspacios(db)).ListarParaSitemapAsync(CancellationToken.None))
             .Select(e => e.Ruta)
             .ToList();
 
@@ -314,13 +315,13 @@ public sealed class ConsultasDelSitioTests : IClassFixture<BaseDeDatosFixture>
     {
         await using var db = _baseDeDatos.CrearContexto(estudioId: null);
         var filtro = new FiltroPublicacionesDelSitio(tipo, paginacion ?? new Paginacion(), LargoExtracto);
-        return await new ConsultasDelSitio(db).ListarPublicacionesAsync(direccion, filtro, CancellationToken.None);
+        return await new ConsultasDelSitio(db, new VinculosEntreEspacios(db)).ListarPublicacionesAsync(direccion, filtro, CancellationToken.None);
     }
 
     private async Task<PublicacionDelSitioDetalle?> PublicacionAsync(DireccionPublica direccion, Guid id)
     {
         await using var db = _baseDeDatos.CrearContexto(estudioId: null);
-        return await new ConsultasDelSitio(db).ObtenerPublicacionAsync(direccion, id, CancellationToken.None);
+        return await new ConsultasDelSitio(db, new VinculosEntreEspacios(db)).ObtenerPublicacionAsync(direccion, id, CancellationToken.None);
     }
 
     /// <summary>

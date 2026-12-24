@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router'
 import { NoExiste } from '@/components/NoExiste'
 import { NoSePudoCargar } from '@/components/NoSePudoCargar'
+import { Tarjetas } from '@/components/Tarjetas'
 import { TextoConFormato } from '@/components/TextoConFormato'
 import { Visitas } from '@/components/Visitas'
 import { Button } from '@/components/ui/button'
@@ -60,6 +61,9 @@ export function Detalle() {
               <TextoConFormato texto={publicacion.descripcion} />
             </p>
           )}
+          <div className="pt-2 empty:hidden">
+            <Tarjetas titulo="Hecho por" paginas={publicacion.tatuadores} />
+          </div>
           <Compartir titulo={publicacion.titulo} className="hidden pt-2 sm:block" />
         </div>
       </article>

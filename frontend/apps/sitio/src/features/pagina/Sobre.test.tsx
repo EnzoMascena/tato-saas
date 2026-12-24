@@ -16,11 +16,13 @@ const abrir = (datos: object) => {
 const enlace = (direccion: string, nombre: string) => ({ direccion, nombre, foto: null })
 
 describe('«Sobre» (doc 07, 7.4)', () => {
-  it('la de un artista muestra el texto y el link a su estudio, sin ubicación ni artistas', async () => {
-    abrir(pagina({ estudio: enlace('alkimya', 'Alkimya') }))
+  it('la de un artista muestra el texto y el link a cada estudio donde trabaja, sin ubicación ni artistas', async () => {
+    abrir(pagina({ estudios: [enlace('alkimya', 'Alkimya'), enlace('budha', 'Budha')] }))
 
     await screen.findByText('Tatúo desde 2015.')
     expect(screen.getByRole('link', { name: 'Alkimya' }).getAttribute('href')).toBe('/alkimya')
+    expect(screen.getByRole('link', { name: 'Budha' }).getAttribute('href')).toBe('/budha')
+    screen.getByRole('heading', { name: 'Trabaja en' })
     expect(screen.queryByRole('heading', { name: 'Ubicación' })).toBeNull()
     expect(screen.queryByRole('heading', { name: 'Artistas' })).toBeNull()
   })
@@ -38,6 +40,7 @@ describe('«Sobre» (doc 07, 7.4)', () => {
     await screen.findByText('Calle 1 n.º 100')
     screen.getByText('Martes a sábado')
     expect(screen.getByRole('link', { name: 'Emma' }).getAttribute('href')).toBe('/emma')
+    expect(screen.queryByRole('heading', { name: 'Trabaja en' })).toBeNull()
   })
 
   it('la bio, el texto y los horarios muestran la negrita y la cursiva; la ubicación, no (D-72)', async () => {

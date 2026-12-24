@@ -30,6 +30,7 @@ describe('crear una publicación', () => {
       zonaCuerpoId: null,
       destacada: true,
       tipo: 'Blog',
+      tatuadores: [],
     })
   })
 
@@ -163,6 +164,7 @@ describe('editar una publicación', () => {
       zonaCuerpoId: 'zona1',
       destacada: false,
       tipo: 'Trabajo',
+      tatuadores: [],
       version: 'v1',
     })
   })
