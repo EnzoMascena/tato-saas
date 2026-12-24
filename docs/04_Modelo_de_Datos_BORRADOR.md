@@ -4,7 +4,7 @@ Entidades, atributos, relaciones y puntos a revisar.
 
 | Versión | Fecha | Estado | Relacionados |
 | --- | --- | --- | --- |
-| 1.14 | 22 de diciembre de 2026 | Versión 1 implementada · MVP en borrador, pendiente de revisión (P-01) | Docs 02, 03, 05, 06 y 07 |
+| 1.15 | 24 de diciembre de 2026 | Versión 1 implementada · MVP en borrador, pendiente de revisión (P-01) | Docs 02, 03, 05, 06 y 07 |
 
 > **Estado:** la parte de la versión 1 (blog y base del sistema, sección 2) refleja lo implementado en los cortes 1 y 2. La Página pública está implementada, con sus dos fotos (R-16). La parte del MVP (sección 3) sigue en borrador y pendiente de revisión (P-01): es un punto de partida para la discusión, no el diseño final. Las reglas de negocio de los documentos 02, 03 y 07 tienen prioridad sobre este documento.
 
@@ -45,6 +45,8 @@ erDiagram
     ESTUDIO ||--o{ ZONA_CUERPO : define
     ESTUDIO ||--o{ PUBLICACION : tiene
     PUBLICACION ||--o{ FOTO : tiene
+    PUBLICACION ||--o{ CREDITO : "la hicieron"
+    USUARIO ||--o{ CREDITO : recibe
     ESTILO |o--o{ PUBLICACION : clasifica
     ZONA_CUERPO |o--o{ PUBLICACION : ubica
     ESTUDIO ||--o| PAGINA_PUBLICA : "tiene"
@@ -127,6 +129,11 @@ erDiagram
         int alto
         datetime subida_en
     }
+    CREDITO {
+        uuid publicacion_id PK, FK
+        uuid usuario_id PK
+        uuid estudio_id
+    }
     PAGINA_PUBLICA {
         uuid id PK
         uuid estudio_id FK
@@ -162,6 +169,7 @@ erDiagram
 | Estilo y ZonaCuerpo | id, estudio_id, nombre (hasta 50, único dentro del estudio), activo | Catálogos por estudio: cada uno arranca con 13 estilos y 16 zonas, y después los adapta. No se borran: se desactivan (R-11). | Implementadas |
 | Publicación | id, estudio_id, tipo (Trabajo o Blog), titulo (hasta 120), descripcion (hasta 2200), fecha_trabajo, estilo_id, zona_cuerpo_id, destacada, estado (Borrador, Publicada u Oculta), consentimiento_confirmado_por, consentimiento_confirmado_en, creada_por, creada_en, actualizada_en, publicada_en, version | Va a la página de su espacio (RN-BLG-12). destacada es «fijada» (RN-BLG-13). publicada_en guarda la primera vez que se publicó: no cambia al ocultar y volver a publicar. | Implementada |
 | Foto | id, estudio_id, publicacion_id, orden (0 es la portada), ancho, alto, subida_en | Solo se cambia a través de su Publicación. El ancho y el alto son los de la versión de detalle. | Implementada |
+| Crédito | publicacion_id, usuario_id, estudio_id | Un tatuador que hizo un trabajo de un estudio (RN-BLG-15). estudio_id es el que lo publicó. Solo se cambia a través de su Publicación, y se borra con ella. Se mantiene si el tatuador se va. usuario_id no es clave foránea: es de otro módulo, y lo controla el caso de uso, como el estilo. | Implementada |
 | Página pública | id, estudio_id, es_del_estudio, direccion, nombre, bio, foto, instagram, whatsapp, sobre_texto, foto_sobre, ubicacion, horarios, mapa, visible, version | Una por espacio (D-79). Detalle en la sección 2.3. | Implementada |
 | Visita | id (número en orden de llegada), estudio_id, pagina_id, publicacion_id (vacío si se visitó la página), fecha_hora, pais (código de dos letras, opcional), origen (Directo, Instagram, WhatsApp, Google u Otra web) | Se borra a los 6 meses, o con su publicación. No guarda la IP ni nada de quién fue (D-77). | Implementada |
 | ContadorVisitas | publicacion_id, estudio_id, cantidad | Una fila por publicación con visitas: el número del ojito. No baja al borrar las visitas viejas (D-77). | Implementada |
@@ -183,7 +191,7 @@ erDiagram
 | mapa | El lugar en Google Maps (R-19): el link que se cargó, la latitud y la longitud con seis decimales, y el zoom. Opcional: cuatro columnas que admiten null, como las fotos. |
 | visible | La página no aparece en el sitio hasta que se habilita. |
 
-La pestaña «Sobre» va a enlazar la página de un estudio con las de sus tatuadores, y al revés, según los Integrantes. Todavía no: ya se puede sumar un tatuador a un estudio, y los links llegan con el crédito, en el cuarto PR de R-17.
+La pestaña «Sobre» enlaza la página de un estudio con las de los tatuadores que están hoy en él, y al revés, según los Integrantes. No se guarda nada en la página: se calcula al leerla, y salen solo las visibles (D-82).
 
 ### 2.4 Relaciones y cardinalidades
 
@@ -194,6 +202,7 @@ La pestaña «Sobre» va a enlazar la página de un estudio con las de sus tatua
 | Estudio — Estilo / ZonaCuerpo | 1 a N | |
 | Estudio — Publicación | 1 a N | |
 | Publicación — Foto | 1 a N | Hasta el máximo del estudio (10 por defecto). Para publicar hace falta al menos una (RN-BLG-04). |
+| Publicación — Usuario | N a M (Crédito) | Quiénes hicieron el trabajo. Opcional, y solo en los trabajos de un estudio (RN-BLG-15). |
 | Estilo / ZonaCuerpo — Publicación | 0..1 a N | Opcionales. El front de la versión 1 no los usa. |
 | Estudio — Página pública | 1 a 0..1 | Una sola por espacio (D-49, D-79). |
 
@@ -341,7 +350,7 @@ erDiagram
 | R-14 | Tema visual de cada página pública (colores, tipografías, ornamentos): columnas en la Página pública o una tabla aparte. | Definido por D-70: cada página guarda qué tema usa (uno a medida o el base), y los temas viven en el código del sitio. Se cierra en el bloque de temas |
 | R-15 | Datos repetidos entre Tatuador y Página pública (nombre artístico, bio, Instagram). | Resuelto por D-79: el perfil Tatuador se elimina, y esos datos son los de la página. |
 | R-16 | La foto o logo y la foto de «Sobre» de cada página reutilizan el procesamiento de fotos (WebP en varios tamaños), con claves propias en el almacenamiento. | Resuelto: cada una es un objeto de valor (Id, ancho y alto) en tres columnas que admiten null de la Página pública. Se procesan como las de las publicaciones, con la clave `estudios/{estudio}/paginas/{foto}/{tamaño}.webp`. |
-| R-17 | Tatuadores en varios estudios (D-75, D-78). El Estudio suma un tipo: estudio o tatuador, que es un espacio de una sola persona. El Usuario deja de tener estudio y roles, que pasan a **Integrante** (estudio, usuario, roles, cuándo se sumó y cuándo se fue). Se suman **Invitación** (estudio, quién la generó, cuándo vence y si ya se usó) y **Crédito** (publicación y tatuador). El aislamiento (D-42) no cambia. | En curso, en cuatro PR (doc 09, 10). Hecho: Integrante, con el estudio, el usuario, los roles y cuándo se sumó y se fue; el tipo del Estudio, el espacio propio de cada tatuador (D-79) y la Invitación (D-81). Falta el Crédito, que pasa a la sección 2.2 cuando entra su código |
+| R-17 | Tatuadores en varios estudios (D-75, D-78). El Estudio suma un tipo: estudio o tatuador, que es un espacio de una sola persona. El Usuario deja de tener estudio y roles, que pasan a **Integrante** (estudio, usuario, roles, cuándo se sumó y cuándo se fue). Se suman **Invitación** (estudio, quién la generó, cuándo vence y si ya se usó) y **Crédito** (publicación y tatuador). El aislamiento (D-42) no cambia. | Resuelto, en cuatro PR (doc 09, 10): Integrante, con el estudio, el usuario, los roles y cuándo se sumó y se fue; el tipo del Estudio, el espacio propio de cada tatuador (D-79), la Invitación (D-81) y el Crédito (D-82). |
 | R-18 | Visitas (D-74): un contador por publicación y por día, sin datos de quién la vio. | Resuelto por D-77: un registro por visita, que se borra a los 6 meses, y un contador por publicación, aparte de ella para que una visita no le cambie la versión a quien la está editando. |
 | R-19 | Ubicación de las páginas (D-73): el link de Google Maps y sus coordenadas, y la ubicación y los horarios también en las páginas de los artistas. | Resuelto: un objeto de valor en la Página pública (Mapa_Link, Mapa_Latitud, Mapa_Longitud y Mapa_Zoom), que la API completa al guardar el link. La ubicación y los horarios, en todas las páginas. |
 | R-20 | Suspensión de usuarios (D-69): un estado en el usuario, que se controla al iniciar sesión. | Resuelto: una columna `Suspendido` en Usuario. Se controla después de la contraseña, y al suspender se cierran las sesiones abiertas. |
@@ -353,6 +362,7 @@ erDiagram
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.15 | 24/12/2026 | Entra el Crédito, y se resuelve R-17 (D-82). |
 | 1.14 | 22/12/2026 | D-81: entra la Invitación, y el Integrante suma cuándo se sumó y cuándo se fue (R-17). |
 | 1.13 | 21/12/2026 | D-79: el Estudio suma el tipo, y cada espacio tiene una sola página. Se van el perfil Tatuador (se resuelve R-15) y el tatuador_id de la Página pública y de la Publicación. Punto R-21. |
 | 1.12 | 21/12/2026 | R-17 queda diseñado (D-78): espacios, integrantes, invitaciones y créditos. Entra Integrante, con el estudio y los roles que tenía el Usuario. |

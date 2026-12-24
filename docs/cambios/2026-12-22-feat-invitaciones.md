@@ -1,6 +1,6 @@
 # Las invitaciones a un estudio
 
-22/12/2026 · rama `feat/invitaciones` · PR: — · Decisión: [D-81](../05_Decisiones_Glosario_y_Pendientes.md), D-78, D-79, RN-BLG-16 y R-17
+22/12/2026 · rama `feat/invitaciones` · PR: #46 · Decisión: [D-81](../05_Decisiones_Glosario_y_Pendientes.md), D-78, D-79, RN-BLG-16 y R-17
 
 ## Por qué
 

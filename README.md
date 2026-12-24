@@ -25,7 +25,7 @@ Cada estudio que usa la plataforma es un *tenant* aislado: sus usuarios, conteni
 - **Fotos optimizadas** al subirlas (tamaño de galería, de detalle y miniatura). El sitio nunca sirve los originales.
 - **Vistas previas y SEO**: cada página pública sale con título, descripción y foto (Open Graph), más un sitemap.
 - **Base del sistema**: login, estudios, usuarios y aislamiento por estudio, que después reutiliza el MVP.
-- **Ampliación (D-71), en camino:** tatuadores en varios estudios con crédito en cada trabajo y un diseño a medida para cada página. Ya están las visitas de cada publicación con un ojito, el mapa de la ubicación, la negrita y la cursiva en los textos, y los comandos de consola para administrar cuentas, incluida la suspensión.
+- **Ampliación (D-71), en camino:** falta un diseño a medida para cada página. Ya están los tatuadores en varios estudios, con su crédito en cada trabajo, las visitas de cada publicación con un ojito, el mapa de la ubicación, la negrita y la cursiva en los textos, y los comandos de consola para administrar cuentas, incluida la suspensión.
 
 El alcance completo, con las pantallas y las reglas, está en el [doc 07](docs/07_Blog_y_Portfolio_Publico.md).
 
@@ -124,9 +124,9 @@ Todo exige sesión, y todo es del estudio de la sesión. Los pedidos que modific
 | Método | Ruta | Qué hace |
 | --- | --- | --- |
 | `GET` | `/api/publicaciones?estado=&tipo=&pagina=&tamanio=` | «Mis publicaciones», de la modificada más recientemente a la más vieja. Son las de la página de la cuenta (RN-BLG-12) |
-| `GET` | `/api/publicaciones/{id}` | Detalle, con sus fotos en orden y su `version` |
-| `POST` | `/api/publicaciones` | Crea en Borrador (`201`) |
-| `PUT` | `/api/publicaciones/{id}` | Reemplaza los datos (manda el formulario completo y la `version`) |
+| `GET` | `/api/publicaciones/{id}` | Detalle, con sus fotos en orden, los `tatuadores` que lo hicieron (`usuarioId` y `nombre`) y su `version` |
+| `POST` | `/api/publicaciones` | Crea en Borrador (`201`). En un trabajo de un estudio, `tatuadores` lleva los `usuarioId` de quienes lo hicieron (RN-BLG-15). Es opcional; si alguno no está hoy en el estudio, `422` |
+| `PUT` | `/api/publicaciones/{id}` | Reemplaza los datos (manda el formulario completo y la `version`). `tatuadores` es obligatorio, aunque vaya vacío; el que ya tenía el crédito lo conserva aunque se haya ido del estudio |
 | `POST` | `/api/publicaciones/{id}/consentimiento` | Confirma el consentimiento del cliente (RN-BLG-03) |
 | `POST` | `/api/publicaciones/{id}/publicar` | La publica: necesita fotos y, si es un trabajo, el consentimiento (D-66) |
 | `POST` | `/api/publicaciones/{id}/ocultar` | La saca del sitio sin borrarla (RN-BLG-06) |
@@ -159,7 +159,7 @@ Para el Dueño de la cuenta de un estudio (D-78, RN-BLG-16). Otro rol, `403`.
 
 | Método | Ruta | Qué hace |
 | --- | --- | --- |
-| `GET` | `/api/tatuadores` | Los tatuadores que están hoy en el estudio, con el nombre de su cuenta y desde cuándo (`seSumoEn`) |
+| `GET` | `/api/tatuadores` | Los tatuadores que están hoy en el estudio, con el nombre de su cuenta y desde cuándo (`seSumoEn`). También la ve un Administrativo (D-82) |
 | `POST` | `/api/tatuadores/invitaciones` | Genera el link de invitación: devuelve `codigo` y `venceEn` (7 días). El código vuelve solo esta vez: en la base queda su huella (D-81). Desde el espacio de un tatuador, `422` |
 | `POST` | `/api/tatuadores/{usuarioId}/sacar` | Lo saca del estudio sin borrarlo: queda cuándo se fue. Si no está en el estudio, `404` |
 
@@ -183,7 +183,7 @@ Una cuenta es de un estudio o de un tatuador, nunca de los dos (D-79, doc 07). C
 | Dueño | Sí | Sí |
 | Administrativo | Sí | No |
 
-Invitar tatuadores y sacarlos del estudio es de los Dueños. Un tatuador que se suma a un estudio no entra a su página: su sesión sigue siendo la de su espacio (D-79).
+Invitar tatuadores y sacarlos del estudio es de los Dueños; el Administrativo ve la lista, para elegir quién hizo un trabajo (D-82). Un tatuador que se suma a un estudio no entra a su página: su sesión sigue siendo la de su espacio (D-79).
 
 ### Errores
 
@@ -206,9 +206,9 @@ Lo que lee el sitio: sin sesión, de solo lectura y con caché. Solo sale lo vis
 
 | Método | Ruta | Qué devuelve |
 | --- | --- | --- |
-| `GET` | `/api/publico/paginas/{direccion}` | Encabezado (nombre, bio, foto o logo, Instagram y WhatsApp), «Sobre» (texto, foto, ubicación, horarios y el `mapa`: link, latitud, longitud y zoom) y relacionadas: la del estudio trae a sus artistas visibles, y la de un artista, su estudio si está visible |
+| `GET` | `/api/publico/paginas/{direccion}` | Encabezado (nombre, bio, foto o logo, Instagram y WhatsApp), «Sobre» (texto, foto, ubicación, horarios y el `mapa`: link, latitud, longitud y zoom) y relacionadas: la del estudio trae en `artistas` a los que están hoy en él, y la de un artista, en `estudios`, los estudios donde está. Solo las páginas visibles |
 | `GET` | `/api/publico/paginas/{direccion}/publicaciones?tipo=&pagina=&tamanio=` | Las de un tipo (`Trabajo` por defecto, o `Blog`), primero las fijadas y después de la más nueva a la más vieja (RN-BLG-13). Cada una con su portada, título, fecha, visitas y si está fijada; las del Blog, con el comienzo del texto |
-| `GET` | `/api/publico/paginas/{direccion}/publicaciones/{id}` | El detalle: fotos en orden, título, texto, fecha y visitas |
+| `GET` | `/api/publico/paginas/{direccion}/publicaciones/{id}` | El detalle: fotos en orden, título, texto, fecha, visitas y, en un trabajo de un estudio, los `tatuadores` que lo hicieron, si su página está visible (D-82) |
 | `POST` | `/api/publico/paginas/{direccion}/visitas` y `…/publicaciones/{id}/visitas` | Anotan una visita (D-77), con `referente` y `marca` (`?de=ig`, `?de=wsp`) para saber desde dónde llegó. `204`, sin sesión ni antiforgery, y no vacían la caché: el número puede tardar un minuto. Límite de `Visitas:MaximoPorMinuto` por IP |
 | `GET` | `/api/publico/fotos/{fotoId}/{tamanio}.webp` | Una foto de una publicación Publicada de una página visible, o de una página visible. La extensión va en la ruta porque Cloudflare cachea por extensión |
 | `GET` | `/api/publico/vista-previa/{direccion}` y `…/publicaciones/{id}` | El HTML con Open Graph de una página o de una publicación, para los robots de las vistas previas (D-67). No está en el OpenAPI: el front no lo usa |
@@ -390,7 +390,7 @@ La fecha original, el 17/11/2026 (D-46), venció, y la versión 1 no tiene una f
 - [x] 2. Listo para producción, en local (D-61): configuración, Docker Compose, backups y guía de despliegue (doc 08)
 - [ ] 3. El sitio público y las pruebas en celulares (el sitio está; faltan las pruebas)
 - [x] 4. Vistas previas y SEO (la portada de la raíz quedó para después)
-- [ ] 5. La ampliación (D-71): comandos de consola, suspensión, formato de texto, mapa y visitas (hechos), tatuadores en varios estudios (hechas las cuentas y las invitaciones; falta el crédito en los trabajos) y temas a medida
+- [ ] 5. La ampliación (D-71): comandos de consola, suspensión, formato de texto, mapa, visitas y tatuadores en varios estudios (hechos); faltan los temas a medida
 - [ ] 6. Prueba del estudio piloto con un túnel temporal
 - [ ] 7. Hosting y dominio (P-18), cuando la app sea vendible y esté probada
 
