@@ -119,7 +119,7 @@ export interface PaginaDelSitio {
   /** @nullable */
   horarios: string | null;
   mapa: null | MapaDelSitio;
-  estudio: null | EnlacePagina;
+  estudios: EnlacePagina[];
   artistas: EnlacePagina[];
 }
 
@@ -229,6 +229,12 @@ export interface PublicacionDelSitioDetalle {
   publicadaEn: string;
   visitas: number;
   fotos: FotoConMedidas[];
+  tatuadores: EnlacePagina[];
+}
+
+export interface TatuadorDelTrabajo {
+  usuarioId: string;
+  nombre: string;
 }
 
 export interface PublicacionDetalle {
@@ -251,6 +257,7 @@ export interface PublicacionDetalle {
   actualizadaEn: string;
   version: string;
   fotos: FotoDePublicacion[];
+  tatuadores: TatuadorDelTrabajo[];
 }
 
 export interface PublicacionVersionRespuesta {
@@ -293,6 +300,7 @@ export interface SolicitudEditarPublicacion {
   zonaCuerpoId: string | null;
   destacada: boolean;
   tipo: TipoPublicacion;
+  tatuadores: string[];
   version: string;
 }
 
@@ -338,6 +346,8 @@ export interface SolicitudPublicacion {
   zonaCuerpoId: string | null;
   destacada: boolean;
   tipo?: TipoPublicacion;
+  /** @nullable */
+  tatuadores?: string[] | null;
 }
 
 export interface SolicitudVersion {

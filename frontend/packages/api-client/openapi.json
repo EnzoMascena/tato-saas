@@ -2268,7 +2268,7 @@
           "ubicacion",
           "horarios",
           "mapa",
-          "estudio",
+          "estudios",
           "artistas"
         ],
         "type": "object",
@@ -2348,15 +2348,11 @@
               }
             ]
           },
-          "estudio": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/EnlacePagina"
-              }
-            ]
+          "estudios": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EnlacePagina"
+            }
           },
           "artistas": {
             "type": "array",
@@ -2648,7 +2644,8 @@
           "descripcion",
           "publicadaEn",
           "visitas",
-          "fotos"
+          "fotos",
+          "tatuadores"
         ],
         "type": "object",
         "properties": {
@@ -2681,6 +2678,12 @@
             "items": {
               "$ref": "#/components/schemas/FotoConMedidas"
             }
+          },
+          "tatuadores": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EnlacePagina"
+            }
           }
         }
       },
@@ -2699,7 +2702,8 @@
           "publicadaEn",
           "actualizadaEn",
           "version",
-          "fotos"
+          "fotos",
+          "tatuadores"
         ],
         "type": "object",
         "properties": {
@@ -2767,6 +2771,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/FotoDePublicacion"
+            }
+          },
+          "tatuadores": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TatuadorDelTrabajo"
             }
           }
         }
@@ -2929,6 +2939,7 @@
           "zonaCuerpoId",
           "destacada",
           "tipo",
+          "tatuadores",
           "version"
         ],
         "type": "object",
@@ -2968,6 +2979,13 @@
           },
           "tipo": {
             "$ref": "#/components/schemas/TipoPublicacion"
+          },
+          "tatuadores": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
           },
           "version": {
             "type": "string"
@@ -3118,6 +3136,16 @@
           },
           "tipo": {
             "$ref": "#/components/schemas/TipoPublicacion"
+          },
+          "tatuadores": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         }
       },
@@ -3182,6 +3210,22 @@
           "seSumoEn": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "TatuadorDelTrabajo": {
+        "required": [
+          "usuarioId",
+          "nombre"
+        ],
+        "type": "object",
+        "properties": {
+          "usuarioId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nombre": {
+            "type": "string"
           }
         }
       },
