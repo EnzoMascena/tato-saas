@@ -31,6 +31,7 @@ export const detalle = (cambios: object = {}) => ({
   actualizadaEn: '2026-11-17T13:30:00+00:00',
   version: 'v1',
   fotos: [],
+  tatuadores: [],
   ...cambios,
 })
 
