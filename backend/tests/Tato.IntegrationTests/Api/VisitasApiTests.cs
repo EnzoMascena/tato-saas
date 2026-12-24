@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Tato.Application.Comun;
 using Tato.Application.Portfolio;
 using Tato.Domain.Portfolio;
+using Tato.Infrastructure.Estudios;
 using Tato.Infrastructure.Portfolio;
 using Tato.IntegrationTests.Portfolio;
 
@@ -214,7 +215,7 @@ public sealed class VisitasApiTests : IClassFixture<ApiFixture>
     private async Task<int> VisitasEnElPanelAsync(Panel panel, Guid id)
     {
         await using var db = _api.BaseDeDatos.CrearContexto(panel.EstudioId);
-        var lista = await new ConsultasPublicaciones(db).ListarAsync(
+        var lista = await new ConsultasPublicaciones(db, new ReferenciasDelEstudio(db, new EstudioFalso(null))).ListarAsync(
             new FiltroPublicaciones(Estado: null, new Paginacion(1, 20)), CancellationToken.None);
         return lista.Items.Single(p => p.Id == id).Visitas;
     }

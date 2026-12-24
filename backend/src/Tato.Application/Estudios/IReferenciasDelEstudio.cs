@@ -18,6 +18,19 @@ public interface IReferenciasDelEstudio
     Task<bool> ZonaCuerpoDisponibleAsync(Guid zonaCuerpoId, CancellationToken cancellationToken);
 
     /// <summary>
+    /// Si todas esas cuentas son de tatuadores que están hoy en el estudio, es decir si se les puede dar el crédito de un
+    /// trabajo (RN-BLG-15).
+    /// </summary>
+    Task<bool> SonTatuadoresDelEstudioAsync(IReadOnlyCollection<Guid> usuarioIds, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// El nombre de cada una de esas cuentas, también de las que dejaron el estudio: su crédito se mantiene (D-78).
+    /// </summary>
+    Task<IReadOnlyDictionary<Guid, string>> NombresAsync(
+        IReadOnlyCollection<Guid> usuarioIds,
+        CancellationToken cancellationToken);
+
+    /// <summary>
     /// Máximo de fotos por publicación que configuró el estudio (RN-BLG-04, D-34).
     /// </summary>
     Task<int> MaxFotosPorPublicacionAsync(CancellationToken cancellationToken);

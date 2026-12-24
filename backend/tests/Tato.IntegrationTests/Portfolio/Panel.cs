@@ -151,7 +151,7 @@ internal sealed partial class Panel
     public async Task<PublicacionDetalle> ObtenerAsync(Guid id)
     {
         await using var db = Contexto();
-        return await new ConsultasPublicaciones(db).ObtenerAsync(id, CancellationToken.None)
+        return await new ConsultasPublicaciones(db, Referencias(db)).ObtenerAsync(id, CancellationToken.None)
             ?? throw new InvalidOperationException($"La publicación {id} no existe en el estudio {EstudioId}.");
     }
 
