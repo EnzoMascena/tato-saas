@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Tato.Application.Comun;
+using Tato.Application.Estudios;
 using Tato.Application.Portfolio;
 using Tato.Domain.Portfolio;
 using Tato.Infrastructure.Persistencia;
@@ -18,10 +19,12 @@ namespace Tato.Infrastructure.Portfolio;
 internal sealed class ConsultasDelSitio : IConsultasDelSitio
 {
     private readonly TatoDbContext _db;
+    private readonly IVinculosEntreEspacios _vinculos;
 
-    public ConsultasDelSitio(TatoDbContext db)
+    public ConsultasDelSitio(TatoDbContext db, IVinculosEntreEspacios vinculos)
     {
         _db = db;
+        _vinculos = vinculos;
     }
 
     private IQueryable<PaginaPublica> PaginasVisibles =>
@@ -41,6 +44,7 @@ internal sealed class ConsultasDelSitio : IConsultasDelSitio
             .Where(p => p.Direccion == direccion)
             .Select(p => new
             {
+                p.EstudioId,
                 p.EsDelEstudio,
                 p.Nombre,
                 p.Bio,
@@ -58,6 +62,13 @@ internal sealed class ConsultasDelSitio : IConsultasDelSitio
         if (pagina is null)
             return null;
 
+        // Una página es de un estudio o de un tatuador (D-79): tiene artistas o estudios, no las dos cosas.
+        var relacionadas = await EnlacesAsync(
+            pagina.EsDelEstudio
+                ? await _vinculos.TatuadoresDelEstudioAsync(pagina.EstudioId, cancellationToken)
+                : await _vinculos.EstudiosDelTatuadorAsync(pagina.EstudioId, cancellationToken),
+            cancellationToken);
+
         return new PaginaDelSitio(
             direccion.Valor,
             pagina.EsDelEstudio,
@@ -71,9 +82,8 @@ internal sealed class ConsultasDelSitio : IConsultasDelSitio
             pagina.Ubicacion,
             pagina.Horarios,
             MapaDelSitio.De(pagina.Mapa),
-            // shortcut: sin links entre un estudio y sus tatuadores, hasta que un tatuador se pueda sumar a uno (D-78).
-            Estudio: null,
-            Artistas: []);
+            Estudios: pagina.EsDelEstudio ? [] : relacionadas,
+            Artistas: pagina.EsDelEstudio ? relacionadas : []);
     }
 
     public async Task<Pagina<PublicacionDelSitio>?> ListarPublicacionesAsync(
@@ -154,13 +164,27 @@ internal sealed class ConsultasDelSitio : IConsultasDelSitio
                     .OrderBy(f => f.Orden)
                     .Select(f => new FotoConMedidas(f.Id, f.Ancho, f.Alto))
                     .ToList(),
+                Tatuadores = p.Creditos.Select(c => c.UsuarioId).ToList(),
             })
+            // Fotos y créditos son pocos: una sola consulta trae todo del mismo momento.
+            .AsSingleQuery()
             .FirstOrDefaultAsync(cancellationToken);
 
-        return fila is null
-            ? null
-            : new PublicacionDelSitioDetalle(
-                fila.Id, fila.Tipo, fila.Titulo, fila.Descripcion, fila.PublicadaEn!.Value, fila.Visitas, fila.Fotos);
+        if (fila is null)
+            return null;
+
+        var tatuadores = await EnlacesAsync(
+            await _vinculos.EspaciosPropiosAsync(fila.Tatuadores, cancellationToken), cancellationToken);
+
+        return new PublicacionDelSitioDetalle(
+            fila.Id,
+            fila.Tipo,
+            fila.Titulo,
+            fila.Descripcion,
+            fila.PublicadaEn!.Value,
+            fila.Visitas,
+            fila.Fotos,
+            tatuadores);
     }
 
     public async Task<LugarVisita?> UbicarVisitaAsync(
@@ -255,6 +279,26 @@ internal sealed class ConsultasDelSitio : IConsultasDelSitio
             corte = largo;
 
         return texto[..corte].TrimEnd() + "…";
+    }
+
+    /// <summary>
+    /// Los links a las páginas de esos espacios, por nombre. La que está oculta o sin crear no sale: el nombre público de
+    /// un tatuador es el de su página, no el de su cuenta (D-82).
+    /// </summary>
+    private async Task<IReadOnlyList<EnlacePagina>> EnlacesAsync(
+        IReadOnlyList<Guid> espacios,
+        CancellationToken cancellationToken)
+    {
+        if (espacios.Count == 0)
+            return [];
+
+        var paginas = await PaginasVisibles
+            .Where(p => espacios.Contains(p.EstudioId))
+            .OrderBy(p => p.Nombre)
+            .Select(p => new { p.Direccion, p.Nombre, p.Foto })
+            .ToListAsync(cancellationToken);
+
+        return [.. paginas.Select(p => new EnlacePagina(p.Direccion.Valor, p.Nombre, FotoConMedidas.De(p.Foto)))];
     }
 
     /// <summary>

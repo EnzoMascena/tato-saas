@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Tato.Application.Comun;
 using Tato.Domain.Portfolio;
+using Tato.Infrastructure.Estudios;
 using Tato.Infrastructure.Portfolio;
 
 namespace Tato.IntegrationTests.Portfolio;
@@ -42,7 +43,7 @@ public sealed class PanelEliminarPublicacionTests : IClassFixture<BaseDeDatosFix
 
         // El sitio lee sin estudio en la sesión, como un visitante.
         await using var sitio = _baseDeDatos.CrearContexto(estudioId: null);
-        Assert.Null(await new ConsultasDelSitio(sitio).ObtenerPublicacionAsync(direccion, id, CancellationToken.None));
+        Assert.Null(await new ConsultasDelSitio(sitio, new VinculosEntreEspacios(sitio)).ObtenerPublicacionAsync(direccion, id, CancellationToken.None));
     }
 
     [Fact]

@@ -46,10 +46,15 @@ internal static class Cuentas
     public static async Task<TatuadorDePrueba> TatuadorSumadoAsync(ApiFixture api, Guid estudioId, string nombre)
     {
         var tatuador = await TatuadorAsync(api, nombre);
-        await using var db = api.BaseDeDatos.CrearContexto(estudioId);
-        db.Integrantes.Add(Integrante.Crear(estudioId, tatuador.UsuarioId, Rol.Tatuador, DateTimeOffset.UtcNow));
-        await db.SaveChangesAsync();
+        await SumarAsync(api, estudioId, tatuador.UsuarioId);
         return tatuador;
+    }
+
+    public static async Task SumarAsync(ApiFixture api, Guid estudioId, Guid usuarioId)
+    {
+        await using var db = api.BaseDeDatos.CrearContexto(estudioId);
+        db.Integrantes.Add(Integrante.Crear(estudioId, usuarioId, Rol.Tatuador, DateTimeOffset.UtcNow));
+        await db.SaveChangesAsync();
     }
 
     public static async Task SeVaAsync(ApiFixture api, Guid estudioId, Guid usuarioId)
