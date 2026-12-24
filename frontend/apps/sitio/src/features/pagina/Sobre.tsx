@@ -1,6 +1,5 @@
-import { TamanioFoto, type EnlacePagina } from '@tato/api-client'
-import { ChevronRight } from 'lucide-react'
-import { Link } from 'react-router'
+import { TamanioFoto } from '@tato/api-client'
+import { Tarjetas } from '@/components/Tarjetas'
 import { TextoConFormato } from '@/components/TextoConFormato'
 import { urlFoto } from '@/lib/fotos'
 import { Mapa } from './Mapa'
@@ -8,11 +7,11 @@ import { usePagina } from './usePagina'
 
 /**
  * «Sobre mí» o «Sobre nosotros» (doc 07, 7.4): el texto, la foto, la ubicación con su mapa y los horarios (D-73). La del
- * estudio suma sus artistas; la de un artista que trabaja en un estudio, el link a la página del estudio.
+ * estudio suma sus artistas; la de un artista, los estudios donde trabaja. Son los que tienen su página visible (D-82).
  */
 export function Sobre() {
-  const { nombre, sobre, fotoSobre, ubicacion, horarios, mapa, estudio, artistas } = usePagina()
-  const vacio = !sobre && !fotoSobre && !ubicacion && !horarios && !mapa && !estudio && artistas.length === 0
+  const { nombre, sobre, fotoSobre, ubicacion, horarios, mapa, estudios, artistas } = usePagina()
+  const vacio = !sobre && !fotoSobre && !ubicacion && !horarios && !mapa && estudios.length + artistas.length === 0
 
   if (vacio) return <p className="py-16 text-center text-muted-foreground">Todavía no hay nada para contar.</p>
 
@@ -39,8 +38,8 @@ export function Sobre() {
         </div>
       </div>
 
-      {estudio && <Tarjetas titulo="Estudio" paginas={[estudio]} />}
-      {artistas.length > 0 && <Tarjetas titulo="Artistas" paginas={artistas} />}
+      <Tarjetas titulo="Trabaja en" paginas={estudios} />
+      <Tarjetas titulo="Artistas" paginas={artistas} />
     </div>
   )
 }
@@ -54,28 +53,5 @@ function Dato({ titulo, texto, conFormato = false }: { titulo: string; texto: st
       <h2 className="text-sm font-semibold">{titulo}</h2>
       <p className="break-words whitespace-pre-line">{conFormato ? <TextoConFormato texto={texto} /> : texto}</p>
     </div>
-  )
-}
-
-function Tarjetas({ titulo, paginas }: { titulo: string; paginas: EnlacePagina[] }) {
-  return (
-    <section className="flex flex-col gap-2 sm:gap-3">
-      <h2 className="text-sm font-semibold">{titulo}</h2>
-      <ul className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-4">
-        {paginas.map((pagina) => (
-          <li key={pagina.direccion} className="min-w-0 sm:flex-[1_1_280px]">
-            <Link to={`/${pagina.direccion}`} className="flex items-center gap-3 rounded-xl border p-3">
-              <span className="size-12 shrink-0 overflow-hidden rounded-full bg-muted sm:size-14">
-                {pagina.foto && (
-                  <img src={urlFoto(pagina.foto.id, TamanioFoto.Miniatura)} alt="" className="size-full object-cover" />
-                )}
-              </span>
-              <span className="min-w-0 flex-1 font-semibold break-words">{pagina.nombre}</span>
-              <ChevronRight aria-hidden className="size-5" />
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
   )
 }
