@@ -194,6 +194,7 @@ namespace Tato.Infrastructure.Persistencia.Migraciones
                         .IsFixedLength();
 
                     b.Property<DateTimeOffset?>("UsadaEn")
+                        .IsConcurrencyToken()
                         .HasColumnType("datetimeoffset");
 
                     b.Property<Guid?>("UsadaPor")
@@ -280,6 +281,22 @@ namespace Tato.Infrastructure.Persistencia.Migraciones
                     b.HasKey("PublicacionId");
 
                     b.ToTable("ContadoresVisitas", (string)null);
+                });
+
+            modelBuilder.Entity("Tato.Domain.Portfolio.Credito", b =>
+                {
+                    b.Property<Guid>("PublicacionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("UsuarioId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("EstudioId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("PublicacionId", "UsuarioId");
+
+                    b.ToTable("Creditos", (string)null);
                 });
 
             modelBuilder.Entity("Tato.Domain.Portfolio.Foto", b =>
@@ -665,6 +682,15 @@ namespace Tato.Infrastructure.Persistencia.Migraciones
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Tato.Domain.Portfolio.Credito", b =>
+                {
+                    b.HasOne("Tato.Domain.Portfolio.Publicacion", null)
+                        .WithMany("Creditos")
+                        .HasForeignKey("PublicacionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Tato.Domain.Portfolio.Foto", b =>
                 {
                     b.HasOne("Tato.Domain.Portfolio.Publicacion", null)
@@ -699,6 +725,8 @@ namespace Tato.Infrastructure.Persistencia.Migraciones
 
             modelBuilder.Entity("Tato.Domain.Portfolio.Publicacion", b =>
                 {
+                    b.Navigation("Creditos");
+
                     b.Navigation("Fotos");
                 });
 #pragma warning restore 612, 618

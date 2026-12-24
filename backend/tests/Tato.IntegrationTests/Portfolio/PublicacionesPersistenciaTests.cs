@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Tato.Domain.Portfolio;
+using Tato.Infrastructure.Portfolio;
 
 namespace Tato.IntegrationTests.Portfolio;
 
@@ -53,6 +54,34 @@ public sealed class PublicacionesPersistenciaTests : IClassFixture<BaseDeDatosFi
         Assert.Equal(Ahora, leida.PublicadaEn);
         Assert.Equal(ordenEsperado, leida.Fotos.Select(f => f.Id));
         Assert.Equal(tercera.Id, leida.Portada?.Id);
+    }
+
+    [Fact]
+    public async Task Creditos_AlEditar_QuedaElQueSigue_EntraElNuevoYSeBorraElOtro()
+    {
+        // Arrange
+        var (nico, emma, sofi) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
+        var publicacion = Publicacion.Crear(
+            _estudioId, _usuarioId, new DatosPublicacion("Rosa", Tatuadores: [nico, emma]), Ahora);
+        await GuardarAsync(publicacion);
+
+        // Act: con el repositorio, como el panel.
+        await using (var contexto = _baseDeDatos.CrearContexto(_estudioId))
+        {
+            var repositorio = new RepositorioPublicaciones(contexto);
+            var cargada = await repositorio.ObtenerAsync(publicacion.Id, CancellationToken.None);
+            cargada!.Editar(new DatosPublicacion("Rosa", Tatuadores: [emma, sofi]), Ahora);
+            await contexto.SaveChangesAsync();
+        }
+
+        // Assert
+        await using var lectura = _baseDeDatos.CrearContexto(_estudioId);
+        var guardados = await lectura.Set<Credito>().Select(c => c.UsuarioId).ToListAsync();
+        Assert.Equal(new[] { emma, sofi }.Order(), guardados.Order());
+
+        // Desde otro estudio no se ven (D-42).
+        await using var deOtro = _baseDeDatos.CrearContexto(Guid.NewGuid());
+        Assert.False(await deOtro.Set<Credito>().AnyAsync());
     }
 
     [Fact]

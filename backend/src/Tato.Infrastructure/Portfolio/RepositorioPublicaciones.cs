@@ -7,7 +7,7 @@ using Tato.Infrastructure.Persistencia;
 namespace Tato.Infrastructure.Portfolio;
 
 /// <summary>
-/// Implementación de <see cref="IRepositorioPublicaciones"/> con EF Core. Carga la publicación con sus fotos
+/// Implementación de <see cref="IRepositorioPublicaciones"/> con EF Core. Carga la publicación con sus fotos y créditos
 /// y guarda los cambios. El filtro por estudio (D-42) ya limita qué publicaciones se pueden obtener.
 /// </summary>
 internal sealed class RepositorioPublicaciones : IRepositorioPublicaciones
@@ -27,6 +27,9 @@ internal sealed class RepositorioPublicaciones : IRepositorioPublicaciones
     public Task<Publicacion?> ObtenerAsync(Guid id, CancellationToken cancellationToken) =>
         _db.Publicaciones
             .Include(p => p.Fotos)
+            .Include(p => p.Creditos)
+            // Fotos y créditos son pocos: una sola consulta trae todo del mismo momento.
+            .AsSingleQuery()
             .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
 
     public async Task AgregarAsync(Publicacion publicacion, CancellationToken cancellationToken)
